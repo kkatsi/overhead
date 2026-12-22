@@ -76,7 +76,8 @@ follow the arrow, and a ring locks onto the real spot in the sky where the ISS i
   accuracy is poor.
 - **Below horizon:** still aim-and-lock (camera on, icon under the floor), with one human line
   ("11,620 km beneath your feet") plus countdown to the next visible pass.
-- **Next pass = visible passes only:** observer's sky dark, ISS sunlit, peak elevation ≥ 10°.
+- **Next pass = visible passes only:** observer's sky dark, ISS sunlit, peak elevation ≥ 10°,
+  all for at least 60 s.
   Label: "Next time you can see it".
 - **No visible pass soon** (builder's call, Claude): search 10 days ahead. If none (e.g. high-latitude
   summer), say "No visible passes in the next 10 days" and still show the next above-horizon pass time.
