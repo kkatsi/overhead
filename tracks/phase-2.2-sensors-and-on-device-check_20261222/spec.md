@@ -19,8 +19,9 @@ Proved by `npm test`, with fake events:
 3. **AC-3** Android: `deviceorientationabsolute` uses `alpha`, with `accuracyDeg` null.
 4. **AC-4** A `deviceorientation` event with `absolute` false and no compass heading emits nothing. Neither
    does an event whose angles are null.
-5. **AC-5** iPhone aimed above the horizon (β = 100, top of the phone heading 180) gives a forward vector at
-   az 0, el 10, not az 180. The same holds in both landscape directions (see Correction 1).
+5. **AC-5** iPhone aimed above the horizon gives a forward vector at az 0, el 10, not az 180, in portrait
+   (β = 100, compass 0) and in both landscape directions (compass 270 and 90, the direction of the top of the
+   phone). The five readings recorded on the iPhone, all facing one wall, agree within 5° (see Correction 1).
 6. **AC-6** The function `startOrientation` returns stops all further calls to `onPose`.
 7. **AC-7** `requestAll` starts all three requests before its first `await`. Each refusal, error or missing API
    sets only its own field to null or false, and `requestAll` never rejects.
@@ -86,18 +87,24 @@ function requestAll(): Promise<Grants>   // must be called from a tap
 
 ## Corrections to the source plan
 
-1. **iPhone heading above the horizon (Task 9, step 3).** The plan sets α = 360 − `webkitCompassHeading`.
-   WebKit passes on CoreLocation's `magneticHeading`, separately from α, β and γ
-   (`Source/WebCore/platform/ios/WebCoreMotionManager.mm`, read 2026-12-22). If that is the direction the top
-   of the phone points, it reverses when the camera tips above the horizon (|β| > 90), because the top then
-   leans back towards the user. A throwaway script with `poseFromEuler` showed the plan's formula 180° off at
-   el +10 and +40 in portrait and at el +10 in both landscape directions, and right below the horizon.
-   So: α = 360 − heading, **plus 180° when |β| > 90**. This gave the true azimuth in every pose tried.
-   Pointing above the horizon is the app's main use, and the plan's phone check looks only at the horizon, so
-   it could pass with this bug in place.
-   **Not proved:** that CoreLocation behaves this way on a phone held upright. Only the iPhone can show it, and
-   AC-12 is the check. If the iPhone disagrees, the phone wins: change the formula and the AC-5 inputs to match
-   what it reports.
+1. **iPhone heading (Task 9, step 3), rewritten after the first phone check on 2026-12-22.** The plan sets
+   α = 360 − `webkitCompassHeading`. This spec first added 180° when |β| > 90, assuming the compass always gives
+   the direction of the top of the phone. The iPhone disproved both. Heading of the camera under each formula,
+   with the phone facing one wall:
+
+   | Reading | Raw compass | β | γ | Plan | First spec | Now |
+   |---|---|---|---|---|---|---|
+   | Portrait, el 4 | 266.3 | 93.4 | 9.8 | 256.5 | 76.5 | 266.3 |
+   | Portrait, el 26 | 264.3 | 116.1 | 5.0 | 258.7 | 78.7 | 264.3 |
+   | Portrait, el −21 | 268.9 | 68.0 | −0.1 | 269.0 | 269.0 | 268.9 |
+   | On its side, top to the left | 178.1 | −179.4 | 84.8 | 88.0 | 268.0 | 268.0 |
+   | On its side, top to the right | 351.5 | −179.9 | −82.9 | 81.5 | 261.5 | 261.5 |
+
+   The compass gives the direction of the **camera** while the phone is upright, and of the **top of the phone**
+   while the top is near level. α is the turn that makes that axis match the compass.
+   **Not proved:** where the iPhone switches between the two. The code assumes 45°. In portrait that is a camera
+   elevation of 45°, so a reading about 60° up is needed (task 2.2). If the heading is 180° off there, the
+   switch is wrong. The phone wins again.
 2. **Vite option (Task 9, Files).** `build.rollupOptions` is deprecated in the installed Vite 8.4.5. Use
    `build.rolldownOptions.input`.
 

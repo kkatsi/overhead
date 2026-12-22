@@ -1,6 +1,6 @@
 import '@fontsource/unbounded/400.css'
 import '@fontsource/unbounded/500.css'
-import type { Vec3 } from './ar/pose'
+import { azimuthDeg, type Vec3 } from './ar/pose'
 import {
   absoluteAlpha,
   ORIENTATION_EVENTS,
@@ -13,7 +13,6 @@ const DEG = 180 / Math.PI
 
 const element = (selector: string) => document.querySelector<HTMLElement>(selector)!
 const degrees = (value: number) => `${value.toFixed(1)}°`
-const azimuth = ([east, north]: Vec3) => (Math.atan2(east, north) * DEG + 360) % 360
 const elevation = ([, , up]: Vec3) => Math.asin(Math.max(-1, Math.min(1, up))) * DEG
 
 function show(id: string, text: string) {
@@ -41,7 +40,7 @@ element('#start').addEventListener('click', async () => {
 
   for (const type of ORIENTATION_EVENTS) addEventListener(type, showRaw)
   startOrientation(({ pose, accuracyDeg }) => {
-    show('heading', degrees(azimuth(pose.forward)))
+    show('heading', degrees(azimuthDeg(pose.forward)))
     show('elevation', degrees(elevation(pose.forward)))
     show('up', degrees(elevation(pose.up)))
     show(

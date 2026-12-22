@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { enuFromAzEl, type Vec3 } from '../ar/pose'
+import { azimuthDeg, enuFromAzEl, type Vec3 } from '../ar/pose'
 import { startOrientation, type Heading } from './orientation'
 
 function listen(screenAngle = 0) {
@@ -47,7 +47,7 @@ test('iOS negative accuracy means invalid', () => {
 })
 
 test.each([
-  ['portrait', 180, 100, 0, 0],
+  ['portrait', 0, 100, 0, 0],
   ['landscape, top to the left', 270, 180, 80, 90],
   ['landscape, top to the right', 90, 180, -80, 270],
 ])('iOS above the horizon does not flip, %s', (_pose, heading, beta, gamma, screenAngle) => {
@@ -62,6 +62,25 @@ test.each([
   })
   expectVec(headings[0].pose.forward, enuFromAzEl(0, 10))
   expect(headings[0].pose.up[2]).toBeGreaterThan(0.9)
+})
+
+test.each([
+  ['portrait on the horizon', 266.3, 93.4, 9.8],
+  ['portrait, 26° up', 264.3, 116.1, 5],
+  ['portrait, 21° down', 268.9, 68, -0.1],
+  ['top to the left', 178.1, -179.4, 84.8],
+  ['top to the right', 351.5, -179.9, -82.9],
+])('readings from a real iPhone facing one wall agree, %s', (_pose, heading, beta, gamma) => {
+  const { headings, send } = listen()
+  send('deviceorientation', {
+    absolute: false,
+    alpha: 0,
+    beta,
+    gamma,
+    webkitCompassHeading: heading,
+    webkitCompassAccuracy: 10,
+  })
+  expect(Math.abs(azimuthDeg(headings[0].pose.forward) - 265)).toBeLessThan(5)
 })
 
 test('Android uses deviceorientationabsolute alpha', () => {

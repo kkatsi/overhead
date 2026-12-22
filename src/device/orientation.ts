@@ -1,4 +1,4 @@
-import { poseFromEuler, type Pose } from '../ar/pose'
+import { azimuthDeg, poseFromEuler, type Pose } from '../ar/pose'
 import { createPoseSmoother } from '../ar/smooth'
 
 /** `accuracyDeg`: null is unknown (Android), Infinity is an invalid compass (iPhone). */
@@ -16,8 +16,11 @@ export const ORIENTATION_EVENTS = ['deviceorientation', 'deviceorientationabsolu
 export function absoluteAlpha(e: CompassEvent): number | null {
   if (e.alpha === null || e.beta === null || e.gamma === null) return null
   if (typeof e.webkitCompassHeading === 'number') {
-    // The compass follows the top of the phone, which leans backwards above the horizon.
-    return 360 - e.webkitCompassHeading + (Math.abs(e.beta) > 90 ? 180 : 0)
+    // Measured on an iPhone: the compass follows the top of the phone while that is near level,
+    // and the camera once the phone is upright. The 45° switch between them is assumed.
+    const { forward, up: top } = poseFromEuler(0, e.beta, e.gamma, 0)
+    const measured = Math.abs(top[2]) > Math.SQRT1_2 ? forward : top
+    return azimuthDeg(measured) - e.webkitCompassHeading
   }
   return e.absolute ? e.alpha : null
 }
