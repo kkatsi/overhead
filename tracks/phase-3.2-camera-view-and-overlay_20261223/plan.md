@@ -1,0 +1,36 @@
+# Plan: 3.2 Camera view and overlay
+
+Paths are relative to the worktree root. Rules, interfaces and board values: `spec.md`. The tasks assume the recommended
+answers to its Open questions. A different answer changes the task named here: question 1 → 3.1 and 3.2, question 2 → 1.3,
+question 3 → 1.3, question 4 → 2.2 and 2.3, question 5 → 1.2.
+
+Tasks with a test file start with the failing test. Before 1.3 and 2.3, load the `design-taste-frontend` skill, read the
+shared `tasks/lessons.md` that `CLAUDE.md` points to, and read `node_modules/solid-js/CHEATSHEET.md`. The approved boards
+win over the skill's own layout ideas. Run its `copy-lint.mjs`, if it has one, on the copy that is not on a board.
+
+Browser checks run the dev server and headless Chrome from a throwaway script outside the repo, with Chrome's fake camera,
+a faked CelesTrak answer, location and clock, and synthetic `deviceorientationabsolute` events. Stop only the processes
+the script started.
+
+## Phase 1: The tap opens the camera with the icon pinned to the sky
+
+- [ ] **1.1** Read `?target`, test first: the AC-2 cases, then `parseTarget`. Files: `src/ui/overlay.ts`, `src/ui/overlay.test.ts`. Proof: `npm test -- src/ui/overlay.test.ts` passes (AC-2) · blocked-by: none · AFK
+- [ ] **1.2** Ask for an ideal 1920 × 1080 picture, test first: change the expected `getUserMedia` call, then `requestAll`. Files: `src/device/permissions.ts`, `src/device/permissions.test.ts`. Proof: `npm test -- src/device/permissions.test.ts` passes · blocked-by: none · AFK
+- [ ] **1.3** Build `IssIcon` (night and day) and `Camera` with the camera picture, frame loop, icon, both rings, aim mark, Close button and clean-up. In `src/main.tsx`, replace the "coming soon" tap with `requestAll`, show `Camera` or the message line, and return to Start on Close. Files: `src/ui/iss-icon.tsx`, `src/ui/camera.tsx`, `src/ui/tokens.css`, `src/main.tsx`. Proof: in headless Chrome, AC-4, AC-5, AC-6, AC-10 and AC-11 hold and the icon follows AC-8; each refusal in Open question 2 gives its message or the navy view, with no camera track left live when Start stays; at 390 × 844 and 844 × 390 the icon, rings and aim mark match the boards; `npm test`, `npm run typecheck` and `npm run build` exit 0 · blocked-by: 1.1, 1.2 · AFK
+
+## Phase 2: Trail, arrow, callout and lock pulse
+
+- [ ] **2.1** Trail points, test first: `trail has 12 points spaced 5 s apart and moves in the ISS's direction`, with the fixture orbit, a time inside a pass, a pose facing the ISS and a screen large enough for all 12; then a case that leaves off-screen points out. Files: `src/ui/overlay.ts`, `src/ui/overlay.test.ts`. Proof: `npm test -- src/ui/overlay.test.ts` passes (AC-1) · blocked-by: 1.1 · AFK
+- [ ] **2.2** Arrow position and speed format, test first: the AC-3 cases for `edgePoint`; `formatSpeed` from km/s to km/h, and mph for `en-US`. Files: `src/ui/overlay.ts`, `src/ui/overlay.test.ts`, `src/ui/format.ts`, `src/ui/format.test.ts`. Proof: `npm test -- src/ui/overlay.test.ts src/ui/format.test.ts` passes (AC-3) · blocked-by: 2.1 · AFK
+- [ ] **2.3** Draw the trail, the edge arrow with its label, and the callout while locked, and vibrate on lock. Files: `src/ui/camera.tsx`, `src/ui/tokens.css`. Proof: in headless Chrome, AC-7, AC-8, AC-9 and AC-11 hold, with a stub counting `navigator.vibrate` calls while the pose moves back and forth over the lock edge; the trail and callout are hidden with `?target`; at 390 × 844 and 844 × 390 the overlay matches boards `Searching`, `SearchingDown`, `Locked`, `LockedDim`, `Below` and `Landscape`, and nothing leaves the screen at 320 × 600; `npm test`, `npm run typecheck` and `npm run build` exit 0 · blocked-by: 1.3, 2.2 · AFK
+
+## Phase 3: Real phones and docs
+
+- [ ] **3.1** Outdoor check by Kostas on both phones, over `npm run dev -- --host`, away from metal and electronics. First `debug.html` against a landmark with a known true bearing: the AC-13 and AC-14 readings. Then the main page with `?target` set to the Moon or a bright star, in portrait and both landscape directions: on the aim point, and again near a screen edge, which shows whether 65° is right (AC-12). Look the position up within two minutes of each check, because the sky turns 1° in four minutes. Also judge whether the icon shakes or lags, and whether Android vibrates once on lock. Record the readings and the true-north decision, without the location. Files: `tracks/phase-3.2-camera-view-and-overlay_20261223/state.md`. Proof: AC-12 to AC-15 hold, or the work stops for a re-plan · blocked-by: 2.3 · HITL
+- [ ] **3.2** Update the documents. In the plan: Task 12 gets the corrections and answers from `spec.md`, Task 12b gets `places`, the pass prediction once per minute, and the top bar without Close. In the roadmap: row 3.3 says the same about Close, and row 3.2 is marked `✅ *Done {date} (track phase-3.2-camera-view-and-overlay_20261223)*`. Files: `docs/superpowers/plans/2026-12-22-overhead.md`, `prd/README.md`. Proof: `git diff origin/main -- docs prd` changes only those places; `npm test`, `npm run typecheck` and `npm run build` exit 0 · blocked-by: 3.1 · AFK
+
+## Ship and after
+
+- `/ship-track` pushes the branch and opens the pull request, with the readings and the true-north decision (AC-15).
+- `/verify-track`: Kostas opens the camera view on both phones and signs off on the look, the refusals and Close.
+- After merge, `https://kkatsi.github.io/overhead/` opens the camera view from "Find the ISS".

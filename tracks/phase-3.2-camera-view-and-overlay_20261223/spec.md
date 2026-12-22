@@ -1,0 +1,149 @@
+# 3.2: Camera view and overlay
+
+Source: roadmap:3.2 (`prd/README.md`), detail in `docs/superpowers/plans/2026-12-22-overhead.md` Task 12
+Screen change: yes. Boards `Searching`, `SearchingDown`, `Locked`, `LockedDim`, `Shadow`, `Below`, `Landscape`, without
+their cards, status chip and video button
+
+## Summary
+
+"Find the ISS" opens the rear camera with the ISS icon pinned to its real place in the sky: a ring, a trail of the next
+minute, and an arrow at the screen edge while the ISS is off screen. `?target=az,el` pins the icon to a fixed point, so
+accuracy can be checked against the Moon or a star. The compass readings that 2.2 left open are taken here too.
+
+## Acceptance criteria
+
+Proved by `npm test`:
+
+1. **AC-1** `trailPoints` gives 12 points, 5 s apart, from 5 s to 60 s after `now`, in the order the ISS travels. Points
+   that are off screen are left out.
+2. **AC-2** `parseTarget` reads `?target=az,el` in degrees, and gives null when the parameter is missing, is not two
+   finite numbers, or has an elevation outside −90 to 90.
+3. **AC-3** `edgePoint` puts the arrow on the border of its box, in the direction of `edgeAngleDeg` from the aim point,
+   for right, up, left, down and a diagonal, in portrait and landscape.
+
+Proved in headless Chrome with a fake camera, a faked orbit and location, and synthetic orientation events:
+
+4. **AC-4** Before the tap nothing asks for a permission. The tap calls `requestAll` once, and a second tap while it is
+   pending does nothing. With everything granted, the camera view replaces Start.
+5. **AC-5** The camera fills the screen, and the icon sits within 1 px of where `project` puts the ISS, or the
+   `?target` point, at 390 × 844 and 844 × 390. It keeps moving while the phone is still.
+6. **AC-6** On screen, the icon has a fixed ring of radius `LENS_RADIUS_PX` and a dashed ring of radius `ringRadiusPx`
+   around it. Not locked, the aim mark shows at `aimPoint`. Locked, it does not.
+7. **AC-7** Off screen, the icon, rings and trail are hidden, and the arrow points towards the ISS with the label "ISS
+   off-screen". On screen, there is no arrow.
+8. **AC-8** The icon, trail and callout line use the day version when `notVisibleReason` is `daylight`, and the night
+   version otherwise.
+9. **AC-9** Becoming locked calls `navigator.vibrate(30)` once. It can fire again only after a full second unlocked. A
+   browser without `vibrate` gives no error.
+10. **AC-10** When the camera view unmounts, every camera track is stopped, the orientation listeners are gone and the
+    `requestAnimationFrame` loop has ended.
+11. **AC-11** No uncaught error and no Solid warning on the dev server, in any state above.
+
+Proved by hand, outdoors, on the iPhone and the Android phone, before merge:
+
+12. **AC-12** With `?target` set to the Moon or a known star, the icon sits on it within the dashed ring, in portrait
+    and landscape.
+13. **AC-13** Moved from 2.2, on `debug.html`, both phones: the heading is within 15° of a true bearing with the camera
+    about 30° above and about 30° below the horizon in portrait, and on the horizon in both landscape directions.
+14. **AC-14** Moved from 2.2, on `debug.html`, Android: `pose.up` reads about +90° in landscape with the top of the phone
+    to the right and the camera on the horizon.
+15. **AC-15** The readings, and the decision on true north, are in `state.md` and the pull request.
+
+If AC-12 or AC-13 fails, stop and re-plan. Do not adjust a constant until the numbers pass.
+
+## Interfaces
+
+```ts
+// src/ui/overlay.ts (new): pure, no Solid, no browser API
+type Target = { azDeg: number; elDeg: number }
+function trailPoints(satrec: SatRec, obs: Observer, pose: Pose, now: Date, w: number, h: number): { x: number; y: number }[]
+function parseTarget(search: string): Target | null
+function edgePoint(edgeAngleDeg: number, w: number, h: number): { x: number; y: number }
+
+// src/ui/iss-icon.tsx (new)
+function IssIcon(props: { day: boolean }): JSX.Element
+
+// src/ui/camera.tsx (new)
+type AppContext = { satrec: SatRec; obs: Observer; grants: Grants; debugTarget: Target | null }
+function Camera(props: AppContext): JSX.Element
+```
+
+Reused as they are: `requestAll`, `startOrientation`, `issState`, `isSkyDark`, `isIssSunlit`, `enuFromAzEl`, `project`,
+`deriveView`, `aimPoint`, `LENS_RADIUS_PX`, the `.glass` class and the tokens in `src/ui/tokens.css`.
+
+Rules:
+
+- **Frame loop:** each animation frame computes the ISS state for the current time, projects it with the latest pose, and
+  calls `deriveView`. The width and height are the size of the camera element, read each frame, so rotation and browser
+  bars need no extra code. Before the first pose, only the camera and the aim mark show.
+- **Camera image:** `object-fit: cover`, centred. `focalPx` assumes the 65° field of view covers the long side of the
+  screen, which holds while the picture is cropped on its short side only.
+- **`?target`** replaces `azDeg` and `elDeg` of the ISS state and nothing else, so the rings, lock and arrow behave as
+  usual. The trail and the callout are hidden, because they describe the ISS. Orbit and location are still needed.
+- **Arrow box** (centre of the 64 px arrow): portrait x from 46 to w − 46 and y from 150 to 0.63 h; landscape x from 92 to
+  0.55 w and y from 108 to h − 88. It keeps the arrow and its label off the top bar and the card that 3.3 adds. The glyph
+  points up at 0°, so it turns by 90 − `edgeAngleDeg`.
+- **Board values:** icon 104 × 52, solid ring 1.5 px accent, dashed ring 2 px accent `2 10`, trail 1.2 px `3 6`, white at
+  .55 by night and `rgba(14,18,32,.55)` by day. New colours become tokens in `src/ui/tokens.css`.
+- The ring is plain: the glass lens behind it is 3.5. The faint line on the boards for the path already flown is left
+  out, because the source asks for the next 60 s only.
+- The icon carries the accessible names on the boards. The rest of the overlay is decorative and hidden from screen
+  readers. Spoken guidance comes with the cards (3.3).
+- Solid 2: read props inside JSX or a function, and use `onSettled` with a returned clean-up for the loop, sensors and
+  camera. The API reference is `node_modules/solid-js/CHEATSHEET.md`.
+
+## Corrections to the source plan
+
+1. **One pure file.** Task 12 puts `trailPoints` in no file and its test in `src/ui/trail.test.ts`. It goes in
+   `src/ui/overlay.ts` with the two other pure helpers, tested in `src/ui/overlay.test.ts`.
+2. **No `places` in `AppContext`, and no pass prediction once per minute.** Only the cards use them, so 3.3 adds both.
+3. **Vibration re-arms after one second unlocked.** Without that, compass noise at the edge of the lock area would make
+   the phone buzz repeatedly.
+
+## Evidence for the true-north decision
+
+2.2 measured, in portrait on the horizon against a true bearing of 69.9° (good to about 6°): iPhone +1.0°, Android
+−10.2°. Both include magnetic declination. The two phones differ by 11° from each other, so one correction cannot fix
+both.
+
+## Known limits
+
+- Declination is up to about 20° in some inhabited places. Without a correction, the icon is off by that much there.
+- With the ISS exactly behind the phone, left and right are equally good, so the arrow may flip.
+- On a computer, the tap opens the webcam with only the aim mark, because no orientation events arrive. 3.4 replaces Start there.
+- Indoors, next to electronics, the two phones disagreed by about 35° in 2.2. Test outdoors.
+
+## Out of scope
+
+- Cards, status chip, turn and tilt numbers, and the screens for loading, no orbit and refused permissions (3.3).
+- The video button and sheet, the calibration hint and the desktop view (3.4).
+- The glass lens (3.5).
+- Component tests for the UI: 3.3 decides on them.
+- Keeping the screen awake. The source doesn't ask for it.
+
+## E2E impact
+
+None: the repo has no `e2e/` folder.
+
+## Open questions
+
+1. **Correct headings for true north?** Recommended: no. The 2.2 offsets don't share one direction, both are inside the
+   15° limit, and a correction needs a world magnetic model, while the plan forbids new runtime dependencies. Reopen it
+   only if the readings for AC-13 are off by a similar amount, in the same direction, on both phones.
+2. **What does the tap show when location or motion is refused, until 3.3?** Recommended: stay on Start and use the
+   existing message line. While waiting: "Getting your location." (board `Loading`). No location: "We need your location
+   to place the ISS in your sky." (board `Fallbacks`). No motion: "We need motion access to point you to the ISS. Close
+   this tab, open the page again and choose Allow." (new copy, based on that board). In both cases the camera is
+   released. No camera: open the view on plain navy, with the same overlay. No orbit: Start already says so, and the tap
+   asks for nothing. If the orbit is still loading, the view opens when it arrives. Reason: no dead end, and no screen
+   that 3.3 would throw away.
+3. **Bring the Close button forward from 3.3?** Recommended: yes, only that button of the top bar, per the boards. The
+   page goes live after the merge, and without it the only way out of the camera is to leave the site. It also makes
+   AC-10 testable.
+4. **Include the callout chip, not only its line?** Task 12 names the "callout line", and the boards end that line at a
+   chip. Recommended: yes, while locked, as on the boards: "ISS · 420 km up" and "27,600 km/h", or below the horizon
+   "ISS · 11,620 km" and "through the Earth". It needs one small `formatSpeed` in `src/ui/format.ts` (km/h, or mph for
+   en-US). A line that points at nothing looks broken.
+5. **Ask for a sharper camera picture?** Browsers may give 640 × 480 when no size is requested, which is soft at full
+   screen. Recommended: yes, ask for an ideal 1920 × 1080 in `requestAll`. "Ideal" never causes a refusal, and 3.5
+   magnifies this same picture. The 65° assumption is checked after this change (AC-12).
