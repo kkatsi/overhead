@@ -1,3 +1,5 @@
+import { formatDistance } from './format'
+
 export type StartState = {
   orbit: 'loading' | 'ready' | 'failed'
   day: boolean
@@ -12,10 +14,11 @@ export type StartState = {
 
 /** Leaves out "Find it.", which has its own colour. */
 export function startHeadline(
-  { orbit, place }: Pick<StartState, 'orbit' | 'distanceKm' | 'place'>,
-  _locale: string,
+  { orbit, distanceKm, place }: Pick<StartState, 'orbit' | 'distanceKm' | 'place'>,
+  locale: string,
 ): string {
   if (orbit === 'failed') return "Can't get the ISS orbit right now."
+  if (distanceKm !== null) return `The space station is ${formatDistance(distanceKm, locale)} away.`
   if (place === null) return 'Where is the space station right now?'
   return `The space station is over ${place} right now.`
 }
@@ -39,6 +42,11 @@ const MARKUP = `
     </div>
   </div>`
 
+const INTRO = {
+  night: "Hold your phone up to the sky. We'll point you to the ISS, right now, wherever it is.",
+  day: "Hold your phone up to the sky. We'll point you to the ISS, right now. In daylight you can't see it, but you can still aim at it.",
+}
+
 export function renderStart(root: HTMLElement, onFind: () => void): (state: StartState) => void {
   root.innerHTML = MARKUP
   root.querySelector('button')!.addEventListener('click', onFind)
@@ -50,17 +58,13 @@ export function renderStart(root: HTMLElement, onFind: () => void): (state: Star
   }
 
   return (state) => {
+    root.querySelector('.start')!.classList.toggle('day', state.day)
     const failed = state.orbit === 'failed'
     const clock = state.now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
     show('clock', state.orbit === 'ready' ? `LIVE · ${clock}` : clock)
     show('headline', startHeadline(state, navigator.language))
     show('find-it', failed ? '' : 'Find it.')
-    show(
-      'intro',
-      failed
-        ? 'Check your connection.'
-        : "Hold your phone up to the sky. We'll point you to the ISS, right now, wherever it is.",
-    )
+    show('intro', failed ? 'Check your connection.' : INTRO[state.day ? 'day' : 'night'])
     show('notice', state.notice ?? '')
   }
 }

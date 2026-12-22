@@ -17,6 +17,16 @@
     radial-gradient(1px 1px at 52% 8%, #fff 60%, transparent),
     radial-gradient(120% 70% at 50% 100%, #1b2440 0%, var(--navy) 55%, #090c16 100%);
 
+  --sky-day:
+    linear-gradient(180deg, rgba(9, 12, 22, 0.78) 0%, rgba(9, 12, 22, 0.1) 20%),
+    linear-gradient(180deg, #2464a8 0%, #5b9bd3 60%);
+  --day-shade: linear-gradient(
+    180deg,
+    transparent 0,
+    rgba(9, 12, 22, 0.78) 153px,
+    rgba(9, 12, 22, 0.91) 380px
+  );
+
   --glass-tint: rgba(22, 28, 48, 0.78);
   --glass-tint-sheet: rgba(18, 23, 40, 0.82);
   --glass-border: rgba(255, 255, 255, 0.16);
@@ -79,6 +89,21 @@ button {
   padding-bottom: max(24px, env(safe-area-inset-bottom) + 22px);
   padding-left: max(24px, env(safe-area-inset-left), 50% - 240px);
   background: var(--sky-night);
+}
+
+.start.day {
+  background: var(--sky-day);
+  /* Keeps the shade below behind the orbit line but above the sky. */
+  isolation: isolate;
+}
+
+/* Moves with the text, so the headline stays readable on a short screen. */
+.start.day .start-text::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -153px -50vw -100px;
+  background: var(--day-shade);
 }
 
 .start-bar {

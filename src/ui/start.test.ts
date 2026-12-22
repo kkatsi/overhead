@@ -25,3 +25,10 @@ test('says when no orbit can be had', () => {
     "Can't get the ISS orbit right now.",
   )
 })
+
+test('gives the distance when there is one, also when the place is known', () => {
+  const headline = (locale: string) =>
+    startHeadline({ orbit: 'ready', distanceKm: 1240, place: 'Greece' }, locale)
+  expect(headline('en-GB')).toBe('The space station is 1,240 km away.')
+  expect(headline('en-US')).toBe('The space station is 771 mi away.')
+})
