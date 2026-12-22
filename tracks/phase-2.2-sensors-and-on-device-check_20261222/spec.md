@@ -31,14 +31,25 @@ Proved by `npm run build`:
 
 Proved by hand on the iPhone and the Android phone, before merge:
 
-9. **AC-9** Facing a landmark with a known map bearing, the heading reads within 15° of it.
+9. **AC-9** Facing a landmark with a known map bearing, camera on the horizon, the heading reads within 15° of
+   it.
 10. **AC-10** With the camera on the horizon, el reads about 0°.
 11. **AC-11** With the camera on the horizon, in portrait and in both landscape directions, the elevation of
     `pose.up` reads about +90°.
-12. **AC-12** The measured offsets for both phones are in the pull request description.
+12. **AC-12** Facing the same landmark, the heading also stays within 15° of its bearing with the camera about
+    30° above and about 30° below the horizon in portrait, and on the horizon in both landscape directions.
+13. **AC-13** The measured offsets for both phones are in the pull request description.
 
-If either phone cannot meet AC-9, stop and rethink the product before the next roadmap item. A `pose.up`
-reading near −90° or 0° is different: it is a screen-angle bug to fix here, not a reason to stop.
+"Heading" is the azimuth of `pose.forward`, the way the camera points. A reading counts only while the accuracy
+is not `Infinity`: until its compass is ready, the iPhone reports a false north.
+
+What a failure means:
+
+- **About 180° off on one side of the horizon, or about 90° or 180° off in landscape:** a bug in how α is
+  derived. Fix it here.
+- **`pose.up` near −90° or 0°:** a screen-angle bug. Fix it here.
+- **More than 15° off for any other reason, on either phone:** stop and rethink the product before the next
+  roadmap item.
 
 ## Interfaces
 
@@ -61,10 +72,17 @@ function requestAll(): Promise<Grants>   // must be called from a tap
   timeout. Motion: `DeviceOrientationEvent.requestPermission` where it exists (iPhone). Where the event exists
   without that method (Android), motion is true.
 - `requestPermission` and the two `webkitCompass…` fields are missing from TypeScript's DOM types.
-- `debug.html` + `src/debug.ts`: one button that calls `requestAll`, then live heading, β, γ, accuracy, az/el
-  of `pose.forward`, and the elevation of `pose.up`. It also shows the raw `webkitCompassHeading`, raw α and the
-  screen angle, so that one visit to the phones is enough to diagnose a wrong reading. It never shows
-  coordinates, only whether location was granted.
+- `debug.html` + `src/debug.ts`: one button that calls `requestAll`, then the live camera picture with a centre
+  mark (Decision 2) and these readouts:
+  - from `startOrientation`: heading and el (the az/el of `pose.forward`), accuracy, and the elevation of
+    `pose.up`. The heading appears once, and never as 360 − α, which is 90° off in landscape.
+  - raw, to diagnose a wrong reading in one visit: α, β, γ, `webkitCompassHeading` and the screen angle. `Heading`
+    does not carry these, so `src/debug.ts` listens for itself, to the event `startOrientation` accepts:
+    `deviceorientation` on the iPhone, `deviceorientationabsolute` on Android. Never show the relative α that
+    Android also sends.
+  - whether location was granted, never the coordinates.
+- The plan's Global Constraints for colour, font, text size and buttons apply to `debug.html`. Write the values
+  in the page itself, because the design tokens arrive in 3.1. It has no cards or glass.
 
 ## Corrections to the source plan
 
@@ -77,15 +95,16 @@ function requestAll(): Promise<Grants>   // must be called from a tap
    So: α = 360 − heading, **plus 180° when |β| > 90**. This gave the true azimuth in every pose tried.
    Pointing above the horizon is the app's main use, and the plan's phone check looks only at the horizon, so
    it could pass with this bug in place.
-   **Not proved:** that CoreLocation behaves this way on a phone held upright. Only the iPhone can show it
-   (Open question 1).
+   **Not proved:** that CoreLocation behaves this way on a phone held upright. Only the iPhone can show it, and
+   AC-12 is the check. If the iPhone disagrees, the phone wins: change the formula and the AC-5 inputs to match
+   what it reports.
 2. **Vite option (Task 9, Files).** `build.rollupOptions` is deprecated in the installed Vite 8.4.5. Use
    `build.rolldownOptions.input`.
 
 ## Known limits
 
 - `webkitCompassHeading` is relative to magnetic north, while map bearings use true north. The measured
-  offset therefore includes the local declination (Open question 3).
+  offset therefore includes the local declination (Decision 3).
 - With the phone exactly upright (β = 90) its top points at the sky and has no compass direction, so the
   iPhone heading may be noisy near the horizon. If it is, the likely fix is to follow the phone's own α and
   correct it slowly from the compass. That is a re-plan, not a tweak inside this track.
@@ -100,15 +119,14 @@ function requestAll(): Promise<Grants>   // must be called from a tap
 
 None: the repo has no `e2e/` folder.
 
-## Open questions
+## Decisions
 
-All for Kostas.
+Answered by Kostas on 2026-12-22 ("go with your recommendations on all three open questions"). No question is
+open.
 
-1. **Should the phone check also cover aiming above the horizon, and heading in landscape?** The roadmap asks
-   for neither. Recommended: yes. At the same landmark, tip the camera about 30° up and confirm the heading
-   does not jump, then repeat the heading reading in both landscape directions. Without this, Correction 1
-   stays unproved until 3.2. `plan.md` task 2.2 assumes yes.
-2. **Should `debug.html` show the live camera picture with a centre mark?** The plan does not say. Recommended:
-   yes. It makes aiming at a landmark exact and proves the camera stream works. `plan.md` task 2.1 assumes yes.
-3. **Is magnetic north good enough for v1?** No roadmap item owns a correction to true north. Recommended:
-   accept it here, since the 15° limit includes it, and decide from the measured offsets whether 3.2 needs one.
+1. **Wider phone check:** it also covers aiming above the horizon and the heading in landscape (AC-12). The
+   reading below the horizon was added after `/review-specs` pass 1, because the formula switches there.
+2. **Camera on the debug page:** `debug.html` shows the live picture with a centre mark, which makes aiming exact
+   and proves the camera stream works.
+3. **Magnetic north** is accepted in this track, inside the 15° limit. The measured offsets decide whether 3.2
+   needs a correction to true north.
