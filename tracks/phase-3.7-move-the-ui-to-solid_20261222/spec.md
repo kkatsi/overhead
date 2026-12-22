@@ -60,6 +60,7 @@ Rules:
   Tasks 12b to 14 name no `render…` function, so only their file names and references to `renderCamera` change.
 - **Plan, Task 15:** `createLens` draws on a canvas and stays plain TypeScript. Only a mention of a `.ts` UI file, if
   any, changes.
+- **Roadmap, row 3.3:** a note to decide on component tests for the UI, deferred in 3.7 (Decision 1).
 
 ## What was measured
 

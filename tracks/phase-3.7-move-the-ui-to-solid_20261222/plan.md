@@ -15,7 +15,7 @@ are the guard.
 
 ## Phase 2: Docs
 
-- [ ] **2.1** Apply "Document changes" from `spec.md` to the product spec and the plan. In the roadmap, mark row 3.7 with `✅ *Done {date} (track phase-3.7-move-the-ui-to-solid_20261222)*`. Commit as `docs: describe the Solid UI`. Files: `docs/superpowers/specs/2026-12-22-overhead-design.md`, `docs/superpowers/plans/2026-12-22-overhead.md`, `prd/README.md`. Proof: `grep -rn "No framework\|renderStart\|renderCamera\|plain DOM" docs` finds nothing, Tasks 11 to 14 of the plan name no `main`, `start`, `camera`, `iss-icon`, `card`, `fallbacks`, `video`, `calibrate` or `desktop` file as `.ts`, and `git diff origin/main -- docs prd` changes only the listed places (AC-10) · blocked-by: 1.2 · AFK
+- [ ] **2.1** Apply "Document changes" from `spec.md` to the product spec, the plan and roadmap row 3.3. In the roadmap, mark row 3.7 with `✅ *Done {date} (track phase-3.7-move-the-ui-to-solid_20261222)*`. Commit as `docs: describe the Solid UI`. Files: `docs/superpowers/specs/2026-12-22-overhead-design.md`, `docs/superpowers/plans/2026-12-22-overhead.md`, `prd/README.md`. Proof: `grep -rn "No framework\|renderStart\|renderCamera\|plain DOM" docs` finds nothing, Tasks 11 to 14 of the plan name no `main`, `start`, `camera`, `iss-icon`, `card`, `fallbacks`, `video`, `calibrate` or `desktop` file as `.ts`, `solid-js` and `@solidjs/web` are in the plan's Global Constraints, the plan's Tech Stack and the product spec name Solid 2, and `git diff origin/main -- docs prd` changes only the listed places (AC-10) · blocked-by: 1.2 · AFK
 
 ## Ship and after
 
