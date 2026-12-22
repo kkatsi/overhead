@@ -27,7 +27,9 @@ afterEach(() => vi.unstubAllGlobals())
 
 test('grants everything, with the rear camera and a 10 s location timeout', async () => {
   expect(await requestAll()).toEqual({ camera: stream, location: position, motion: true })
-  expect(getUserMedia).toHaveBeenCalledWith({ video: { facingMode: 'environment' } })
+  expect(getUserMedia).toHaveBeenCalledWith({
+    video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1440 } },
+  })
   expect(getCurrentPosition.mock.calls[0][2]).toEqual({ timeout: 10_000 })
 })
 

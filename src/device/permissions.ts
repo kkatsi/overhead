@@ -8,7 +8,11 @@ export type Grants = {
 export async function requestAll(): Promise<Grants> {
   const motion = attempt(requestMotion, false)
   const camera = attempt(
-    () => navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }),
+    () =>
+      navigator.mediaDevices.getUserMedia({
+        // 4:3, because the projection assumes the picture's long side is never cropped.
+        video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1440 } },
+      }),
     null,
   )
   const location = attempt(requestLocation, null)
