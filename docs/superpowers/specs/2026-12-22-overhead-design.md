@@ -60,6 +60,16 @@ follow the arrow, and a ring locks onto the real spot in the sky where the ISS i
 - **Same model in every state:** visible → icon bright; above horizon but not visible (daylight or
   Earth's shadow) → icon dimmed, "Too bright to see. Next time you can see it: Thu 19:42" (or
   "In Earth's shadow"); below horizon → icon pinned under the floor, point the phone down to find it.
+- **The ISS icon** is a slim, accurate silhouette (long truss, 8 narrow solar wings with panel lines,
+  radiators, central modules), not a dot or clip art. Night: translucent blue wings, white outline, small
+  glow. Day: dark navy with a thin white outline and white halo.
+- **Start screen has a night and a day variant** (picked by whether the sky is dark at the user's location).
+- **Design-board photos are stand-ins** (Wikimedia Commons; credit them if reused): night sky "Barcelona
+  night stars" (Nacho MG, CC BY-SA 4.0); day sky "Blue Sky (Summer season)" (Banashri Sarma, CC BY 4.0);
+  floor "Cobblestones and shadow of photographer" (John Samuel, CC BY-SA 4.0).
+- **Icon contrast follows the sky:** light filled icon over a dark sky; dark outline icon over a
+  bright sky (never a light icon at low opacity, which vanishes in daylight). Callout labels sit in a
+  small glass chip so they read over any sky.
 - **Uncertainty ring around the icon, size = compass uncertainty.** iPhone reports compass accuracy (`webkitCompassAccuracy`);
   Android does not, so it gets a generous default. Show a "move your phone in a figure 8" hint when
   accuracy is poor.

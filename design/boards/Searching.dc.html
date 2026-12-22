@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>overhead: searching</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.cam{background:url(/_blob/2555b176fa631348c4c04442163c3d0d) center/cover no-repeat #0b1022}
+.glass{background:rgba(22,28,48,.42);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 12px 32px rgba(0,0,0,.35)}
+</style>
+</helmet>
+<div class="cam" style="width: 390px; height: 844px; position: relative; overflow: hidden; font-family: 'Unbounded', sans-serif; color: #f2f4f8; font-variant-numeric: tabular-nums">
+  <svg aria-hidden="true" width="390" height="844" style="position: absolute; inset: 0">
+        <circle cx="195" cy="422" r="22" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="1"></circle>
+    <line x1="195" y1="392" x2="195" y2="404" stroke="rgba(255,255,255,.5)"></line>
+    <line x1="195" y1="440" x2="195" y2="452" stroke="rgba(255,255,255,.5)"></line>
+    <line x1="165" y1="422" x2="177" y2="422" stroke="rgba(255,255,255,.5)"></line>
+    <line x1="213" y1="422" x2="225" y2="422" stroke="rgba(255,255,255,.5)"></line>
+  </svg>
+  <div style="position: absolute; top: 56px; left: 20px; right: 20px; display: flex; justify-content: space-between; align-items: center">
+    <button class="glass" aria-label="Close" style="width: 48px; height: 48px; border-radius: 24px; display: flex; align-items: center; justify-content: center; color: #f2f4f8; cursor: pointer"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><path d="M3 3l12 12M15 3L3 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"></path></svg></button>
+    <span style="font-size: 11px; letter-spacing: .22em; font-weight: 500">OVERHEAD</span>
+    <button class="glass" aria-label="Live video from the ISS" style="width: 48px; height: 48px; border-radius: 24px; display: flex; align-items: center; justify-content: center; color: #f2f4f8; cursor: pointer"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><rect x="2" y="5" width="11" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"></rect><path d="M13 9l5-3v8l-5-3z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"></path></svg></button>
+  </div>
+  <div class="glass" style="position: absolute; right: 14px; top: 236px; width: 64px; height: 64px; border-radius: 32px; display: flex; align-items: center; justify-content: center; border-color: rgba(255,106,61,.7)">
+    <svg aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" style="transform: rotate(38deg)"><path d="M14 3l8 12h-5v10h-6V15H6z" fill="{{accent}}"></path></svg>
+  </div>
+  <div style="position: absolute; right: 20px; top: 312px; font-size: 11px; color: #f2f4f8; text-align: right; letter-spacing: .06em; text-shadow: 0 1px 8px rgba(0,0,0,.7)">ISS<br><span style="color: #c3c9d6">off-screen</span></div>
+  <div class="glass" style="position: absolute; left: 16px; right: 16px; bottom: 32px; border-radius: 28px; padding: 22px; display: flex; flex-direction: column; gap: 18px">
+    <p style="margin: 0; font-size: 22px; line-height: 1.2; font-weight: 500">Turn right and tilt up until it comes into view.</p>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px">
+      <div><div style="font-size: 10px; letter-spacing: .14em; color: #a9b1c4">TURN</div><div style="font-size: 15px; margin-top: 6px">48° →</div></div>
+      <div><div style="font-size: 10px; letter-spacing: .14em; color: #a9b1c4">TILT</div><div style="font-size: 15px; margin-top: 6px">34° ↑</div></div>
+      <div><div style="font-size: 10px; letter-spacing: .14em; color: #a9b1c4">OVER</div><div style="font-size: 15px; margin-top: 6px">Crete</div></div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#FF4D1F","options":["#FF4D1F","#FF7A1A","#E8E8E8"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { accent: this.props.accent ?? '#FF4D1F' };
+  }
+}
+</script>
+</body>
+</html>

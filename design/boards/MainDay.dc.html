@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>overhead: start, daytime</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.sky{background:linear-gradient(180deg,rgba(9,12,22,0) 0%,rgba(9,12,22,.2) 40%,rgba(9,12,22,.85) 72%),url(/_blob/0d3aa98d70100507ff652c64bd8684b5) center/cover no-repeat #0b1022}
+.glass{background:rgba(22,28,48,.42);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 12px 32px rgba(0,0,0,.35)}
+a{color:#ff6a3d}a:hover{color:#ff8a63}
+</style>
+</helmet>
+<div class="sky" style="width: 390px; height: 844px; position: relative; overflow: hidden; font-family: 'Unbounded', sans-serif; color: #f2f4f8; font-variant-numeric: tabular-nums">
+  <svg aria-hidden="true" width="390" height="844" style="position: absolute; inset: 0">
+    <path d="M -40 520 Q 200 260 440 300" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="1" stroke-dasharray="3 7"></path>
+    <circle cx="262" cy="312" r="3" fill="#f2f4f8"></circle>
+    <circle cx="262" cy="312" r="10" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"></circle>
+  </svg>
+  <div style="position: absolute; top: 64px; left: 24px; right: 24px; display: flex; justify-content: space-between; align-items: center">
+    <span style="font-size: 12px; letter-spacing: .22em; font-weight: 500">OVERHEAD</span>
+    <span style="font-size: 11px; color: #a9b1c4; letter-spacing: .08em">LIVE · 13:20</span>
+  </div>
+  <div style="position: absolute; left: 24px; right: 24px; bottom: 56px; display: flex; flex-direction: column; gap: 20px">
+    <h1 style="margin: 0; font-size: 34px; line-height: 1.12; font-weight: 500; letter-spacing: -.01em">The space station is 1,240 km away.<br><span style="color: {{accent}}">Find it.</span></h1>
+    <p style="margin: 0; font-size: 14px; line-height: 1.6; color: #c3c9d6; font-weight: 300">Hold your phone up to the sky. We'll point you to the ISS, right now. In daylight you won't see it, but you can still point right at it.</p>
+    <button style="margin-top: 8px; height: 56px; border-radius: 28px; border: 1px solid rgba(255,255,255,.35); background: #D9380F; color: #fff; font-family: 'Unbounded', sans-serif; font-size: 16px; font-weight: 500; cursor: pointer; box-shadow: 0 10px 30px rgba(255,77,31,.35)">Find the ISS</button>
+    <p style="margin: 0; font-size: 11px; line-height: 1.6; color: #a9b1c4; text-align: center">Uses camera, location and motion.<br>Your location never leaves this phone.</p>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#FF4D1F","options":["#FF4D1F","#FF7A1A","#E8E8E8"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { accent: this.props.accent ?? '#FF4D1F' };
+  }
+}
+</script>
+</body>
+</html>
