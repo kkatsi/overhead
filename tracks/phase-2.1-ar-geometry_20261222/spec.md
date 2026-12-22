@@ -67,8 +67,7 @@ and a 60° step 0.49°, but a 90° step ends 0.83° off. AC-8 therefore fixes th
 ## Not proved here
 
 The browser's `screen.orientation.angle` is assumed to be 90 with the phone's top to the left. Unit tests
-cannot prove that. Roadmap 2.2 is the first item with a phone check, but its "Done when" does not name
-landscape; 3.2 does.
+cannot prove that. Roadmap 2.2 proves it on both phones, through the landscape check in Decision 2.
 
 ## Out of scope
 
@@ -80,10 +79,15 @@ landscape; 3.2 does.
 
 None: the repo has no `e2e/` folder.
 
-## Open questions
+## Decisions
 
-1. Should this track also correct Tasks 7 and 8 in `docs/superpowers/plans/2026-12-22-overhead.md`?
-   Recommended: yes. `CLAUDE.md` points every item at that file, so leaving the wrong sign there invites
-   someone to restore it.
-2. Should the 2.2 phone check also cover landscape? Recommended: yes, by adding "in portrait and landscape"
-   to row 2.2 in `prd/README.md`. A wrong angle would otherwise surface only in 3.2, after more is built on it.
+Answered by Kostas on 2026-12-22 ("go with your recommendations on both open questions"). No question is open.
+
+1. **Source plan:** this track also corrects Tasks 7 and 8 in
+   `docs/superpowers/plans/2026-12-22-overhead.md`. `CLAUDE.md` points every item at that file, so leaving
+   the wrong sign there invites someone to restore it.
+2. **Landscape phone check:** roadmap 2.2 checks landscape too, so a wrong angle does not first surface in
+   3.2. The camera's forward vector cannot show it, because `screenAngleDeg` rotates the axes about
+   forward. The debug page therefore also shows the elevation of `pose.up`: with the camera on the horizon
+   it reads about +90° when the angle is right, and about −90° in landscape when the sign is wrong. This
+   track only edits the text of row 2.2 and of Task 9, step 5; 2.2 builds the page.
