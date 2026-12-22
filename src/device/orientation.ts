@@ -17,7 +17,7 @@ export function absoluteAlpha(e: CompassEvent): number | null {
   if (e.alpha === null || e.beta === null || e.gamma === null) return null
   if (typeof e.webkitCompassHeading === 'number') {
     // Measured on an iPhone: the compass follows the top of the phone while that is near level,
-    // and the camera once the phone is upright. The 45° switch between them is assumed.
+    // and the camera once the phone is upright. It switches somewhere between 40° and 60° of tilt.
     const { forward, up: top } = poseFromEuler(0, e.beta, e.gamma, 0)
     const measured = Math.abs(top[2]) > Math.SQRT1_2 ? forward : top
     return azimuthDeg(measured) - e.webkitCompassHeading

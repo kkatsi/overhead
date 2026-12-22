@@ -67,6 +67,9 @@ test.each([
 test.each([
   ['portrait on the horizon', 266.3, 93.4, 9.8],
   ['portrait, 26° up', 264.3, 116.1, 5],
+  ['portrait on the horizon, large gamma', 267.3, 89.2, 53.1],
+  ['portrait, 40° up', 263.6, 130.5, 3.4],
+  ['portrait, 60° up', 88.9, 149.8, -0.3],
   ['portrait, 21° down', 268.9, 68, -0.1],
   ['top to the left', 178.1, -179.4, 84.8],
   ['top to the right', 351.5, -179.9, -82.9],

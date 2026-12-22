@@ -21,7 +21,7 @@ Proved by `npm test`, with fake events:
    does an event whose angles are null.
 5. **AC-5** iPhone aimed above the horizon gives a forward vector at az 0, el 10, not az 180, in portrait
    (β = 100, compass 0) and in both landscape directions (compass 270 and 90, the direction of the top of the
-   phone). The five readings recorded on the iPhone, all facing one wall, agree within 5° (see Correction 1).
+   phone). The readings recorded on the iPhone, all facing one wall, agree within 5° (see Correction 1).
 6. **AC-6** The function `startOrientation` returns stops all further calls to `onPose`.
 7. **AC-7** `requestAll` starts all three requests before its first `await`. Each refusal, error or missing API
    sets only its own field to null or false, and `requestAll` never rejects.
@@ -102,9 +102,11 @@ function requestAll(): Promise<Grants>   // must be called from a tap
 
    The compass gives the direction of the **camera** while the phone is upright, and of the **top of the phone**
    while the top is near level. α is the turn that makes that axis match the compass.
-   **Not proved:** where the iPhone switches between the two. The code assumes 45°. In portrait that is a camera
-   elevation of 45°, so a reading about 60° up is needed (task 2.2). If the heading is 180° off there, the
-   switch is wrong. The phone wins again.
+   **Second phone check, same day:** with this formula in the page, seven more readings of the same wall gave
+   headings from 263° to 271°. At el 40 the raw compass still followed the camera (263.6). At el 60 it followed
+   the top of the phone (88.9), and the heading stayed right (269.4).
+   **Not proved:** the exact switch point. The code uses 45°, and the iPhone switches somewhere between el 40 and
+   el 60. If the two differ, the heading is 180° off between them. A slow tilt from el 40 to el 60 shows it.
 2. **Vite option (Task 9, Files).** `build.rollupOptions` is deprecated in the installed Vite 8.4.5. Use
    `build.rolldownOptions.input`.
 
