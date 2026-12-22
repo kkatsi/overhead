@@ -8,6 +8,12 @@
   --orbit-line: rgba(255, 255, 255, 0.28);
   --outline: rgba(255, 255, 255, 0.35);
   --aim: rgba(255, 255, 255, 0.5);
+  --trail-night: rgba(255, 255, 255, 0.55);
+  --trail-day: rgba(14, 18, 32, 0.55);
+  --leader-night: rgba(255, 255, 255, 0.6);
+  --leader-day: rgba(14, 18, 32, 0.6);
+  --arrow-border: rgba(255, 106, 61, 0.7);
+  --label-shadow: 0 1px 8px rgba(0, 0, 0, 0.7);
   --iss-wing-night: rgba(120, 145, 220, 0.45);
   --iss-wing-day: #16224d;
   --iss-seam: rgba(255, 255, 255, 0.8);
@@ -245,6 +251,89 @@ button {
   stroke-width: 2px;
   stroke-dasharray: 2 10;
   opacity: 0.85;
+}
+
+.camera .trail {
+  stroke: var(--trail-night);
+  stroke-width: 1.2px;
+  stroke-dasharray: 3 6;
+}
+
+.camera .leader {
+  stroke: var(--leader-night);
+}
+
+.camera .leader-dot {
+  fill: var(--text);
+}
+
+.camera.day .trail {
+  stroke: var(--trail-day);
+}
+
+.camera.day .leader {
+  stroke: var(--leader-day);
+}
+
+.camera.day .leader-dot {
+  fill: var(--navy);
+}
+
+.camera .chip {
+  position: absolute;
+  padding: 8px 12px;
+  border-radius: var(--radius-chip);
+  font-size: var(--font-small);
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.camera .chip strong {
+  font-weight: 500;
+}
+
+.camera .quiet {
+  color: var(--muted);
+}
+
+/* Zero-sized, at the centre of the arrow. */
+.camera .edge {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.camera .arrow {
+  position: absolute;
+  top: -32px;
+  left: -32px;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-color: var(--arrow-border);
+  border-radius: var(--radius-round);
+}
+
+.camera .arrow svg {
+  fill: var(--accent);
+}
+
+.camera .arrow-label {
+  position: absolute;
+  top: 44px;
+  left: -26px;
+  font-size: var(--font-small);
+  letter-spacing: 0.06em;
+  text-shadow: var(--label-shadow);
+  white-space: nowrap;
+}
+
+.camera .edge.right .arrow-label {
+  right: -26px;
+  left: auto;
+  text-align: end;
 }
 
 .camera .icon {
