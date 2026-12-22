@@ -1,8 +1,9 @@
 track: phase-2.1-ar-geometry_20261222
 source: roadmap:2.1
 summary: AR geometry: poseFromEuler, focalPx, project, pose smoother
-stage: implemented
-next: Kostas pushes and opens the draft pull request, then /verify-track phase-2.1-ar-geometry_20261222
+stage: shipped
+next: /verify-track phase-2.1-ar-geometry_20261222
+mr: https://github.com/kkatsi/overhead/pull/3
 branch: ai/phase-2.1-ar-geometry_20261222
 worktree: .worktrees/ai/phase-2.1-ar-geometry_20261222
 base: main (cut at 65a19dd)
@@ -21,3 +22,4 @@ base: main (cut at 65a19dd)
 - 2026-12-22 — phase 2 done (2.1, 2.2). With the source plan's method for `up`, the orthonormal test fails, so it guards `spec.md` Correction 2. Deviation: `up` is not renormalised on its own; `cross(right, forward)` of two perpendicular unit vectors is already unit length
 - 2026-12-22 — all waves held one task, so they ran in the main session. No i18n in this repo. Self-review of the full diff: no findings. Recorded R1 to R3 in `review.md` are left as accepted
 - 2026-12-22 — /ship-track: readers PASS (spec 0 blockers; standards 1 blocker, fixed in d72e09b and rechecked). Not pushed: Kostas pushes and opens the pull request (`plan.md` § Ship and after), so the stage stays `implemented` until it exists
+- 2026-12-22 — shipped: Kostas pushed the branch at d5745fb and opened draft pull request 3
