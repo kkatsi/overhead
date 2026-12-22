@@ -27,6 +27,7 @@ test('converges within 30 frames to a held pose', () => {
   smooth(uprightFacing(0))
   const held = uprightFacing(30)
   let last = smooth(held)
+  expect(angleBetween(last.forward, held.forward)).toBeGreaterThan(20)
   for (let frame = 2; frame <= 30; frame++) last = smooth(held)
   expect(angleBetween(last.forward, held.forward)).toBeLessThan(0.5)
 })
