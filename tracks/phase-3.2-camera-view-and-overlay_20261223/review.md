@@ -1,16 +1,19 @@
 # Review: 3.2 Camera view and overlay
 
-Pass 1 at cdad288d6c09ac11d9a764c9ea48df1004e19594. One fresh reader (`kk:spec-reviewer`), full sweep. Findings keep the
-reader's own text.
+Pass 2 at f6283de8220a3690bd403949107b0611dec9428d. One fresh reader (`kk:spec-reviewer`): all of Stage A, and Stage B
+over the sections changed since pass 1. Findings keep the reader's own text. The pass 1 report is this file at 5b500aa.
 
 ## Applied
 
-1. **O1**, `spec.md` Rules. Before: "Board values: icon 104 × 52, solid ring 1.5 px accent, …". After: only "New colours
-   become tokens in `src/ui/tokens.css`."
-2. **R2**, `plan.md` 2.1. Before: "a screen large enough for all 12". After: "a square screen, so all 12 are in view".
-3. **R3**, `plan.md` 3.1 proof. Before: "AC-12 to AC-15 hold". After: "AC-12 to AC-14 hold and the readings are in
-   `state.md`".
-4. **R5**, `plan.md` 3.2. Added: "Task 9 gets the new `getUserMedia` call".
+1. **P2-R1**, `plan.md` 2.3 proof. Before: "except the trail on `Below` (Known limits)". After: "except the trail on
+   `Below` (Known limits) and the callout's position (`spec.md` Rules)".
+2. **P2-R2**, `spec.md` AC-4. Before: "a second tap while it is pending does nothing". After: "a second tap does nothing
+   until the view opens or Start shows a message or error". Decision 2. Before: "If the orbit then fails". After: "If the
+   orbit fails before the view opens".
+3. **P2-R3**, `spec.md` Rules, Callout. Added the boards' inset for the dot: 50 px from the right screen edge in portrait,
+   36 px from the chip's left edge in landscape.
+4. **P2-R4**, `spec.md` Known limits and `plan.md` 3.2. Added that the card from 3.3 has to leave room for the callout on
+   short screens.
 
 ## Blocker
 
@@ -18,98 +21,115 @@ None.
 
 ## Correction
 
-**C1. Decision 5 (1920 × 1080) breaks the condition the 65° projection rests on, in portrait with browser bars showing.**
-- Stage B, reasons 1 and 2 (AC-5, AC-12; reuse of `project`/`focalPx`).
-- Spec § Rules, Camera image: 65° on the long side "holds while the picture is cropped on its short side only". `focalPx` uses only the element's w and h, never the picture's shape.
-- With `object-fit: cover`, a 16:9 picture is cropped on its long side whenever the portrait view is less than 1.78 times as tall as it is wide. A 4:3 picture reaches that only below 1.33.
-- Calculated scale error:
-
-| View | 16:9 | 4:3 |
-|---|---|---|
-| 390 × 844 | 0% | 0% |
-| 390 × 664 | 4.4% | 0% |
-| 375 × 553 | 20.6% | 0% |
-
-- The last two sizes are my estimate of Safari with its bars on a normal and a small iPhone, not measured. The error is zero at the screen centre and grows towards the edges.
-- The headless checks at 390 × 844 and 844 × 390 cannot show it. It would surface only at AC-12, which orders a stop and re-plan.
-- Fix: ask for an ideal 4:3 size (for example 1920 × 1440), or take the field of view from the drawn picture size. This changes a decision Kostas approved, so he should confirm it.
-
-**C2. The callout has no placement rule, and the board's coordinates fail on both test phones.**
-- Stage A, check 1 (Decision 4 → 2.3), then Stage B, reason 1.
-- The spec gives a full rule for the arrow box and none for the callout. The board line starts at (268, 420), which is 94.5 px from the aim point, just outside the board's 88 px ring.
-- Android always reports null accuracy. `view.ts` turns that into 15°, which is 177 px clamped to 150. The iPhone read 10° in 2.2, about 117 px. So on both phones the line starts inside the dashed ring.
-- Lock also allows the icon to sit 70 px from the aim point. At 70 px below, the solid ring's bottom edge is at y = 500 and the chip's top is at 480, so they overlap.
-- Fix: state whether the callout follows the icon or stays fixed, where the line starts relative to `ringRadiusPx`, and where the chip goes in portrait and landscape. Add an acceptance criterion: no AC covers the chip, only the line's colour (AC-8).
-
-**C3. `IssIcon(props: { day: boolean })` cannot carry the accessible names the spec requires.**
-- Stage A, check 3, then the boards (reason 1).
-- § Rules: "The icon carries the accessible names on the boards." The boards have three: "International Space Station" (`Locked`, `Shadow`, `Landscape`), "…, not visible" (`LockedDim`), "…, below the horizon" (`Below`).
-- `day` is false both for `Locked` and for `Below`, so the interface can't tell them apart. As written, a screen reader never hears "below the horizon", which is the state most of the day.
-- Fix: pass the label or the mode, or say that `Camera` owns the name.
-
-**C4. Granting access while the orbit loads, and the orbit then failing, has no defined outcome.**
-- Stage A, check 1, then `src/main.tsx` and `src/device/tle.ts` (reason 1).
-- Decision 2 says: "If the orbit is still loading, the view opens when it arrives." `getTle` can throw `no-orbit` after its 10 s timeout, and `loadOrbit` then sets `'failed'` with no retry.
-- The camera is already live by then. "In both cases the camera is released" covers only location and motion, and 1.3's proof covers only "each refusal". A literal implementation leaves the camera on behind Start.
-- The waiting line "Getting your location." is also untrue once the location has arrived and only the orbit is missing.
-- Fix: one sentence in Decision 2 (release the camera; Start shows its orbit error), a line for the orbit wait, and the case in 1.3's proof.
+None. C1 to C4 from pass 1 are fixed.
 
 ## Overspecified
 
-**O1. § Rules, "Board values".** Stage A, check 7. Icon size, stroke widths and dash patterns repeat the boards, and 1.3 and 2.3 are already proved against those boards. Cut them from `spec.md`. Keep "New colours become tokens in `src/ui/tokens.css`". The owning tasks are 1.3 and 2.3.
-
-Applied.
+None.
 
 ## Recorded
 
-R2, R3 and R5 are applied. R1, R4, R6 and R7 are open and do not gate.
+All four are applied.
 
-**R1. The trail is hidden under the icon most of the time.** Stage A, check 2, then calculation. On the fixture orbit at 390 × 844, 60 s of travel is 245 to 294 px during a pass, but 22 to 32 px at the three below-horizon times I sampled. Over 48 h it stays within the 70 px ring 94% of the time. The source fixes 60 s, so this is a limit, not an error. Cost: 2.3's "matches board `Below`" can't hold for the trail, which the board draws from outside the ring. Add it to Known limits and exempt the trail from that comparison.
+**P2-R1. Task 2.3 asks for a board match that the callout rule rules out.**
+- Stage A, check 3, then the boards (Stage B, reason 1).
+- 2.3 says the overlay matches `Locked`, `LockedDim` and `Below` at 390 × 844, "except the trail on `Below`". Those boards put the chip at `top: 480px`. The new rule puts it at 502, and its dot at 492 instead of 470. In landscape the shift is about 4 px (board 334, 306; rule 338, 309).
+- The rule is right. At 480 the chip overlaps the solid ring when the icon sits 70 px below the aim point, which AC-16 forbids.
+- Cost: the proof can't be met literally, and the implementer has to work out that the spec wins.
+- Suggested wording in 2.3: "except the trail on `Below` (Known limits) and the callout's position (`spec.md` § Rules)".
 
-**R2. 2.1 says "a screen large enough for all 12", but size doesn't help.** Stage A, check 2, then `focalPx` (reason 2). It scales with the screen, so the view is always 65° on the long side; only shape matters. A 390 × 844 view is 16.4° to each side, while the ISS moves 20° to 24° in 60 s during the fixture passes. A square screen works (32.5° each way). AC-1 is reachable. Cost: a few minutes of confusion.
+**P2-R2. A second tap while the orbit is still loading is not clearly covered.**
+- Stage A, check 1, then `src/main.tsx` and `src/device/permissions.ts` (Stage B, reason 1).
+- AC-4 says "The tap calls `requestAll` once, and a second tap while it is pending does nothing". Decision 2 adds a wait after `requestAll` has finished, with Start still on screen. The orbit timeout is 10 s from page load.
+- If "it" is read as `requestAll`, a second tap in that wait opens a second camera stream. The first one would then have no owner and stay live after Close.
+- Decision 2 also covers only an orbit that fails after access is granted. If it fails while the permission prompts are open, the camera needs the same release.
+- Cost: low, because one busy flag over the whole tap handles both. I kept it out of Correction because only one of the two readings causes the fault.
+- Suggested wording in AC-4: "a second tap does nothing until the view opens or Start shows a message or error". In Decision 2: "If the orbit fails before the view opens, …".
 
-**R3. 3.1's proof includes AC-15, which needs the pull request.** Stage A, check 2. The pull request exists only after `/ship-track`. Suggested wording: "AC-12 to AC-14 hold, and the readings are in `state.md`".
+**P2-R3. The horizontal position of the callout's dot is not stated.**
+- Stage B, reason 1.
+- The rule gives only "a dot 10 px above the chip". The boards put it 50 px from the right screen edge in portrait (x = 340 of 390) and 36 px in from the chip's left edge in landscape (370 against 334).
+- With those insets the dot is 159 px or more from the aim point at every AC-16 size, so it stays outside the solid ring.
+- Placed at the chip's left corner in landscape, it would be about 134 px away, and the ring could cover it.
+- Cost: small, since an implementer who follows the board gets it right. Adding "at the board's inset" removes the doubt.
 
-**R4. 2.3's "nothing leaves the screen at 320 × 600" is not literally reachable.** Stage A, check 2. A ring of up to 150 px around an icon away from the centre must cross the edge of a 320 px screen. Limit it to the arrow, its label and the callout.
-
-**R5. Task 9 of the source plan goes stale.** Stage A, check 1. It gives the exact call `getUserMedia({ video: { facingMode: 'environment' } })`, which 1.2 changes. 3.2 doesn't list Task 9, and its proof allows only the listed places. Add Task 9 to 3.2.
-
-**R6. Speed rounding is not stated.** Stage B, reason 1. The board shows "27,600 km/h"; real values on the fixture orbit are 27,580 to 27,607. Without a rule, `formatSpeed` shows "27,593 km/h". Say "to the nearest 100" if the board's look is wanted.
-
-**R7. Two things an implementer can miss.** Stage B, reasons 2 and 3.
-- `../tasks/lessons.md` in `CLAUDE.md` doesn't resolve from the worktree. The file is `/Users/kostas/Desktop/personal/tasks/lessons.md`.
-- The spec doesn't say the video needs `autoplay muted playsinline`, which `debug.html` already uses. As far as I know, an iPhone won't play the camera inline without them, and headless Chrome won't reveal it.
+**P2-R4. On short screens, the card from 3.3 will cover the callout chip.**
+- Stage B, reason 1.
+- At 390 × 664 the chip spans y 425 to 482. I estimate the `LockedDim` card at about 235 px tall with a 32 px bottom margin, so its top would be near y 397.
+- The board's own chip position (403 at that size) would collide too, so this revision did not cause it.
+- Nothing breaks in 3.2, because it has no card. The arrow box already reserves room for the card, and the callout does not.
+- Cost: 3.3 has to solve it. A line in Known limits, or in the Task 12b update in 3.2, would pass it on.
 
 ## UNVERIFIABLE
 
-**U1. Whether each phone's 1920 × 1080 mode still covers 65° on its long side.** Phones can crop the sensor differently per video mode. This needs both phones; AC-12's check near a screen edge is the right test, once C1 is settled so the two errors don't mix.
+**P2-U1 (pass 1's U1, still open). Whether each phone delivers a 4:3 picture that covers 65° on its long side.**
+- "Ideal" is a preference, so a browser may return another shape. Decision 5's "With 4:3 both are zero" holds only if 4:3 arrives. Known limits covers a different sensor crop, but not a different shape.
+- To resolve it: both phones. The AC-12 check near a screen edge is the right test.
+- Suggestion: have 3.1 also record the video's `videoWidth` × `videoHeight` on each phone. If AC-12 fails, that separates a wrong picture shape from a wrong field of view.
 
 ## Confirmed
 
-**Stage A**
-- **Promise to task:**
-  - AC-1 is 2.1, AC-2 is 1.1 and AC-3 is 2.2.
-  - AC-4, 5, 6 and 10 are 1.3. AC-7 and 9 are 2.3. AC-8 and 11 are 1.3 and 2.3.
-  - AC-12 to 14 are 3.1. AC-15 is 3.1 plus § Ship and after.
-  - Decisions 2, 3 and 5 are 1.2 and 1.3. Decision 4 is 2.2 and 2.3.
-- **Graph:** every task has `blocked-by` and exactly one of AFK/HITL. All ids exist and there is no cycle. Every pair of tasks that writes one file has a path: `overlay.ts` 1.1→2.1→2.2, `camera.tsx` and `tokens.css` 1.3→2.3. Phase 1 ends in observable behaviour. No unforced edge.
-- **Fidelity:**
-  - The Kostas quote matches `state.md` § Human approvals.
-  - AC-13 and AC-14 match row 3.2 and the readings moved from 2.2 (its AC-12, and AC-11 for Android).
-  - +1.0°, −10.2°, 69.9°, "about 6°" and "about 35°" match the 2.2 log.
-  - Moving `places` and the per-minute prediction to 3.3 is declared, and 3.2 records it.
-- **Open questions:** none left.
+### Stage A
 
-**Stage B**
-- **Copy:** "Getting your location.", "We need your location to place the ISS in your sky.", both callout texts and "ISS off-screen" match the boards.
-- **Reused functions:** `IssState` has `altKm`, `rangeKm` and `speedKmS`, so the callout has its data. `deriveView` gives a null reason below the horizon, so AC-8 yields the night icon there, as on board `Below`. `notVisibleReason: 'shadow'` also gives the night icon, as on `Shadow`.
-- **Arrow box:** x = w − 46 and y = 0.63 h reproduce the arrow centres on `Searching` and `SearchingDown`. In landscape the box clears the top bar and the card. The turn of 90 − `edgeAngleDeg` is right for `project`'s convention (0 right, 90 up).
-- **Solid 2:** `onSettled` with a returned clean-up is the documented form (`CHEATSHEET.md` lines 137-156).
-- **Project Rules:** the pure helpers take values, not browser objects. `navigator.vibrate` and the camera stay in `src/ui`. No new dependency.
-- **HITL:** 3.1 needs real phones outdoors, so its label is right.
+**Prior findings (check 5).** I compared `review.md` with the diff since `cdad288`. All four Corrections are in this revision:
+
+| Finding | Fix now in the documents |
+|---|---|
+| C1 | 1920 × 1440 in Decision 5, § Rules (Camera image) and task 1.2 |
+| C2 | Callout rule in § Rules, plus AC-16, proved in 2.3 |
+| C3 | `label` prop on `IssIcon`, and the names in AC-8 |
+| C4 | Orbit-wait and orbit-failure outcomes in Decision 2, plus both cases in the proof of 1.3 |
+
+- O1, R1 to R6 and the video part of R7 are also applied.
+- The lessons path in R7 is still open. `state.md` § Log defers it on purpose, because `CLAUDE.md` owns it.
+
+**Promise to task.**
+- AC-1 is 2.1, AC-2 is 1.1 and AC-3 is 2.2.
+- AC-4, 5, 6 and 10 are 1.3. AC-7, 9 and 16 are 2.3. AC-8 and 11 are 1.3 and 2.3.
+- AC-12 to 14 are 3.1. AC-15 is 3.1 plus § Ship and after.
+- The new promises have owners too: the names and the orbit rules are 1.3, and the rounding is 2.2.
+
+**Graph.**
+- Every task has a `blocked-by` and exactly one of AFK or HITL. All ids exist and there is no cycle.
+- Tasks that share a file are ordered: `overlay.ts` 1.1, 2.1, 2.2; `camera.tsx` and `tokens.css` 1.3, 2.3.
+- Phase 1 ends in observable behaviour. I found no unforced edge.
+
+**Fidelity.**
+- Both Kostas quotes match `state.md` § Human approvals, including "4:3, 1920 × 1440 (Recommended)".
+- The spec says which rules were added in `/fix-review` and not by Kostas.
+- AC-12 to AC-14 match roadmap row 3.2.
+- No question is open.
+
+### Stage B
+
+**AC-16 is reachable at all five sizes** (reason 1, recalculated). The board's chip is 56.4 px tall: two 19.2 px lines, 16 px padding and 2 px border.
+
+| View | Chip top | Chip bottom | Screen height |
+|---|---|---|---|
+| 390 × 844 | 502.4 | 558.8 | 844 |
+| 390 × 664 | 425.5 | 481.9 | 664 |
+| 320 × 600 | 398.2 | 454.6 | 600 |
+| 844 × 390 | 309.0 | 365.4 | 390 |
+| 844 × 330 | 268.0 | 324.4 | 330 |
+
+- The chip's nearest point is always 142 px or more from the aim point. The solid ring reaches 140 px at most, because `src/state/view.ts` lines 50-52 lock at 70 px or less.
+- The bottom margin at 844 × 330 is only 5.6 px, so a taller chip would break AC-16 there.
+
+**Other checks**
+- **Accessible names** (reason 1): `grep aria-label` over the boards gives exactly the three names in AC-8. `Shadow` uses the plain name, as AC-8 implies. `deriveView` returns a null reason below the horizon, so the two suffixes never collide.
+- **Crop figures** (reason 1): 16:9 gives 4.4% at 390 × 664 and 20.6% at 375 × 553. A 4:3 picture is not cropped on its long side at either size. Decision 5 is right.
+- **`focalPx`, `project`** (reason 2): they use only the element's width and height, never the picture's shape. § Rules states that dependency.
+- **`requestAll`** (reason 2): it asks only for `facingMode: 'environment'`, and `permissions.test.ts` line 30 asserts that exact call. Task 1.2 changes both. It does not stop tracks or guard against a second call.
+- **`debug.html` line 79** (reason 2): `<video autoplay muted playsinline>`, as the spec says.
+- **Orbit failure** (reason 1): `getTle` throws `no-orbit` after a 10 s timeout, and `loadOrbit` sets `'failed'`. Start then shows "Can't get the ISS orbit right now." Decision 2 matches.
+- **Copy** (reason 1): "Getting your location." is on board `Loading`, and "We need your location to place the ISS in your sky." is on `Fallbacks`. "Getting the ISS orbit." is on neither of those nor `NoOrbit`, and the spec labels it as new.
+- **Project Rules** (reason 3): new colours go to tokens, browser APIs stay in `src/device` and `src/ui`, and there is no new dependency.
+- **HITL** (reason 5): 3.1 needs real phones outdoors, so its label is right.
 
 ## Not checked
 
-I did not run `npm test`, the typecheck, the build or a browser. I did not read the boards outside this track's scope, or the `design-taste-frontend` skill.
+- I did not run `npm test`, the typecheck, the build or a browser.
+- I did not measure the chip's rendered width, so "fully on screen" is confirmed vertically by calculation. Horizontally I only judged it to have ample room.
+- I did not re-read text that is unchanged since pass 1 against the code.
 
-Verdict: FAIL
+Verdict: PASS

@@ -23,8 +23,8 @@ Proved by `npm test`:
 
 Proved in headless Chrome with a fake camera, a faked orbit and location, and synthetic orientation events:
 
-4. **AC-4** Before the tap nothing asks for a permission. The tap calls `requestAll` once, and a second tap while it is
-   pending does nothing. With everything granted, the camera view replaces Start.
+4. **AC-4** Before the tap nothing asks for a permission. The tap calls `requestAll` once, and a second tap does
+   nothing until the view opens or Start shows a message or error. With everything granted, the camera view replaces Start.
 5. **AC-5** The camera fills the screen, and the icon sits within 1 px of where `project` puts the ISS, or the
    `?target` point, at 390 × 844 and 844 × 390. It keeps moving while the phone is still.
 6. **AC-6** On screen, the icon has a fixed ring of radius `LENS_RADIUS_PX` and a dashed ring of radius `ringRadiusPx`
@@ -94,7 +94,8 @@ Rules:
   - portrait: 16 px from the right edge, its top 142 px below the aim point;
   - landscape: its top `dy` = min(114, h/2 − 62) below the aim point, its left edge √(142² − dy²) to the right of it.
 
-  The line runs from the edge of the solid ring, which moves with the icon, to a dot 10 px above the chip. The chip and
+  The line runs from the edge of the solid ring, which moves with the icon, to a dot 10 px above the chip, at the
+  boards' inset: 50 px from the right screen edge in portrait, 36 px from the chip's left edge in landscape. The chip and
   the line may cross the dashed ring, which is up to 150 px, and are drawn on top of it.
 - New colours become tokens in `src/ui/tokens.css`.
 - The ring is plain: the glass lens behind it is 3.5. The faint line on the boards for the path already flown is left
@@ -125,6 +126,7 @@ both.
 - On a computer, the tap opens the webcam with only the aim mark, because no orientation events arrive. 3.4 replaces Start there.
 - In 60 s the ISS moves about 250 to 290 px during a pass, but only about 20 to 30 px while far below the horizon. The
   trail is then hidden under the icon, unlike on board `Below`.
+- On short screens, such as 390 × 664, the card that 3.3 adds would cover the callout. 3.3 has to make room.
 - A phone may crop its sensor differently for each picture size, so 65° is proved only by AC-12 near a screen edge.
 - Indoors, next to electronics, the two phones disagreed by about 35° in 2.2. Test outdoors.
 
@@ -154,7 +156,7 @@ Decision 2 and the rounding in Decision 4 were added in that pass, not by Kostas
    this tab, open the page again and choose Allow." (new copy, based on that board). In both cases the camera is
    released. No camera: open the view on plain navy, with the same overlay. No orbit: Start already says so, and the tap
    asks for nothing. If access is granted while the orbit is still loading, the line says "Getting the ISS orbit." (new
-   copy) and the view opens when it arrives. If the orbit then fails, the camera is released, the line is cleared and
+   copy) and the view opens when it arrives. If the orbit fails before the view opens, the camera is released, the line is cleared and
    Start shows its orbit error. Reason: no dead end, and no screen
    that 3.3 would throw away.
 3. **The Close button comes forward from 3.3,** only that button of the top bar, per the boards. The
