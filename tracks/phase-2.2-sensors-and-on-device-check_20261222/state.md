@@ -1,8 +1,9 @@
 track: phase-2.2-sensors-and-on-device-check_20261222
 source: roadmap:2.2
 summary: Sensors and on-device check: startOrientation, requestAll, debug.html
-stage: implemented
-next: /ship-track phase-2.2-sensors-and-on-device-check_20261222
+stage: shipped
+next: /verify-track phase-2.2-sensors-and-on-device-check_20261222
+pr: https://github.com/kkatsi/overhead/pull/4
 branch: ai/phase-2.2-sensors-and-on-device-check_20261222
 worktree: .worktrees/ai/phase-2.2-sensors-and-on-device-check_20261222
 base: main (cut at fbdd2e8)
@@ -32,3 +33,4 @@ base: main (cut at fbdd2e8)
 - 2026-12-22 — phase 2 done (2.1 to 2.3). Deviations: the iPhone α formula was replaced after the first phone check (`spec.md` Correction 1); Kostas moved the remaining readings to 3.2 (`spec.md` Decision 4), so row 3.2 changed too, which also covers F4 in `review.md`
 - 2026-12-22 — self-review of the full diff: one stale comment, fixed. Known risk: if an iPhone switches its compass away from 45° of tilt, the heading is briefly 180° off there; not seen on the one iPhone tested. For the pull request (AC-13): iPhone offset +1.0°, Android −10.2°, true bearing 69.9°, good to about 6°
 - 2026-12-22 — /ship-track: preflight green at d72a3b3 (npm ci, typecheck, 43 tests, build). Readers PASS (spec 0 blockers, standards 0 blockers). Not pushed: `git push` is blocked for the agent, and Kostas pushes and opens the pull request (`plan.md` § Ship and after), so the stage stays `implemented` until it exists
+- 2026-12-22 — shipped: Kostas pushed the branch at 4d3614d and opened draft pull request 4, which carries both offsets (AC-13). Its `check` job passed; `deploy` was skipped, as intended before the merge
