@@ -11,6 +11,7 @@ base: main (cut at 0e1a7d5)
 - 2026-12-23, Kostas, answering the five open questions after /accept: "go with your recommendations on all five open questions"
 - 2026-12-23, Kostas, answering C1 during /fix-review pass 1, by choosing an option: camera size "4:3, 1920 × 1440 (Recommended)"
 - 2026-12-23, Kostas, after /review-specs pass 2: "SPEC APPROVED phase-3.2-camera-view-and-overlay_20261223"
+- 2026-12-23, Kostas, asked whether to update the spec and plan so that a guided check on `debug.html` replaces the outdoor bearings, and to build it: "yes"
 
 ## Log
 - 2026-12-23 — accepted from roadmap:3.2
@@ -22,3 +23,4 @@ base: main (cut at 0e1a7d5)
 - 2026-12-23 — phase 2 done (2.1 to 2.3). Same method, plus 390 × 664, 320 × 600 and 844 × 330: AC-7 to AC-9, AC-11 and AC-16 hold, with eight icon places inside the lock area per size. Deviation: trail points inside the solid ring are not drawn, so the trail starts at the ring as on the boards. The landscape checks used a screen angle of 0; the 90° and 270° angles are covered by the projection tests and by 3.1. `design-taste-frontend` is for company sites, so only its basics and its `copy-lint.mjs` (0 findings) were used
 - 2026-12-23 — HITL stop: 3.1: outdoor check on the iPhone and the Android phone (AC-12 to AC-14)
 - 2026-12-23 — 3.1, one check outdoors at night with `?target` on Jupiter, about 45° up. Kostas: "jupiter is in ring in iphone but ring in some degrees righter for android". He was not sure he took the test correctly and does not want to repeat it. The Android direction fits its 2.2 offset: a heading that reads about 10° too low draws the icon to the right. Not reported: whether Jupiter was inside the dashed ring on Android, which phone positions were checked, shake or lag, and the vibration. Not taken: the AC-13 and AC-14 readings on `debug.html`
+- 2026-12-23 — re-planned 3.1 on Kostas's request: AC-12 to AC-14 changed, AC-17, Decision 6 and task 3.3 added. This change did not go through /review-specs

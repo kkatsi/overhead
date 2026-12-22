@@ -44,17 +44,20 @@ Proved in headless Chrome with a fake camera, a faked orbit and location, and sy
   Earth". Wherever the icon sits inside the lock area, the chip is fully on screen and never covers the solid ring, at
   390 × 844, 390 × 664, 320 × 600, 844 × 390 and 844 × 330. Not locked, or with `?target`, there is no callout.
 
-Proved by hand, outdoors, on the iPhone and the Android phone, before merge:
+Proved by hand on the iPhone and the Android phone, before merge (changed on 2026-12-23, Decision 6):
 
-12. **AC-12** With `?target` set to the Moon or a known star, the icon sits on it within the dashed ring, in portrait
-    and landscape.
-13. **AC-13** Moved from 2.2, on `debug.html`, both phones: the heading is within 15° of a true bearing with the camera
-    about 30° above and about 30° below the horizon in portrait, and on the horizon in both landscape directions.
-14. **AC-14** Moved from 2.2, on `debug.html`, Android: `pose.up` reads about +90° in landscape with the top of the phone
-    to the right and the camera on the horizon.
+12. **AC-12** With `?target` set to the Moon, a planet or a known star, the icon sits on it within the dashed ring. Checked
+    once on each phone, on Jupiter, on 2026-12-23. `state.md` has the result and what was not reported.
+13. **AC-13** Moved from 2.2. In the guided check on `debug.html`, both phones: the heading of one vertical edge, measured
+    about 30° up, about 30° down and in both landscape directions, is within 10° of its heading in portrait on the
+    horizon. Added to the phone's outdoor offset from 2.2, each stays within 15°.
+14. **AC-14** Moved from 2.2. In the same check, both phones: `pose.up` reads within 10° of +90° in both landscape
+    directions.
 15. **AC-15** The readings, and the decision on true north, are in `state.md` and the pull request.
+16. **AC-17** In the same check, turning the phone so that the edge moves from the left mark to the right mark changes the
+    heading by the angle the 65° field of view predicts, within 14° (7° at each side, inside the smallest dashed ring).
 
-If AC-12 or AC-13 fails, stop and re-plan. Do not adjust a constant until the numbers pass.
+If AC-13 or AC-17 fails, stop and re-plan. Do not adjust a constant until the numbers pass.
 
 ## Interfaces
 
@@ -64,6 +67,11 @@ type Target = { azDeg: number; elDeg: number }
 function trailPoints(satrec: SatRec, obs: Observer, pose: Pose, now: Date, w: number, h: number): { x: number; y: number }[]
 function parseTarget(search: string): Target | null
 function edgePoint(edgeAngleDeg: number, w: number, h: number): { x: number; y: number }
+
+// src/ar/check.ts (new): the steps, limits and results of the guided check, pure
+type Reading = { headingDeg: number; elevationDeg: number; upDeg: number; screenAngleDeg: number }
+function problem(step: Step, reading: Reading): string | null   // what to change before the step can be saved
+function results(readings: Reading[]): { label: string; value: string; pass: boolean }[]
 
 // src/ui/iss-icon.tsx (new)
 function IssIcon(props: { day: boolean; label: string }): JSX.Element   // Camera picks the label (AC-8)
@@ -171,3 +179,9 @@ Decision 2 and the rounding in Decision 4 were added in that pass, not by Kostas
    with browser bars showing, which moves the icon by a calculated 4% at 390 × 664 and 21% at 375 × 553. With 4:3 both are
    zero. "Ideal" never causes a refusal, and 3.5
    magnifies this same picture. The 65° assumption is checked after this change (AC-12).
+6. **A guided check replaces the outdoor bearings.** Kostas, 2026-12-23, after the Jupiter check: "we need to find a better
+   way", then "yes" to this change. `debug.html` gets a second button, "Guided check". The person stands still facing one
+   vertical edge, such as a door frame, whose direction is the same at every height. The page asks for seven positions,
+   lets each be saved only when the phone is in it, and shows the differences with pass or fail, for one screenshot per
+   phone. It works indoors because it compares readings with each other. It cannot show the true compass error: that
+   rests on the 2.2 outdoor readings (iPhone +1.0°, Android −10.2°) and the Jupiter check.
