@@ -1,8 +1,8 @@
 track: phase-1.3-place-names-and-orbit-data_20261222
 source: roadmap:1.3
 summary: Place names and orbit data: offline places.json and placeName, getTle with 12 h cache and stale fallback
-stage: shipped
-next: /verify-track phase-1.3-place-names-and-orbit-data_20261222
+stage: done
+next: —
 pr: https://github.com/kkatsi/overhead/pull/6
 branch: ai/phase-1.3-place-names-and-orbit-data_20261222
 worktree: .worktrees/ai/phase-1.3-place-names-and-orbit-data_20261222
@@ -11,6 +11,7 @@ base: main (cut at a4f5860)
 ## Human approvals
 - 2026-12-22, Kostas, answering all three open questions during /review-specs pass 1: "go with your recommendations on all three open questions"
 - 2026-12-22, Kostas, after /review-specs pass 2: "SPEC APPROVED phase-1.3-place-names-and-orbit-data_20261222"
+- 2026-12-22, Kostas, /verify-track: "signed off"
 
 ## Log
 - 2026-12-22 — accepted from roadmap:1.3
@@ -22,3 +23,4 @@ base: main (cut at a4f5860)
 - 2026-12-22 — phase 3 done (3.1). Deviation: none
 - 2026-12-22 — 1.1 and 2.1 ran as one wave in two subagents; 3.1 ran in the main session. Self-review of the full diff: no findings to fix. Known and accepted: the TLE checksum is not checked, so a line with the right shape but wrong digits passes. `getTle` has not run against the live CelesTrak or in a phone browser; 3.1 is the first to do both
 - 2026-12-22 — shipped: preflight green at f07e5bc (134 tests, typecheck, build; main has not moved). Readers PASS (spec 0 blockers, standards 0 blockers). Kostas ran /ship-track; the agent pushed the branch and opened draft pull request 6
+- 2026-12-22 — verified: Kostas signed off. `check` passed on pull request 6. No page uses this code, so there was no dev server. A throwaway run in Node got the orbit from the live CelesTrak, and a second call made no request. Kostas read 5.4° S, 110° E from a tracker; the code gives 5.4° S, 110.1° E for that minute. The name there is `the ocean`, because the map has no Java Sea; accepted. Issues reported: none. Still open for 3.1: `getTle` in a phone browser
