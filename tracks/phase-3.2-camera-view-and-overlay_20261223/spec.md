@@ -32,12 +32,17 @@ Proved in headless Chrome with a fake camera, a faked orbit and location, and sy
 7. **AC-7** Off screen, the icon, rings and trail are hidden, and the arrow points towards the ISS with the label "ISS
    off-screen". On screen, there is no arrow.
 8. **AC-8** The icon, trail and callout line use the day version when `notVisibleReason` is `daylight`, and the night
-   version otherwise.
+   version otherwise. The icon's accessible name is "International Space Station", with ", not visible" added for
+   `daylight` and ", below the horizon" for mode `below`, as on the boards.
 9. **AC-9** Becoming locked calls `navigator.vibrate(30)` once. It can fire again only after a full second unlocked. A
    browser without `vibrate` gives no error.
 10. **AC-10** When the camera view unmounts, every camera track is stopped, the orientation listeners are gone and the
     `requestAnimationFrame` loop has ended.
 11. **AC-11** No uncaught error and no Solid warning on the dev server, in any state above.
+
+- **AC-16** While locked, the callout shows the ISS height and speed, or below the horizon its distance and "through the
+  Earth". Wherever the icon sits inside the lock area, the chip is fully on screen and never covers the solid ring, at
+  390 × 844, 390 × 664, 320 × 600, 844 × 390 and 844 × 330. Not locked, or with `?target`, there is no callout.
 
 Proved by hand, outdoors, on the iPhone and the Android phone, before merge:
 
@@ -61,7 +66,7 @@ function parseTarget(search: string): Target | null
 function edgePoint(edgeAngleDeg: number, w: number, h: number): { x: number; y: number }
 
 // src/ui/iss-icon.tsx (new)
-function IssIcon(props: { day: boolean }): JSX.Element
+function IssIcon(props: { day: boolean; label: string }): JSX.Element   // Camera picks the label (AC-8)
 
 // src/ui/camera.tsx (new)
 type AppContext = { satrec: SatRec; obs: Observer; grants: Grants; debugTarget: Target | null }
@@ -77,12 +82,20 @@ Rules:
   calls `deriveView`. The width and height are the size of the camera element, read each frame, so rotation and browser
   bars need no extra code. Before the first pose, only the camera and the aim mark show.
 - **Camera image:** `object-fit: cover`, centred. `focalPx` assumes the 65° field of view covers the long side of the
-  screen, which holds while the picture is cropped on its short side only.
+  screen, which holds while the picture is cropped on its short side only. That is why `requestAll` asks for a 4:3
+  picture (Decision 5). The `<video>` needs `autoplay`, `muted` and `playsinline`, as in `debug.html`.
 - **`?target`** replaces `azDeg` and `elDeg` of the ISS state and nothing else, so the rings, lock and arrow behave as
   usual. The trail and the callout are hidden, because they describe the ISS. Orbit and location are still needed.
 - **Arrow box** (centre of the 64 px arrow): portrait x from 46 to w − 46 and y from 150 to 0.63 h; landscape x from 92 to
   0.55 w and y from 108 to h − 88. It keeps the arrow and its label off the top bar and the card that 3.3 adds. The glyph
   points up at 0°, so it turns by 90 − `edgeAngleDeg`.
+- **Callout:** the chip has a fixed place, so its text doesn't move with the compass. While locked, the solid ring reaches
+  at most 140 px from the aim point (70 px of lock area and its own 70 px), so the chip starts 142 px away:
+  - portrait: 16 px from the right edge, its top 142 px below the aim point;
+  - landscape: its top `dy` = min(114, h/2 − 62) below the aim point, its left edge √(142² − dy²) to the right of it.
+
+  The line runs from the edge of the solid ring, which moves with the icon, to a dot 10 px above the chip. The chip and
+  the line may cross the dashed ring, which is up to 150 px, and are drawn on top of it.
 - New colours become tokens in `src/ui/tokens.css`.
 - The ring is plain: the glass lens behind it is 3.5. The faint line on the boards for the path already flown is left
   out, because the source asks for the next 60 s only.
@@ -110,6 +123,9 @@ both.
 - Declination is up to about 20° in some inhabited places. Without a correction, the icon is off by that much there.
 - With the ISS exactly behind the phone, left and right are equally good, so the arrow may flip.
 - On a computer, the tap opens the webcam with only the aim mark, because no orientation events arrive. 3.4 replaces Start there.
+- In 60 s the ISS moves about 250 to 290 px during a pass, but only about 20 to 30 px while far below the horizon. The
+  trail is then hidden under the icon, unlike on board `Below`.
+- A phone may crop its sensor differently for each picture size, so 65° is proved only by AC-12 near a screen edge.
 - Indoors, next to electronics, the two phones disagreed by about 35° in 2.2. Test outdoors.
 
 ## Out of scope
@@ -127,6 +143,8 @@ None: the repo has no `e2e/` folder.
 ## Decisions
 
 Answered by Kostas on 2026-12-23 ("go with your recommendations on all five open questions"). No question is open.
+During `/fix-review` pass 1, the same day, Kostas changed Decision 5 to 4:3 by choosing an option. The orbit rules in
+Decision 2 and the rounding in Decision 4 were added in that pass, not by Kostas.
 
 1. **No correction for true north.** The 2.2 offsets don't share one direction, both are inside the
    15° limit, and a correction needs a world magnetic model, while the plan forbids new runtime dependencies. Reopen it
@@ -135,7 +153,9 @@ Answered by Kostas on 2026-12-23 ("go with your recommendations on all five open
    to place the ISS in your sky." (board `Fallbacks`). No motion: "We need motion access to point you to the ISS. Close
    this tab, open the page again and choose Allow." (new copy, based on that board). In both cases the camera is
    released. No camera: open the view on plain navy, with the same overlay. No orbit: Start already says so, and the tap
-   asks for nothing. If the orbit is still loading, the view opens when it arrives. Reason: no dead end, and no screen
+   asks for nothing. If access is granted while the orbit is still loading, the line says "Getting the ISS orbit." (new
+   copy) and the view opens when it arrives. If the orbit then fails, the camera is released, the line is cleared and
+   Start shows its orbit error. Reason: no dead end, and no screen
    that 3.3 would throw away.
 3. **The Close button comes forward from 3.3,** only that button of the top bar, per the boards. The
    page goes live after the merge, and without it the only way out of the camera is to leave the site. It also makes
@@ -143,7 +163,9 @@ Answered by Kostas on 2026-12-23 ("go with your recommendations on all five open
 4. **The callout chip is included, not only its line.** Task 12 names the "callout line", and the boards end that line
    at a chip. It shows while locked, as on the boards: "ISS · 420 km up" and "27,600 km/h", or below the horizon
    "ISS · 11,620 km" and "through the Earth". It needs one small `formatSpeed` in `src/ui/format.ts` (km/h, or mph for
-   en-US). A line that points at nothing looks broken.
+   en-US, to the nearest 100). A line that points at nothing looks broken.
 5. **A sharper camera picture.** Browsers may give 640 × 480 when no size is requested, which is soft at full
-   screen. Ask for an ideal 1920 × 1080 in `requestAll`. "Ideal" never causes a refusal, and 3.5
+   screen. Ask for an ideal 1920 × 1440 in `requestAll`. A 16:9 picture would be cropped on its long side in portrait
+   with browser bars showing, which moves the icon by a calculated 4% at 390 × 664 and 21% at 375 × 553. With 4:3 both are
+   zero. "Ideal" never causes a refusal, and 3.5
    magnifies this same picture. The 65° assumption is checked after this change (AC-12).
