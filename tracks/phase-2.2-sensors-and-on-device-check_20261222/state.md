@@ -2,12 +2,14 @@ track: phase-2.2-sensors-and-on-device-check_20261222
 source: roadmap:2.2
 summary: Sensors and on-device check: startOrientation, requestAll, debug.html
 stage: accepted
-next: /review-specs phase-2.2-sensors-and-on-device-check_20261222
+next: /fix-review phase-2.2-sensors-and-on-device-check_20261222
 branch: ai/phase-2.2-sensors-and-on-device-check_20261222
 worktree: .worktrees/ai/phase-2.2-sensors-and-on-device-check_20261222
 base: main (cut at fbdd2e8)
 
 ## Human approvals
+- 2026-12-22, Kostas, answering the three open questions during /review-specs pass 1: "go with your recommendations on all three open questions"
 
 ## Log
 - 2026-12-22 — accepted from roadmap:2.2
+- 2026-12-22 — /review-specs pass 1 at 906e747: FAIL, 1 blockers, 2 corrections, 1 applied
