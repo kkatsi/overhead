@@ -105,8 +105,8 @@ function requestAll(): Promise<Grants>   // must be called from a tap
    **Second phone check, same day:** with this formula in the page, seven more readings of the same wall gave
    headings from 263° to 271°. At el 40 the raw compass still followed the camera (263.6). At el 60 it followed
    the top of the phone (88.9), and the heading stayed right (269.4).
-   **Not proved:** the exact switch point. The code uses 45°, and the iPhone switches somewhere between el 40 and
-   el 60. If the two differ, the heading is 180° off between them. A slow tilt from el 40 to el 60 shows it.
+   The code switches at 45°. On a slow tilt from el 40 to el 60 the heading did not jump, so the iPhone switches
+   close to that.
 2. **Vite option (Task 9, Files).** `build.rollupOptions` is deprecated in the installed Vite 8.4.5. Use
    `build.rolldownOptions.input`.
 
