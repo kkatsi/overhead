@@ -1,8 +1,8 @@
 track: phase-3.2-camera-view-and-overlay_20261223
 source: roadmap:3.2
 summary: Camera view and overlay: camera, ISS icon, ring, trail, edge arrow, ?target=az,el, vibrate on lock
-stage: accepted
-next: SPEC APPROVED phase-3.2-camera-view-and-overlay_20261223 (typed by Kostas)
+stage: spec-approved
+next: /implement-track phase-3.2-camera-view-and-overlay_20261223
 branch: ai/phase-3.2-camera-view-and-overlay_20261223
 worktree: .worktrees/ai/phase-3.2-camera-view-and-overlay_20261223
 base: main (cut at 0e1a7d5)
@@ -10,6 +10,7 @@ base: main (cut at 0e1a7d5)
 ## Human approvals
 - 2026-12-23, Kostas, answering the five open questions after /accept: "go with your recommendations on all five open questions"
 - 2026-12-23, Kostas, answering C1 during /fix-review pass 1, by choosing an option: camera size "4:3, 1920 × 1440 (Recommended)"
+- 2026-12-23, Kostas, after /review-specs pass 2: "SPEC APPROVED phase-3.2-camera-view-and-overlay_20261223"
 
 ## Log
 - 2026-12-23 — accepted from roadmap:3.2
