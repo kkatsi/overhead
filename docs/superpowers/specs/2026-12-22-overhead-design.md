@@ -70,11 +70,12 @@ follow the arrow, and a ring locks onto the real spot in the sky where the ISS i
 - **Icon contrast follows the sky:** light filled icon over a dark sky; dark outline icon over a
   bright sky (never a light icon at low opacity, which vanishes in daylight). Callout labels sit in a
   small glass chip so they read over any sky.
-- **Uncertainty ring around the icon, size = compass uncertainty.** iPhone reports compass accuracy (`webkitCompassAccuracy`);
+- **Dashed ring around the lens, size = compass uncertainty,** kept between 88 and 150 px so it never
+  runs off screen; the glass lens inside it is always 70 px. iPhone reports compass accuracy (`webkitCompassAccuracy`);
   Android does not, so it gets a generous default. Show a "move your phone in a figure 8" hint when
   accuracy is poor.
 - **Below horizon:** still aim-and-lock (camera on, icon under the floor), with one human line
-  ("9,400 km beneath your feet") plus countdown to the next visible pass.
+  ("11,620 km beneath your feet") plus countdown to the next visible pass.
 - **Next pass = visible passes only:** observer's sky dark, ISS sunlit, peak elevation ≥ 10°.
   Label: "Next time you can see it".
 - **No visible pass soon** (builder's call, Claude): search 10 days ahead. If none (e.g. high-latitude
@@ -102,24 +103,26 @@ follow the arrow, and a ring locks onto the real spot in the sky where the ISS i
   Taken: glowing red ring with dashed ticks → lock ring/lens; dashed orbit lines → ISS trail; target
   marker + leader line + label → ISS callout (`ISS · 408 km · 27,600 km/h`); filling arc ("2/4") →
   next-pass countdown; round outline buttons → round glass buttons; two-tone headline (last line in
-  accent) → "It's above Crete. **Look up.**"; small uppercase label over value → info card.
+  accent) → "It's above Greece. **Look up.**"; small uppercase label over value → info card.
   Left out: planet/astronaut imagery (the camera is the background), nav bars, lists, dense layout.
   Refs use solid dark fills; we keep their outlines with frosted-glass fills.
 - **Glass (simulated Liquid Glass), all in v1:**
   - All panels (info card, live-video sheet, buttons, desktop readout): frosted glass via CSS
     (`backdrop-filter: blur() saturate()`, bright edge highlight, soft inner shadow, slight dark tint for
     legibility over bright sky). Works on all target browsers.
-  - Hero: the uncertainty ring is a real glass lens: the camera image is drawn through WebGL and
-    refracted/magnified inside the ring by a shader. Works on iPhone too, because we own the camera
+  - Hero: a fixed 70 px glass lens around the icon, inside the uncertainty ring: the camera image is drawn through WebGL and
+    refracted/magnified inside the lens by a shader. Works on iPhone too, because we own the camera
     pixels (CSS SVG-filter refraction is Chromium-only, so not used).
   - Build order: lens comes after the pinned icon is accurate and smooth.
   - Fallback: solid dark panels and a plain ring when WebGL is unavailable, the browser reports
     reduced transparency, or the lens drops frames.
-- One editorial sentence per state for voice ("It's above Crete. Look up.").
+- One editorial sentence per state for voice ("It's above Greece. Look up.").
 - Screens designed in Claude Design before code, one board each:
   1. Start  2. Searching (edge arrow)  3. Locked (bright icon, plus dimmed "can't see it" variant)
   4. Below horizon (icon under the floor)  5. Live video sheet (incl. night-side state)
-  6. Desktop  7. Fallbacks (camera / motion / location denied)  8. Calibration hint
+  6. Desktop  7. Fallbacks (camera / motion / location denied)  8. Calibration hint  9. Getting location
+  10. No orbit data. Variants: searching below the horizon, Earth's shadow, landscape, no visible pass,
+  never rises
 - Kostas will gather Dribbble/Behance references first; they feed the boards.
 - **Order of work** (Claude's call): orbit math, sensors, permissions and PWA setup can start before the
   boards exist; UI code waits for approved boards. Boards hand over exact values: accent colour,
