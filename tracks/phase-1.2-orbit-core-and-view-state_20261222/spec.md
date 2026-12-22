@@ -126,7 +126,8 @@ within 2 s, and `maxElDeg` within 0.03°. Its 10-day scan took about 30 ms.
 ## Known limits
 
 - `mode` is `visible` from el 0°, while a predicted pass starts at el 10°. Both come from the source, so the app
-  can say "visible" shortly before a predicted `start`.
+  can say "visible" shortly before a predicted `start`. It can also say "visible" in a window under 60 s that
+  was never predicted (Decision 1).
 - A rise that lasts under 30 s above the horizon can be missed by `nextRise`.
 
 ## Out of scope
