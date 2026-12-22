@@ -1,8 +1,8 @@
 track: phase-1.1-scaffold-and-deploy_20261222
 source: roadmap:1.1
 summary: Scaffold and deploy: Vite, strict TypeScript, Vitest, HTTPS dev server, PR checks, GitHub Pages, MIT licence
-stage: accepted
-next: SPEC APPROVED phase-1.1-scaffold-and-deploy_20261222 (typed by the human)
+stage: spec-approved
+next: /implement-track phase-1.1-scaffold-and-deploy_20261222
 branch: ai/phase-1.1-scaffold-and-deploy_20261222
 worktree: .worktrees/ai/phase-1.1-scaffold-and-deploy_20261222
 base: main (cut at ed307e3)
@@ -13,6 +13,7 @@ base: main (cut at ed307e3)
   - GitHub Pages: "Yes, enable it"; the agent runs the call at task 2.2 without asking again.
   - Shipping: Kostas pushes the branch and opens the pull request; the agent prepares the description.
   - `context/conventions.md`: "No".
+- 2026-12-22, Kostas: "SPEC APPROVED phase-1.1-scaffold-and-deploy_20261222"
 
 ## Log
 - 2026-12-22 — accepted from roadmap:1.1
