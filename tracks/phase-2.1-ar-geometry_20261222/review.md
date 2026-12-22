@@ -1,6 +1,7 @@
 # Review: 2.1 AR geometry
 
-Pass 1 (full sweep) · HEAD reviewed: `48aad1a`
+Pass 2 (all of Stage A; Stage B on the sections rewritten since pass 1) · HEAD reviewed: `8a6057b`
+Pass 1 (at `48aad1a`: FAIL, B1 and C1) is in this file's history at `6264162`.
 
 ## Applied
 
@@ -8,48 +9,25 @@ None: no finding was mechanical.
 
 ## Confirmed
 
-- The roadmap quotation, interfaces and test lists match the source. AC-1 to AC-9 map one to one to the
-  tests in tasks 1.1 and 2.1. The task graph has no missing labels, unknown ids, cycles or shared files.
-- Every number in the spec was recomputed independently with `Rz(α)·Rx(β)·Ry(γ)` and matches.
-- Correction 1 is right: the source plan's sign puts 10° east at x 305.2 and 10° up at y 311.8 in both
-  landscape poses; the spec's sign gives x 538.8 and y 78.2. The sign-flip proof in task 1.1 does fail.
-- Correction 2 is right: the source plan's method reaches a dot-product error of 0.0127 on a combined ramp;
-  the spec's stays below 1e-15. A heading-only test would miss it, so AC-9's combined turn is needed.
-- `npm test` and `npm run typecheck` pass on the current tree (Node 24.19.0). The Vitest include pattern
-  finds the new tests, CI runs on pull requests, and `origin/main` is the stated base.
+- **B1 is fixed.** `spec.md` § Decisions holds both answers, `state.md` logs Kostas's words, and task 2.2 no
+  longer has a condition.
+- **C1 is fixed.** Decision 2 gives the right reason, and task 2.2 orders the edits to Task 9 step 5 and row
+  2.2, with its proof widened to match.
+- Every edit task 2.2 orders falls inside its allowed list. The wrong sign appears only in Task 7 of the
+  source plan, so nothing else is left stale.
+- The `pose.up` claim is right, computed for all three poses: +90° with the right sign, and −90° in both
+  landscape poses with the wrong one. The camera's elevation is 0° throughout. A browser that swaps 90 and
+  270 reads −90°, and an angle stuck at 0 reads 0°. A compass error does not change the reading.
+- The task graph, fidelity to the source, promises and criteria hold. No new dependency, and no browser API
+  in `src/ar`.
 
 ## Blocker
 
-**B1. Task 2.2 is AFK but depends on two unanswered questions.** (Stage A, open questions)
-- Check: `spec.md:83-89` holds two open questions with recommendations only. `state.md` § Human approvals
-  is empty.
-- `plan.md:14` says "Skip either one if Kostas answers no" and is marked `AFK`.
-- An unattended run cannot tell "no answer yet" from "yes". It would edit the shared plan and the 2.2
-  acceptance gate in the roadmap on a guess. Which files it changes depends on the answers.
-- Tasks 1.1 and 2.1 do not depend on the answers.
-- Precedent: track 1.1, pass 1, B1 (`a543803`) was the same defect.
-- Needed: Kostas's answers, written into `spec.md` as decisions and logged in `state.md`, with the condition
-  removed from task 2.2. Question 2 should be reworded first, because of C1.
+None.
 
 ## Correction
 
-**C1. The landscape phone check recommended in Open question 2 cannot detect the error it is meant to
-catch.** (Stage A, promise without a mechanism; Stage B, reason 1)
-- `spec.md:88-89` recommends adding "in portrait and landscape" to row 2.2, because "A wrong angle would
-  otherwise surface only in 3.2".
-- Task 9, step 5 of the source plan says `debug.html` shows "the live heading, β, γ, accuracy, and az/el of
-  the camera's forward vector". Row 2.2 checks only heading and horizon elevation.
-- `screenAngleDeg` rotates the axes **about forward**, so forward never changes. In the reviewer's script,
-  forward is (0, 1, 0) for both landscape poses with either sign. Only `up` and `right` differ: `up` is
-  (0, 0, 1) with the right sign and (0, 0, −1) with the wrong one.
-- Result: the landscape check would pass with the image upside down, and the error would still surface only
-  in 3.2. `spec.md:69-71` leans on the same idea.
-- Fix: the debug page must also show something that depends on the angle. The smallest option is the
-  elevation of `pose.up`: with the phone upright it reads about +90° when right and −90° when wrong. The row
-  2.2 text should name that reading.
-- This also needs an edit to Task 9, step 5. Task 2.2's proof currently forbids it ("changes only Tasks 7
-  and 8 and rows 2.1 and 2.2"), so the task text and the proof must both widen.
-- The landscape check still has some value for heading. Only the stated reason is wrong.
+None.
 
 ## Overspecified
 
@@ -57,27 +35,36 @@ None.
 
 ## Recorded
 
-**R1. Two behaviours are specified but no criterion proves them.** (Stage A, check 2)
-- `edgeAngleDeg` direction: `spec.md:44` fixes 0 as right and 90 as up, but AC-4 asks only for a finite
-  value. An implementation with the vertical sign flipped passes all nine criteria.
-- `onScreen` false for a target in front of the camera but outside the viewport: Task 7, step 3 requires it,
-  but AC-4 tests only a target behind.
-- Cost: a mistake in either would first show in 3.2 (edge arrow) or 1.2 (lock). The instructions are explicit
-  and the source has the same gap, so the risk is low.
-- Cheap fix if wanted: one assertion each in `src/ar/project.test.ts`.
+**R1. A failed landscape reading would fall under "stop and rethink".** (Stage B, reason 1)
+- Check: row 2.2 (`prd/README.md:18`) ends its phone check with "If not, stop and rethink". Task 2.2 adds the
+  `pose.up` check to that same phone check.
+- In Task 9 step 5, "stop and rethink the product" applies only when a phone cannot get within 15°. A −90°
+  reading is a sign or angle mapping bug, not a product risk. Neither text says what to do about it.
+- Cost: whoever does 2.2 could read a small fix as a stop signal. Low risk.
+- Cheap fix if wanted: have task 2.2 also add to Task 9 step 5 "if it reads −90° or 0°, fix the screen angle
+  before continuing".
 
-**R2. The `spec-paths` "missing" entries mislead nobody.** (From the brief)
-- `src/ar/pose.ts`, `src/ar/project.ts` and `src/ar/smooth.ts` are created by this track. `pose.ts` in
-  `plan.md:9` is shorthand for the first. `debug.html` is named only as out of scope.
+**R2. Compass heading in landscape is still first checked in 3.2.** (Stage B, reason 1)
+- Check: the ordered text for row 2.2 covers only `pose.up` elevation in landscape, and that reading does not
+  depend on α. A wrong iPhone α in landscape would still pass.
+- The spec does not claim otherwise; Decision 2 speaks only of a wrong angle.
+- Cost: a landscape-only heading error would surface in 3.2, whose "Done when" names landscape.
+
+**R3. Pass 1's R1 still stands.** (Stage A, check 2)
+- No criterion proves the direction of `edgeAngleDeg`, or `onScreen` false for a target in front but outside
+  the viewport. AC-4 (`spec.md:20`) is unchanged.
+- It was accepted as Recorded in pass 1, so this is not an unapplied fix. The cost is the same: a mistake
+  would first show in 3.2 or 1.2.
 
 ## UNVERIFIABLE
 
 **U1. Whether `screen.orientation.angle` is 90 with the phone's top to the left, on iPhone Safari and
 Android Chrome.** (Stage A, check 2)
-- The spec states this openly at `spec.md:69`. No unit test can settle it.
-- What would resolve it: both phones in landscape, with a page that shows `screen.orientation.angle` or the
-  elevation of `pose.up` (see C1).
+- Reason: it needs real phones. `spec.md:69-70` says so and assigns it to roadmap 2.2.
+- What would resolve it: the `debug.html` check in 2.2, in both landscape directions. It does not block this
+  track, because the unit tests pass the angle in directly.
 
-Not checked: `npm run build` (it writes `dist`), and Node 22, which CI uses.
+Not checked in this pass: `npm test`, `npm run typecheck`, `npm run build`, and the smoother figures, which
+pass 1 confirmed and which have not changed.
 
-Verdict: FAIL
+Verdict: PASS
