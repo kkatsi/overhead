@@ -1,8 +1,8 @@
 track: phase-2.2-sensors-and-on-device-check_20261222
 source: roadmap:2.2
 summary: Sensors and on-device check: startOrientation, requestAll, debug.html
-stage: spec-approved
-next: human types HITL DONE 2.2 with the phone readings, then /implement-track phase-2.2-sensors-and-on-device-check_20261222
+stage: implemented
+next: /ship-track phase-2.2-sensors-and-on-device-check_20261222
 branch: ai/phase-2.2-sensors-and-on-device-check_20261222
 worktree: .worktrees/ai/phase-2.2-sensors-and-on-device-check_20261222
 base: main (cut at fbdd2e8)
@@ -29,3 +29,5 @@ base: main (cut at fbdd2e8)
 - 2026-12-22 — 2.2 still open: both phones outdoors, away from metal and electronics, at one landmark with a map bearing (AC-9, AC-12), and Android landscape with the top to the right (AC-11)
 - 2026-12-22 — 2.2, outdoors on a balcony, portrait on the horizon, both phones on the same spot below a ridge about 4 km away. True bearing 69.9°, worked out from two approximate map points given by Kostas (kept out of this public repo). A 500 m error in the ridge point moves the bearing by about 6°. iPhone: heading 70.9 (offset +1.0), el 3.0, `pose.up` el 86.8. Android: heading 59.7 (offset −10.2), el 3.6, `pose.up` el 86.4. AC-9 passes on both, AC-10 passes. Offsets include magnetic declination. The gap of about 35° between the phones indoors fell to 11° outdoors, so take compass readings away from electronics
 - 2026-12-22 — 2.2 still open, waiting for Kostas to take or skip them: AC-12 against a true bearing on both phones, and Android landscape with the top to the right (AC-11)
+- 2026-12-22 — phase 2 done (2.1 to 2.3). Deviations: the iPhone α formula was replaced after the first phone check (`spec.md` Correction 1); Kostas moved the remaining readings to 3.2 (`spec.md` Decision 4), so row 3.2 changed too, which also covers F4 in `review.md`
+- 2026-12-22 — self-review of the full diff: one stale comment, fixed. Known risk: if an iPhone switches its compass away from 45° of tilt, the heading is briefly 180° off there; not seen on the one iPhone tested. For the pull request (AC-13): iPhone offset +1.0°, Android −10.2°, true bearing 69.9°, good to about 6°
