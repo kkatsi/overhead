@@ -46,7 +46,7 @@ follow the arrow, and a ring locks onto the real spot in the sky where the ISS i
 |---|---|---|---|
 | A | Plain HTML/JS, no build, CDN deps | Tiny, readable; no types, no real tests for fragile orbit math | Rejected |
 | B | Vite + TypeScript + Vitest, GitHub Actions to Pages | ~10 min more setup; typed, tested core | **Picked**: math needs tests, repo is the showcase |
-| C | React/Svelte | Overkill for one screen | Dropped |
+| C | React/Svelte | Overkill for one screen | Dropped. On 2026-12-22, before the screens with many states, Solid 2 was picked for the UI |
 
 ## Decisions
 
@@ -131,7 +131,7 @@ follow the arrow, and a ring locks onto the real spot in the sky where the ISS i
 
 ### Tech
 
-- Vite + TypeScript, Vitest. Orbit propagation with `satellite.js`.
+- Vite + TypeScript, Vitest. UI in Solid 2. Orbit propagation with `satellite.js`.
 - Orbit data: browser fetches ISS TLE from CelesTrak directly
   (`https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=TLE`, verified
   `access-control-allow-origin: *`), cached on device ~12 h to respect CelesTrak's limits.
