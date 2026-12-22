@@ -14,7 +14,7 @@ Paths are relative to the worktree root. Values, names and rules: `spec.md`. Whe
 
 ## Phase 3: Docs
 
-- [ ] **3.1** In the plan document, apply `spec.md` Corrections 1 to 5 and Decisions 1 to 3 to Tasks 5 and 6. In the roadmap, mark row 1.3 done with ✅ and a `*Done {date} (track phase-1.3-place-names-and-orbit-data_20261222)*` line. Files: `docs/superpowers/plans/2026-12-22-overhead.md`, `prd/README.md`. Proof: `git diff origin/main -- docs prd` changes only those places; `npm test`, `npm run typecheck` and `npm run build` exit 0 · blocked-by: 1.1, 2.1 · AFK
+- [x] **3.1** In the plan document, apply `spec.md` Corrections 1 to 5 and Decisions 1 to 3 to Tasks 5 and 6. In the roadmap, mark row 1.3 done with ✅ and a `*Done {date} (track phase-1.3-place-names-and-orbit-data_20261222)*` line. Files: `docs/superpowers/plans/2026-12-22-overhead.md`, `prd/README.md`. Proof: `git diff origin/main -- docs prd` changes only those places; `npm test`, `npm run typecheck` and `npm run build` exit 0 · blocked-by: 1.1, 2.1 · AFK
 
 ## Ship and after
 
