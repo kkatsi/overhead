@@ -1,5 +1,10 @@
+import { twoline2satrec } from 'satellite.js'
 import { expect, test } from 'vitest'
-import { parseTarget } from './overlay'
+import { enuFromAzEl, poseFromEuler } from '../ar/pose'
+import { project } from '../ar/project'
+import { HERAKLION, L1, L2, VISIBLE_WINDOWS } from '../orbit/fixtures'
+import { issState } from '../orbit/iss'
+import { parseTarget, trailPoints } from './overlay'
 
 test.each([
   ['whole degrees', '?target=120,45', { azDeg: 120, elDeg: 45 }],
@@ -27,4 +32,47 @@ test.each([
   ['an elevation below -90', '?target=10,-90.1'],
 ])('target with %s is null', (_case, search) => {
   expect(parseTarget(search)).toBeNull()
+})
+
+const SIZE = 800
+const satrec = twoline2satrec(L1, L2)
+const now = new Date(VISIBLE_WINDOWS[1]!.start)
+const iss = issAfter(0)
+
+function issAfter(seconds: number) {
+  return issState(satrec, HERAKLION, new Date(now.getTime() + seconds * 1000))
+}
+
+function facing(azDeg: number, elDeg: number) {
+  return poseFromEuler(360 - azDeg, 90 + elDeg, 0, 0)
+}
+
+function projectedAfter(seconds: number, pose: ReturnType<typeof facing>) {
+  const { azDeg, elDeg } = issAfter(seconds)
+  const { x, y } = project(enuFromAzEl(azDeg, elDeg), pose, SIZE, SIZE)
+  return { x, y }
+}
+
+test("trail has 12 points spaced 5 s apart and moves in the ISS's direction", () => {
+  const pose = facing(iss.azDeg, iss.elDeg)
+  const points = trailPoints(satrec, HERAKLION, pose, now, SIZE, SIZE)
+
+  expect(points).toHaveLength(12)
+  expect(points).toEqual(
+    [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60].map((s) => projectedAfter(s, pose)),
+  )
+
+  // The camera faces the ISS, so a rising azimuth moves right from the centre.
+  const direction = Math.sign(issAfter(60).azDeg - iss.azDeg)
+  const steps = points.map(({ x }, i) => (x - (points[i - 1]?.x ?? SIZE / 2)) * direction)
+  expect(Math.min(...steps)).toBeGreaterThan(0)
+})
+
+test('trail leaves out the points that are off screen', () => {
+  // The ISS starts 26° from the centre, so it crosses the edge at 32.5° during the minute.
+  const direction = Math.sign(issAfter(60).azDeg - iss.azDeg)
+  const pose = facing(iss.azDeg - 26 * direction, iss.elDeg)
+  const points = trailPoints(satrec, HERAKLION, pose, now, SIZE, SIZE)
+
+  expect(points).toEqual([5, 10, 15, 20, 25, 30, 35].map((s) => projectedAfter(s, pose)))
 })
