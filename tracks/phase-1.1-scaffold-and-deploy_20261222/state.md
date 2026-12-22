@@ -1,8 +1,8 @@
 track: phase-1.1-scaffold-and-deploy_20261222
 source: roadmap:1.1
 summary: Scaffold and deploy: Vite, strict TypeScript, Vitest, HTTPS dev server, PR checks, GitHub Pages, MIT licence
-stage: spec-approved
-next: /implement-track phase-1.1-scaffold-and-deploy_20261222
+stage: implemented
+next: /ship-track phase-1.1-scaffold-and-deploy_20261222
 branch: ai/phase-1.1-scaffold-and-deploy_20261222
 worktree: .worktrees/ai/phase-1.1-scaffold-and-deploy_20261222
 base: main (cut at ed307e3)
@@ -25,3 +25,5 @@ base: main (cut at ed307e3)
 - 2026-12-22 — HITL stop: 1.3: open the LAN dev URL on the iPhone and the Android phone and confirm `isSecureContext: true` on both
 - 2026-12-22 — 1.3 done: Kostas confirmed the phone check (AC-2); no tunnel was needed, so `CLAUDE.md` is unchanged
 - 2026-12-22 — walk skipped: `spec.md` says `Screen change: no`
+- 2026-12-22 — phase 1 done (1.1 to 1.3). Deviation: none beyond the wave note above
+- 2026-12-22 — phase 2 done (2.1 to 2.4). Self-review of the full diff: no findings. No i18n in this repo. Still to prove: AC-1 on the pull request, AC-3 after the merge. Shipping is manual on GitHub (`spec.md` Decision 3)
