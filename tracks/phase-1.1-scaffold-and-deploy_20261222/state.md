@@ -2,13 +2,19 @@ track: phase-1.1-scaffold-and-deploy_20261222
 source: roadmap:1.1
 summary: Scaffold and deploy: Vite, strict TypeScript, Vitest, HTTPS dev server, PR checks, GitHub Pages, MIT licence
 stage: accepted
-next: /fix-review phase-1.1-scaffold-and-deploy_20261222
+next: /review-specs phase-1.1-scaffold-and-deploy_20261222
 branch: ai/phase-1.1-scaffold-and-deploy_20261222
 worktree: .worktrees/ai/phase-1.1-scaffold-and-deploy_20261222
 base: main (cut at ed307e3)
 
 ## Human approvals
+- 2026-12-22, Kostas, answers to the open questions during /fix-review:
+  - Page content: "Name and Coming soon"; the secure-context value shows only in development.
+  - GitHub Pages: "Yes, enable it"; the agent runs the call at task 2.2 without asking again.
+  - Shipping: Kostas pushes the branch and opens the pull request; the agent prepares the description.
+  - `context/conventions.md`: "No".
 
 ## Log
 - 2026-12-22 — accepted from roadmap:1.1
 - 2026-12-22 — /review-specs pass 1 at 51efd17: FAIL, 1 blockers, 3 corrections, 1 applied
+- 2026-12-22 — /fix-review pass 1: fixed B1, C1, C2, C3; deferred none (U1 is proved by task 1.3, U2 by the PR and the first deployment); Kostas answered open questions 1 to 4
