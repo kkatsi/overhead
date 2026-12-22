@@ -5,23 +5,25 @@ Implementation detail (interfaces, tests, values): `docs/superpowers/plans/2026-
 Design boards: `design/boards/` (canvas: https://claude.ai/artifact/QvF6g4mKJMAbzjDfmzrwTV)
 
 Each item is one track and one PR: `/accept roadmap:{id}` → `/review-specs` → `/implement-track`
-→ `/verify-track` → `/ship-track` → `/finalize-track`. Do items in order unless **Depends on** says
-otherwise.
+→ `/verify-track` → `/ship-track` → `/finalize-track`. Do items in the order of the
+table, not of the ids, unless **Depends on** says otherwise. Sensors come before orbit code because
+compass accuracy is the biggest risk.
 
 ## Roadmap
 
 | id | Item | Scope (plan tasks) | Done when | Depends on | Status | PRD |
 |---|---|---|---|---|---|---|
-| 1.1 | Scaffold and deploy | Plan Task 1: Vite + TS strict + Vitest, deps, `base: '/overhead/'`, Pages workflow, MIT licence | `npm test` and `npm run typecheck` pass in CI; the Pages URL serves the built page | — | not written | — |
-| 1.2 | Orbit core | Plan Tasks 2–4: `issState`, sun elevation, sky darkness, ISS sunlight, `nextVisiblePass`, `nextRise`, `nextSunlit` | All orbit tests pass against the Skyfield fixtures (az/el within 0.3°, pass times within 60 s); Tromsø midsummer returns `null` | 1.1 | not written | — |
+| 1.1 | Scaffold and deploy | Plan Task 1: Vite + TS strict + Vitest, deps, HTTPS dev server, `base: '/overhead/'`, PR checks, Pages workflow, MIT licence | `npm test` and `npm run typecheck` pass in CI on the PR; both phones open the LAN dev URL as a secure context; after merge the Pages URL serves the built page | — | not written | — |
+| 2.1 | AR geometry | Plan Tasks 7–8: `poseFromEuler`, `focalPx`, `project`, pose smoother | Projection and smoothing tests pass, including heading wrap, zenith, and landscape with the same focal length as portrait | 1.1 | not written | — |
+| 2.2 | Sensors and on-device check | Plan Task 9: `startOrientation`, `requestAll`, `debug.html` | Orientation tests pass, including invalid iPhone compass; before merge, on the iPhone and the Android, heading within 15° of a known map bearing and horizon el ≈ 0°, offsets recorded in the PR. If not, stop and rethink | 2.1 | not written | — |
+| 1.2 | Orbit core and view state | Plan Tasks 2–4, 10: `issState`, sun elevation, sky darkness, ISS sunlight, `nextVisiblePass`, `nextRise`, `nextSunlit`, `deriveView` | All orbit tests pass against the Skyfield fixtures (az/el within 0.3°, pass times within 60 s); no visible pass in Tromsø midsummer and no rise in Longyearbyen both return `null`; view tests pass | 2.1 | not written | — |
 | 1.3 | Place names and orbit data | Plan Tasks 5–6: offline `places.json` (≤ 160 KB) + `placeName`; `getTle` with 12 h cache and stale fallback | Place and TLE tests pass, including offline with stale cache and the `no-orbit` error | 1.1 | not written | — |
-| 2.1 | AR geometry and view state | Plan Tasks 7, 8, 10: `poseFromEuler`, `project`, pose smoother, `deriveView` | Projection, smoothing and view tests pass, including heading wrap, zenith and landscape | 1.2 | not written | — |
-| 2.2 | Sensors and on-device check | Plan Task 9: `startOrientation`, `requestAll`, `debug.html` | Orientation tests pass; on the iPhone and the Android, heading within 15° of a known map bearing and horizon el ≈ 0°, offsets recorded in the PR | 2.1 | not written | — |
-| 3.1 | Tokens and start screens | Plan Task 11: tokens, glass, `format.ts`, Start night + day | Format tests pass; Start matches boards `Main` and `MainDay` on a phone | 1.3 | not written | — |
-| 3.2 | Camera view | Plan Task 12: camera, ISS icon, ring, trail, edge arrow, cards per mode, fallbacks, vibrate on lock | Trail test passes; outdoors on both phones the icon sits on a known star or the Moon within the ring; all three fallbacks match board `Fallbacks` | 2.2, 3.1 | not written | — |
-| 3.3 | Video, calibration, desktop | Plan Tasks 13–14: live video sheet (embed or NASA link, recorded), calibration hint, desktop readout + QR | Each screen matches its board; video decision recorded in the PR | 3.2 | not written | — |
-| 3.4 | Glass lens | Plan Task 15: WebGL lens, magnify 1.3×, refraction, fallback | On both phones the magnified area lines up behind the ring; fallback works with `?nolens`, reduced transparency and < 45 fps | 3.2 | not written | — |
-| 3.5 | PWA and v1 release | Plan Task 16: manifest, service worker, icons, README with recording | Installable check passes on the live URL; Add to Home Screen works on iPhone; spec's "Done (v1)" all ticked; tag `v1.0.0` | 3.3, 3.4 | not written | — |
+| 3.1 | Tokens and start screens | Plan Task 11: tokens, glass, `format.ts`, Start night + day | Format tests pass; Start matches boards `Main` and `MainDay` on a phone; a first visit shows the place headline and asks for nothing before the tap | 1.2, 1.3 | not written | — |
+| 3.2 | Camera view and overlay | Plan Task 12: camera, ISS icon, ring, trail, edge arrow, `?target=az,el`, vibrate on lock | Trail test passes; outdoors on both phones, `?target` set to the Moon or a known star puts the icon on it within the ring, in portrait and landscape | 2.2, 3.1 | not written | — |
+| 3.3 | Cards and fallbacks | Plan Task 12b: top bar, card per mode, landscape, loading, no orbit data, no pass, never rises, camera / motion / location fallbacks | Every mode matches its board on both phones; all three fallbacks match board `Fallbacks` | 3.2 | not written | — |
+| 3.4 | Video, calibration, desktop | Plan Tasks 13–14: live video sheet (embed or NASA link, recorded), calibration hint, desktop readout + QR | Each screen matches its board; video decision recorded in the PR | 3.3 | not written | — |
+| 3.5 | Glass lens | Plan Task 15: WebGL lens, magnify 1.3×, refraction, fallback | On both phones the magnified area lines up behind the ring; fallback works with `?nolens`, reduced transparency and < 45 fps | 3.2 | not written | — |
+| 3.6 | PWA and v1 release | Plan Task 16: manifest, generated service worker, icons, README with recording | Chrome DevTools shows no installability errors on the live URL; the app opens offline after one visit; Add to Home Screen works on iPhone; spec's "Done (v1)" all ticked; tag `v1.0.0` | 3.4, 3.5 | not written | — |
 
 ## PRD template
 
