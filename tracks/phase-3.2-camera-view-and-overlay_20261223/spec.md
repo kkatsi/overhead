@@ -125,25 +125,26 @@ both.
 
 None: the repo has no `e2e/` folder.
 
-## Open questions
+## Decisions
 
-1. **Correct headings for true north?** Recommended: no. The 2.2 offsets don't share one direction, both are inside the
+Answered by Kostas on 2026-12-23 ("go with your recommendations on all five open questions"). No question is open.
+
+1. **No correction for true north.** The 2.2 offsets don't share one direction, both are inside the
    15° limit, and a correction needs a world magnetic model, while the plan forbids new runtime dependencies. Reopen it
    only if the readings for AC-13 are off by a similar amount, in the same direction, on both phones.
-2. **What does the tap show when location or motion is refused, until 3.3?** Recommended: stay on Start and use the
-   existing message line. While waiting: "Getting your location." (board `Loading`). No location: "We need your location
+2. **Refused location or motion, until 3.3:** stay on Start and use the existing message line. While waiting: "Getting your location." (board `Loading`). No location: "We need your location
    to place the ISS in your sky." (board `Fallbacks`). No motion: "We need motion access to point you to the ISS. Close
    this tab, open the page again and choose Allow." (new copy, based on that board). In both cases the camera is
    released. No camera: open the view on plain navy, with the same overlay. No orbit: Start already says so, and the tap
    asks for nothing. If the orbit is still loading, the view opens when it arrives. Reason: no dead end, and no screen
    that 3.3 would throw away.
-3. **Bring the Close button forward from 3.3?** Recommended: yes, only that button of the top bar, per the boards. The
+3. **The Close button comes forward from 3.3,** only that button of the top bar, per the boards. The
    page goes live after the merge, and without it the only way out of the camera is to leave the site. It also makes
    AC-10 testable.
-4. **Include the callout chip, not only its line?** Task 12 names the "callout line", and the boards end that line at a
-   chip. Recommended: yes, while locked, as on the boards: "ISS · 420 km up" and "27,600 km/h", or below the horizon
+4. **The callout chip is included, not only its line.** Task 12 names the "callout line", and the boards end that line
+   at a chip. It shows while locked, as on the boards: "ISS · 420 km up" and "27,600 km/h", or below the horizon
    "ISS · 11,620 km" and "through the Earth". It needs one small `formatSpeed` in `src/ui/format.ts` (km/h, or mph for
    en-US). A line that points at nothing looks broken.
-5. **Ask for a sharper camera picture?** Browsers may give 640 × 480 when no size is requested, which is soft at full
-   screen. Recommended: yes, ask for an ideal 1920 × 1080 in `requestAll`. "Ideal" never causes a refusal, and 3.5
+5. **A sharper camera picture.** Browsers may give 640 × 480 when no size is requested, which is soft at full
+   screen. Ask for an ideal 1920 × 1080 in `requestAll`. "Ideal" never causes a refusal, and 3.5
    magnifies this same picture. The 65° assumption is checked after this change (AC-12).

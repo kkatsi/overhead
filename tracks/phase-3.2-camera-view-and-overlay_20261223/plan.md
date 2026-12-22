@@ -1,8 +1,6 @@
 # Plan: 3.2 Camera view and overlay
 
-Paths are relative to the worktree root. Rules, interfaces and board values: `spec.md`. The tasks assume the recommended
-answers to its Open questions. A different answer changes the task named here: question 1 → 3.1 and 3.2, question 2 → 1.3,
-question 3 → 1.3, question 4 → 2.2 and 2.3, question 5 → 1.2.
+Paths are relative to the worktree root. Rules, interfaces and board values: `spec.md`.
 
 Tasks with a test file start with the failing test. Before 1.3 and 2.3, load the `design-taste-frontend` skill, read the
 shared `tasks/lessons.md` that `CLAUDE.md` points to, and read `node_modules/solid-js/CHEATSHEET.md`. The approved boards
@@ -16,7 +14,7 @@ the script started.
 
 - [ ] **1.1** Read `?target`, test first: the AC-2 cases, then `parseTarget`. Files: `src/ui/overlay.ts`, `src/ui/overlay.test.ts`. Proof: `npm test -- src/ui/overlay.test.ts` passes (AC-2) · blocked-by: none · AFK
 - [ ] **1.2** Ask for an ideal 1920 × 1080 picture, test first: change the expected `getUserMedia` call, then `requestAll`. Files: `src/device/permissions.ts`, `src/device/permissions.test.ts`. Proof: `npm test -- src/device/permissions.test.ts` passes · blocked-by: none · AFK
-- [ ] **1.3** Build `IssIcon` (night and day) and `Camera` with the camera picture, frame loop, icon, both rings, aim mark, Close button and clean-up. In `src/main.tsx`, replace the "coming soon" tap with `requestAll`, show `Camera` or the message line, and return to Start on Close. Files: `src/ui/iss-icon.tsx`, `src/ui/camera.tsx`, `src/ui/tokens.css`, `src/main.tsx`. Proof: in headless Chrome, AC-4, AC-5, AC-6, AC-10 and AC-11 hold and the icon follows AC-8; each refusal in Open question 2 gives its message or the navy view, with no camera track left live when Start stays; at 390 × 844 and 844 × 390 the icon, rings and aim mark match the boards; `npm test`, `npm run typecheck` and `npm run build` exit 0 · blocked-by: 1.1, 1.2 · AFK
+- [ ] **1.3** Build `IssIcon` (night and day) and `Camera` with the camera picture, frame loop, icon, both rings, aim mark, Close button and clean-up. In `src/main.tsx`, replace the "coming soon" tap with `requestAll`, show `Camera` or the message line, and return to Start on Close. Files: `src/ui/iss-icon.tsx`, `src/ui/camera.tsx`, `src/ui/tokens.css`, `src/main.tsx`. Proof: in headless Chrome, AC-4, AC-5, AC-6, AC-10 and AC-11 hold and the icon follows AC-8; each refusal in Decision 2 gives its message or the navy view, with no camera track left live when Start stays; at 390 × 844 and 844 × 390 the icon, rings and aim mark match the boards; `npm test`, `npm run typecheck` and `npm run build` exit 0 · blocked-by: 1.1, 1.2 · AFK
 
 ## Phase 2: Trail, arrow, callout and lock pulse
 
