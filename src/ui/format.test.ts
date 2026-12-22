@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { formatCountdown, formatDistance } from './format'
+import { formatCountdown, formatDistance, formatSpeed } from './format'
 
 const SECOND = 1000
 const MINUTE = 60 * SECOND
@@ -28,4 +28,12 @@ test.each([
   ['2 days 7 hours', 2 * DAY + 7 * HOUR, 'in 2d 7h'],
 ])('countdown at %s', (_case, ms, expected) => {
   expect(formatCountdown(ms)).toBe(expected)
+})
+
+test.each([
+  ['en-GB', '27,600 km/h'],
+  ['el-GR', '27.600 km/h'],
+  ['en-US', '17,100 mph'],
+])('speed in %s reads %s', (locale, expected) => {
+  expect(formatSpeed(7.66, locale)).toBe(expected)
 })

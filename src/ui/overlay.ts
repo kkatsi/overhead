@@ -3,6 +3,7 @@ import { enuFromAzEl, type Pose } from '../ar/pose'
 import { project } from '../ar/project'
 import { issState } from '../orbit/iss'
 import type { Observer } from '../orbit/types'
+import { aimPoint } from '../state/view'
 
 const TRAIL_POINTS = 12
 const TRAIL_STEP_MS = 5_000
@@ -35,4 +36,17 @@ export function trailPoints(
   })
     .filter(({ onScreen }) => onScreen)
     .map(({ x, y }) => ({ x, y }))
+}
+
+/** Where the off-screen arrow is centred: from the aim point towards the target, clear of the bar and card. */
+export function edgePoint(edgeAngleDeg: number, w: number, h: number): { x: number; y: number } {
+  const [left, right, top, bottom] =
+    w > h ? [92, 0.55 * w, 108, h - 88] : [46, w - 46, 150, 0.63 * h]
+  const aim = aimPoint(w, h)
+  const dx = Math.cos((edgeAngleDeg * Math.PI) / 180)
+  const dy = -Math.sin((edgeAngleDeg * Math.PI) / 180)
+  const toSide = ((dx > 0 ? right : left) - aim.x) / dx
+  const toEnd = ((dy > 0 ? bottom : top) - aim.y) / dy
+  const distance = Math.min(toSide, toEnd)
+  return { x: aim.x + distance * dx, y: aim.y + distance * dy }
 }

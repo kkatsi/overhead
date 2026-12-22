@@ -4,7 +4,7 @@ import { enuFromAzEl, poseFromEuler } from '../ar/pose'
 import { project } from '../ar/project'
 import { HERAKLION, L1, L2, VISIBLE_WINDOWS } from '../orbit/fixtures'
 import { issState } from '../orbit/iss'
-import { parseTarget, trailPoints } from './overlay'
+import { edgePoint, parseTarget, trailPoints } from './overlay'
 
 test.each([
   ['whole degrees', '?target=120,45', { azDeg: 120, elDeg: 45 }],
@@ -75,4 +75,21 @@ test('trail leaves out the points that are off screen', () => {
   const points = trailPoints(satrec, HERAKLION, pose, now, SIZE, SIZE)
 
   expect(points).toEqual([5, 10, 15, 20, 25, 30, 35].map((s) => projectedAfter(s, pose)))
+})
+
+test.each([
+  ['portrait, right', 390, 844, 0, 344, 360.4],
+  ['portrait, up', 390, 844, 90, 195, 150],
+  ['portrait, left', 390, 844, 180, 46, 360.4],
+  ['portrait, down', 390, 844, -90, 195, 531.7],
+  ['portrait, up and right', 390, 844, 45, 344, 211.4],
+  ['landscape, right', 844, 390, 0, 464.2, 195],
+  ['landscape, up', 844, 390, 90, 253.2, 108],
+  ['landscape, left', 844, 390, 180, 92, 195],
+  ['landscape, down', 844, 390, -90, 253.2, 302],
+  ['landscape, down and left', 844, 390, -135, 146.2, 302],
+])('edge arrow in %s sits on its box', (_case, w, h, angle, x, y) => {
+  const point = edgePoint(angle, w, h)
+  expect(point.x).toBeCloseTo(x, 0)
+  expect(point.y).toBeCloseTo(y, 0)
 })
