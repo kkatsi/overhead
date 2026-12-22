@@ -2,7 +2,7 @@
 
 Paths are relative to the worktree root. Rules, interfaces and document changes: `spec.md`.
 
-Before 1.1, load the `design-taste-frontend` skill, read `/Users/kostas/Desktop/personal/tasks/lessons.md` and read
+Before 1.1, load the `design-taste-frontend` skill, read `../tasks/lessons.md` and read
 `node_modules/solid-js/CHEATSHEET.md` once installed. The look is fixed: the skill must not restyle anything.
 
 No behaviour changes, so no new failing test comes first. The existing `src/ui/start.test.ts` and the comparison in 1.2
