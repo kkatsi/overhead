@@ -20,3 +20,5 @@ base: main (cut at ed307e3)
 - 2026-12-22 — /review-specs pass 1 at 51efd17: FAIL, 1 blockers, 3 corrections, 1 applied
 - 2026-12-22 — /fix-review pass 1: fixed B1, C1, C2, C3; deferred none (U1 is proved by task 1.3, U2 by the PR and the first deployment); Kostas answered open questions 1 to 4
 - 2026-12-22 — /review-specs pass 2 at 57a68dd: PASS, 0 blockers, 0 corrections, 0 applied
+- 2026-12-22 — wave 1 (1.1, 2.2) and wave 2 (1.2, 2.1, 2.3) done. Deviation: both waves ran in the main session, not in subagents, because the tasks were tiny and wrote no common file. The `npm ci` proof ran in a clean clone on Node 22.24.0 with npm 10.9.11, so it could not break the dev server (review R2). GitHub Pages is enabled with `build_type: workflow`
+- 2026-12-22 — HITL stop: 1.3: open the LAN dev URL on the iPhone and the Android phone and confirm `isSecureContext: true` on both
