@@ -14,6 +14,7 @@ base: main (cut at ed307e3)
   - Shipping: Kostas pushes the branch and opens the pull request; the agent prepares the description.
   - `context/conventions.md`: "No".
 - 2026-12-22, Kostas: "SPEC APPROVED phase-1.1-scaffold-and-deploy_20261222"
+- 2026-12-22, Kostas: "HITL DONE 1.3"
 
 ## Log
 - 2026-12-22 — accepted from roadmap:1.1
@@ -22,3 +23,5 @@ base: main (cut at ed307e3)
 - 2026-12-22 — /review-specs pass 2 at 57a68dd: PASS, 0 blockers, 0 corrections, 0 applied
 - 2026-12-22 — wave 1 (1.1, 2.2) and wave 2 (1.2, 2.1, 2.3) done. Deviation: both waves ran in the main session, not in subagents, because the tasks were tiny and wrote no common file. The `npm ci` proof ran in a clean clone on Node 22.24.0 with npm 10.9.11, so it could not break the dev server (review R2). GitHub Pages is enabled with `build_type: workflow`
 - 2026-12-22 — HITL stop: 1.3: open the LAN dev URL on the iPhone and the Android phone and confirm `isSecureContext: true` on both
+- 2026-12-22 — 1.3 done: Kostas confirmed the phone check (AC-2); no tunnel was needed, so `CLAUDE.md` is unchanged
+- 2026-12-22 — walk skipped: `spec.md` says `Screen change: no`
