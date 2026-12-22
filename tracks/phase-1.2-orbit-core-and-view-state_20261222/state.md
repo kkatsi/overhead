@@ -1,14 +1,15 @@
 track: phase-1.2-orbit-core-and-view-state_20261222
 source: roadmap:1.2
 summary: Orbit core and view state: issState, sun and shadow, pass prediction, deriveView
-stage: accepted
-next: SPEC APPROVED phase-1.2-orbit-core-and-view-state_20261222
+stage: spec-approved
+next: /implement-track phase-1.2-orbit-core-and-view-state_20261222
 branch: ai/phase-1.2-orbit-core-and-view-state_20261222
 worktree: .worktrees/ai/phase-1.2-orbit-core-and-view-state_20261222
 base: main (cut at 933a34b)
 
 ## Human approvals
 - 2026-12-22, Kostas, answering both open questions after /review-specs pass 1: "go with your recommendations on both open questions"
+- 2026-12-22, Kostas, after /review-specs pass 2: "SPEC APPROVED phase-1.2-orbit-core-and-view-state_20261222"
 
 ## Log
 - 2026-12-22 — accepted from roadmap:1.2
