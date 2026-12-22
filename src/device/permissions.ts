@@ -15,6 +15,14 @@ export async function requestAll(): Promise<Grants> {
   return { camera: await camera, location: await location, motion: await motion }
 }
 
+/** Safe on page load: never opens the permission prompt. */
+export function grantedLocation(): Promise<GeolocationPosition | null> {
+  return attempt(async () => {
+    const { state } = await navigator.permissions.query({ name: 'geolocation' })
+    return state === 'granted' ? requestLocation() : null
+  }, null)
+}
+
 async function attempt<T, F>(request: () => Promise<T>, refused: F): Promise<T | F> {
   try {
     return await request()

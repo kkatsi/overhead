@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { requestAll } from './permissions'
+import { grantedLocation, requestAll } from './permissions'
 
 const stream = { id: 'camera' }
 const position = { coords: {} }
@@ -8,12 +8,18 @@ const refuse = () => Promise.reject(new Error('refused'))
 const getUserMedia = vi.fn()
 const getCurrentPosition = vi.fn()
 const requestPermission = vi.fn()
+const query = vi.fn()
 
 beforeEach(() => {
   getUserMedia.mockReset().mockResolvedValue(stream)
   getCurrentPosition.mockReset().mockImplementation((ok) => ok(position))
   requestPermission.mockReset().mockResolvedValue('granted')
-  vi.stubGlobal('navigator', { mediaDevices: { getUserMedia }, geolocation: { getCurrentPosition } })
+  query.mockReset().mockResolvedValue({ state: 'granted' })
+  vi.stubGlobal('navigator', {
+    mediaDevices: { getUserMedia },
+    geolocation: { getCurrentPosition },
+    permissions: { query },
+  })
   vi.stubGlobal('DeviceOrientationEvent', { requestPermission })
 })
 
@@ -60,4 +66,30 @@ test('missing APIs count as refused', async () => {
   vi.stubGlobal('navigator', {})
   vi.stubGlobal('DeviceOrientationEvent', undefined)
   expect(await requestAll()).toEqual({ camera: null, location: null, motion: false })
+})
+
+test('reads the location when it is already granted', async () => {
+  expect(await grantedLocation()).toBe(position)
+  expect(query).toHaveBeenCalledWith({ name: 'geolocation' })
+})
+
+test.each([
+  ['prompt', () => Promise.resolve({ state: 'prompt' })],
+  ['denied', () => Promise.resolve({ state: 'denied' })],
+  ['failing', refuse],
+])('a %s permission query never asks for the location', async (_how, answer) => {
+  query.mockImplementation(answer)
+  expect(await grantedLocation()).toBeNull()
+  expect(getCurrentPosition).not.toHaveBeenCalled()
+})
+
+test('a missing permissions API never asks for the location', async () => {
+  vi.stubGlobal('navigator', { geolocation: { getCurrentPosition } })
+  expect(await grantedLocation()).toBeNull()
+  expect(getCurrentPosition).not.toHaveBeenCalled()
+})
+
+test('a granted location that cannot be read counts as none', async () => {
+  getCurrentPosition.mockImplementation((_ok, fail) => fail(new Error('unavailable')))
+  expect(await grantedLocation()).toBeNull()
 })
