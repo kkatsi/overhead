@@ -1,14 +1,15 @@
 track: phase-3.7-move-the-ui-to-solid_20261222
 source: roadmap:3.7
 summary: Move the UI to Solid: Solid 2 replaces the hand-written DOM code, Start converted with no visible change
-stage: accepted
-next: SPEC APPROVED phase-3.7-move-the-ui-to-solid_20261222 (typed by Kostas)
+stage: spec-approved
+next: /implement-track phase-3.7-move-the-ui-to-solid_20261222
 branch: ai/phase-3.7-move-the-ui-to-solid_20261222
 worktree: .worktrees/ai/phase-3.7-move-the-ui-to-solid_20261222
 base: main (cut at d9a931f)
 
 ## Human approvals
 - 2026-12-22, Kostas, answering open question 1 during /fix-review pass 1, by choosing an option: component tests for Start "No, reconsider in 3.3"
+- 2026-12-22, Kostas, after /review-specs pass 2: "SPEC APPROVED phase-3.7-move-the-ui-to-solid_20261222"
 
 ## Log
 - 2026-12-22 — accepted from roadmap:3.7
