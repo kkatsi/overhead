@@ -1,14 +1,16 @@
 import '@fontsource/unbounded/300.css'
 import '@fontsource/unbounded/400.css'
 import '@fontsource/unbounded/500.css'
+import { render } from '@solidjs/web'
 import { twoline2satrec, type SatRec } from 'satellite.js'
+import { createSignal } from 'solid-js'
 import { grantedLocation } from './device/permissions'
 import { getTle } from './device/tle'
 import { issState } from './orbit/iss'
 import { placeName, type Places } from './orbit/places'
 import { isSkyDark } from './orbit/sun'
 import type { Observer } from './orbit/types'
-import { renderStart, type StartState } from './ui/start'
+import { Start, type StartState } from './ui/start'
 import './ui/tokens.css'
 
 /** The point under the ISS is the same for every observer. */
@@ -19,14 +21,20 @@ let places: Places | null = null
 let observer: Observer | null = null
 let notice: string | null = null
 
-const update = renderStart(document.querySelector('main')!, () => {
+const [state, setState] = createSignal(currentState())
+
+function onFind() {
   notice = 'The camera view is coming soon.'
   refresh()
-})
+}
+
+function currentState(): StartState {
+  const now = new Date()
+  return { ...locate(now), day: observer !== null && !isSkyDark(observer, now), now, notice }
+}
 
 function refresh() {
-  const now = new Date()
-  update({ ...locate(now), day: observer !== null && !isSkyDark(observer, now), now, notice })
+  setState(currentState())
 }
 
 function locate(now: Date): Pick<StartState, 'orbit' | 'distanceKm' | 'place'> {
@@ -79,7 +87,7 @@ async function loadLocation() {
   refresh()
 }
 
-refresh()
+render(() => <Start state={state()} onFind={onFind} />, document.querySelector('main')!)
 loadOrbit()
 loadPlaces()
 loadLocation()
