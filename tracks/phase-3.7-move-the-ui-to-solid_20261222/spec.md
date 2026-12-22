@@ -84,6 +84,7 @@ Throwaway conversion outside the repo on 2026-12-22, with `solid-js` 2.0.6, `@so
 - Any visible, copy or behaviour change to Start.
 - The camera view and everything after the tap (3.2), cards and fallbacks (3.3), video and desktop (3.4).
 - `debug.html` and `src/debug.ts`: a diagnostic page outside `src/ui`. It stays plain DOM code.
+- Component tests and a DOM test environment (Decision 1; reconsidered in 3.3).
 - A size limit: the roadmap asks for the size to be recorded only.
 - `context/conventions.md`: Kostas decided against it in 1.1.
 
@@ -91,9 +92,11 @@ Throwaway conversion outside the repo on 2026-12-22, with `solid-js` 2.0.6, `@so
 
 None: the repo has no `e2e/` folder.
 
-## Open questions
+## Decisions
 
-1. **Should Start get committed component tests?** Recommended: no. They need a DOM test environment, which is another
-   dev dependency beyond the three the roadmap names. The wording logic already has unit tests, and AC-5 to AC-8 compare
-   old and new in a real browser. The cost: a later change could break focus or announcements without `npm test`
-   failing. 3.3, with a card per mode, is the better point to reconsider. Who answers: Kostas.
+Answered by Kostas on 2026-12-22, during `/fix-review` pass 1. No question is open.
+
+1. **No committed component tests for Start in this track.** They need a DOM test environment, a dev dependency beyond the
+   three the roadmap names. The wording logic keeps its unit tests, and AC-5 to AC-8 compare old and new in a real
+   browser. Accepted cost: a later change could break focus or announcements without `npm test` failing. 3.3, with a card
+   per mode, reconsiders it.
