@@ -29,6 +29,10 @@ export function enuFromAzEl(azDeg: number, elDeg: number): Vec3 {
   return [Math.sin(az) * Math.cos(el), Math.cos(az) * Math.cos(el), Math.sin(el)]
 }
 
+export function azimuthDeg([east, north]: Vec3): number {
+  return (Math.atan2(east, north) / RAD + 360) % 360
+}
+
 /** W3C device orientation, Rz(α)·Rx(β)·Ry(γ), with α counter-clockwise from north. */
 export function poseFromEuler(
   alphaDeg: number,

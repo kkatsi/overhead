@@ -1,0 +1,63 @@
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+import { requestAll } from './permissions'
+
+const stream = { id: 'camera' }
+const position = { coords: {} }
+const refuse = () => Promise.reject(new Error('refused'))
+
+const getUserMedia = vi.fn()
+const getCurrentPosition = vi.fn()
+const requestPermission = vi.fn()
+
+beforeEach(() => {
+  getUserMedia.mockReset().mockResolvedValue(stream)
+  getCurrentPosition.mockReset().mockImplementation((ok) => ok(position))
+  requestPermission.mockReset().mockResolvedValue('granted')
+  vi.stubGlobal('navigator', { mediaDevices: { getUserMedia }, geolocation: { getCurrentPosition } })
+  vi.stubGlobal('DeviceOrientationEvent', { requestPermission })
+})
+
+afterEach(() => vi.unstubAllGlobals())
+
+test('grants everything, with the rear camera and a 10 s location timeout', async () => {
+  expect(await requestAll()).toEqual({ camera: stream, location: position, motion: true })
+  expect(getUserMedia).toHaveBeenCalledWith({ video: { facingMode: 'environment' } })
+  expect(getCurrentPosition.mock.calls[0][2]).toEqual({ timeout: 10_000 })
+})
+
+test('starts all three requests inside the tap', async () => {
+  const pending = requestAll()
+  expect(getUserMedia).toHaveBeenCalledOnce()
+  expect(getCurrentPosition).toHaveBeenCalledOnce()
+  expect(requestPermission).toHaveBeenCalledOnce()
+  await pending
+})
+
+test('a refused camera only clears the camera', async () => {
+  getUserMedia.mockImplementation(refuse)
+  expect(await requestAll()).toEqual({ camera: null, location: position, motion: true })
+})
+
+test('a refused location only clears the location', async () => {
+  getCurrentPosition.mockImplementation((_ok, fail) => fail(new Error('refused')))
+  expect(await requestAll()).toEqual({ camera: stream, location: null, motion: true })
+})
+
+test.each([
+  ['denied', () => Promise.resolve('denied')],
+  ['failing', refuse],
+])('%s motion only clears motion', async (_how, answer) => {
+  requestPermission.mockImplementation(answer)
+  expect(await requestAll()).toEqual({ camera: stream, location: position, motion: false })
+})
+
+test('Android grants motion without asking', async () => {
+  vi.stubGlobal('DeviceOrientationEvent', {})
+  expect((await requestAll()).motion).toBe(true)
+})
+
+test('missing APIs count as refused', async () => {
+  vi.stubGlobal('navigator', {})
+  vi.stubGlobal('DeviceOrientationEvent', undefined)
+  expect(await requestAll()).toEqual({ camera: null, location: null, motion: false })
+})
