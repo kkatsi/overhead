@@ -12,8 +12,8 @@ the script started.
 
 ## Phase 1: The tap opens the camera with the icon pinned to the sky
 
-- [ ] **1.1** Read `?target`, test first: the AC-2 cases, then `parseTarget`. Files: `src/ui/overlay.ts`, `src/ui/overlay.test.ts`. Proof: `npm test -- src/ui/overlay.test.ts` passes (AC-2) · blocked-by: none · AFK
-- [ ] **1.2** Ask for an ideal 1920 × 1440 picture, test first: change the expected `getUserMedia` call, then `requestAll`. Files: `src/device/permissions.ts`, `src/device/permissions.test.ts`. Proof: `npm test -- src/device/permissions.test.ts` passes · blocked-by: none · AFK
+- [x] **1.1** Read `?target`, test first: the AC-2 cases, then `parseTarget`. Files: `src/ui/overlay.ts`, `src/ui/overlay.test.ts`. Proof: `npm test -- src/ui/overlay.test.ts` passes (AC-2) · blocked-by: none · AFK
+- [x] **1.2** Ask for an ideal 1920 × 1440 picture, test first: change the expected `getUserMedia` call, then `requestAll`. Files: `src/device/permissions.ts`, `src/device/permissions.test.ts`. Proof: `npm test -- src/device/permissions.test.ts` passes · blocked-by: none · AFK
 - [ ] **1.3** Build `IssIcon` (night and day) and `Camera` with the camera picture, frame loop, icon, both rings, aim mark, Close button and clean-up. In `src/main.tsx`, replace the "coming soon" tap with `requestAll`, show `Camera` or the message line, and return to Start on Close. Files: `src/ui/iss-icon.tsx`, `src/ui/camera.tsx`, `src/ui/tokens.css`, `src/main.tsx`. Proof: in headless Chrome, AC-4, AC-5, AC-6, AC-10 and AC-11 hold and the icon follows AC-8; each refusal in Decision 2 gives its message or the navy view, with no camera track left live when Start stays; so does an orbit that arrives after access is granted, and one that fails then; at 390 × 844 and 844 × 390 the icon, rings and aim mark match the boards; `npm test`, `npm run typecheck` and `npm run build` exit 0 · blocked-by: 1.1, 1.2 · AFK
 
 ## Phase 2: Trail, arrow, callout and lock pulse
