@@ -8,7 +8,7 @@ https://github.com/kkatsi/overhead, deployed to https://kkatsi.github.io/overhea
 - **Implementation plan:** `docs/superpowers/plans/2026-12-22-overhead.md` (interfaces, tests, exact values per task)
 - **Design docs:** `design/boards/*.dc.html` (canvas: https://claude.ai/artifact/QvF6g4mKJMAbzjDfmzrwTV), references in `design/refs/`
 
-## Commands
+## Validation Commands
 
 - Install: `npm ci`
 - Dev (phone on LAN): `npm run dev -- --host`
@@ -16,7 +16,7 @@ https://github.com/kkatsi/overhead, deployed to https://kkatsi.github.io/overhea
 - Typecheck: `npm run typecheck`
 - Build: `npm run build`
 
-## Rules
+## Project Rules
 
 - Global constraints in the plan apply to every item (dependencies, colours, type, radii, copy, privacy).
 - Orbit, AR and state code stays pure and tested; browser APIs only in `src/device` and `src/ui`.
