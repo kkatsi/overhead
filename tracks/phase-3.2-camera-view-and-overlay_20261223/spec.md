@@ -83,8 +83,7 @@ Rules:
 - **Arrow box** (centre of the 64 px arrow): portrait x from 46 to w − 46 and y from 150 to 0.63 h; landscape x from 92 to
   0.55 w and y from 108 to h − 88. It keeps the arrow and its label off the top bar and the card that 3.3 adds. The glyph
   points up at 0°, so it turns by 90 − `edgeAngleDeg`.
-- **Board values:** icon 104 × 52, solid ring 1.5 px accent, dashed ring 2 px accent `2 10`, trail 1.2 px `3 6`, white at
-  .55 by night and `rgba(14,18,32,.55)` by day. New colours become tokens in `src/ui/tokens.css`.
+- New colours become tokens in `src/ui/tokens.css`.
 - The ring is plain: the glass lens behind it is 3.5. The faint line on the boards for the path already flown is left
   out, because the source asks for the next 60 s only.
 - The icon carries the accessible names on the boards. The rest of the overlay is decorative and hidden from screen
