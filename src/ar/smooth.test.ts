@@ -32,6 +32,13 @@ test('converges within 30 frames to a held pose', () => {
   expect(angleBetween(last.forward, held.forward)).toBeLessThan(0.5)
 })
 
+test('phone roll is smoothed too', () => {
+  const smooth = createPoseSmoother()
+  smooth(poseFromEuler(0, 90, 0, 0))
+  const rolled = poseFromEuler(0, 90, 0, 30)
+  expect(angleBetween(smooth(rolled).up, rolled.up)).toBeGreaterThan(20)
+})
+
 test('output axes stay orthonormal', () => {
   const smooth = createPoseSmoother()
   for (let i = 0; i <= 30; i++) {

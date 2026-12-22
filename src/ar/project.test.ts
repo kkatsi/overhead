@@ -30,6 +30,20 @@ test('target behind is off screen with an edge angle', () => {
   expect(Number.isFinite(p.edgeAngleDeg)).toBe(true)
 })
 
+test('edge angle points towards the target: 0 is right, 90 is up', () => {
+  expect(project(enuFromAzEl(90, 0), uprightNorth, W, H).edgeAngleDeg).toBeCloseTo(0)
+  expect(project(enuFromAzEl(0, 60), uprightNorth, W, H).edgeAngleDeg).toBeCloseTo(90)
+})
+
+test.each([
+  ['right', 30, 0],
+  ['left', -30, 0],
+  ['top', 0, 40],
+  ['bottom', 0, -40],
+])('target in front but past the %s edge is off screen', (_edge, az, el) => {
+  expect(project(enuFromAzEl(az, el), uprightNorth, W, H).onScreen).toBe(false)
+})
+
 test('zenith target projects to centre when phone points up', () => {
   const p = project(enuFromAzEl(0, 90), poseFromEuler(0, 180, 0, 0), W, H)
   expectWithin1px(p.x, 195)

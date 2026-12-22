@@ -23,3 +23,4 @@ base: main (cut at 65a19dd)
 - 2026-12-22 — all waves held one task, so they ran in the main session. No i18n in this repo. Self-review of the full diff: no findings. Recorded R1 to R3 in `review.md` are left as accepted
 - 2026-12-22 — /ship-track: readers PASS (spec 0 blockers; standards 1 blocker, fixed in d72e09b and rechecked). Not pushed: Kostas pushes and opens the pull request (`plan.md` § Ship and after), so the stage stays `implemented` until it exists
 - 2026-12-22 — shipped: Kostas pushed the branch at d5745fb and opened draft pull request 3
+- 2026-12-22 — /verify-track: `check` passed on pull request 3 at d5745fb. Added the missing tests for the edge angle direction, the viewport bounds (R3 in `review.md`) and roll smoothing; each fails when its behaviour is broken. 17 tests pass. Waiting for sign-off by Kostas
