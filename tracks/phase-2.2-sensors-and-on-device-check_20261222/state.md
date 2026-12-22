@@ -1,8 +1,8 @@
 track: phase-2.2-sensors-and-on-device-check_20261222
 source: roadmap:2.2
 summary: Sensors and on-device check: startOrientation, requestAll, debug.html
-stage: shipped
-next: /verify-track phase-2.2-sensors-and-on-device-check_20261222
+stage: done
+next: —
 pr: https://github.com/kkatsi/overhead/pull/4
 branch: ai/phase-2.2-sensors-and-on-device-check_20261222
 worktree: .worktrees/ai/phase-2.2-sensors-and-on-device-check_20261222
@@ -12,6 +12,7 @@ base: main (cut at fbdd2e8)
 - 2026-12-22, Kostas, answering the three open questions during /review-specs pass 1: "go with your recommendations on all three open questions"
 - 2026-12-22, Kostas, after /review-specs pass 2: "SPEC APPROVED phase-2.2-sensors-and-on-device-check_20261222"
 - 2026-12-22, Kostas, asked whether to skip the remaining phone readings and leave them to 3.2: "yes skip them and leave them to 3.2"
+- 2026-12-22, Kostas, /verify-track: "signed off"
 
 ## Log
 - 2026-12-22 — accepted from roadmap:2.2
@@ -34,3 +35,4 @@ base: main (cut at fbdd2e8)
 - 2026-12-22 — self-review of the full diff: one stale comment, fixed. Known risk: if an iPhone switches its compass away from 45° of tilt, the heading is briefly 180° off there; not seen on the one iPhone tested. For the pull request (AC-13): iPhone offset +1.0°, Android −10.2°, true bearing 69.9°, good to about 6°
 - 2026-12-22 — /ship-track: preflight green at d72a3b3 (npm ci, typecheck, 43 tests, build). Readers PASS (spec 0 blockers, standards 0 blockers). Not pushed: `git push` is blocked for the agent, and Kostas pushes and opens the pull request (`plan.md` § Ship and after), so the stage stays `implemented` until it exists
 - 2026-12-22 — shipped: Kostas pushed the branch at 4d3614d and opened draft pull request 4, which carries both offsets (AC-13). Its `check` job passed; `deploy` was skipped, as intended before the merge
+- 2026-12-22 — verified: Kostas signed off. `check` passed on pull request 4 at a7812e6. Found and fixed on the phones, before shipping: the iPhone heading was 180° off in portrait above the horizon (482a196). Issues reported at sign-off: none. Roadmap row 2.2 is marked done, and row 3.2 carries the readings moved there
