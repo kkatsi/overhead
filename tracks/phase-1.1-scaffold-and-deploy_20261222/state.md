@@ -2,7 +2,7 @@ track: phase-1.1-scaffold-and-deploy_20261222
 source: roadmap:1.1
 summary: Scaffold and deploy: Vite, strict TypeScript, Vitest, HTTPS dev server, PR checks, GitHub Pages, MIT licence
 stage: accepted
-next: /review-specs phase-1.1-scaffold-and-deploy_20261222
+next: SPEC APPROVED phase-1.1-scaffold-and-deploy_20261222 (typed by the human)
 branch: ai/phase-1.1-scaffold-and-deploy_20261222
 worktree: .worktrees/ai/phase-1.1-scaffold-and-deploy_20261222
 base: main (cut at ed307e3)
@@ -18,3 +18,4 @@ base: main (cut at ed307e3)
 - 2026-12-22 — accepted from roadmap:1.1
 - 2026-12-22 — /review-specs pass 1 at 51efd17: FAIL, 1 blockers, 3 corrections, 1 applied
 - 2026-12-22 — /fix-review pass 1: fixed B1, C1, C2, C3; deferred none (U1 is proved by task 1.3, U2 by the PR and the first deployment); Kostas answered open questions 1 to 4
+- 2026-12-22 — /review-specs pass 2 at 57a68dd: PASS, 0 blockers, 0 corrections, 0 applied
