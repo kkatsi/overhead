@@ -1,8 +1,9 @@
 track: phase-1.1-scaffold-and-deploy_20261222
 source: roadmap:1.1
 summary: Scaffold and deploy: Vite, strict TypeScript, Vitest, HTTPS dev server, PR checks, GitHub Pages, MIT licence
-stage: implemented
-next: Kostas pushes and opens the pull request, then /verify-track phase-1.1-scaffold-and-deploy_20261222
+stage: done
+next: —
+mr: https://github.com/kkatsi/overhead/pull/2
 branch: ai/phase-1.1-scaffold-and-deploy_20261222
 worktree: .worktrees/ai/phase-1.1-scaffold-and-deploy_20261222
 base: main (cut at ed307e3)
@@ -15,6 +16,7 @@ base: main (cut at ed307e3)
   - `context/conventions.md`: "No".
 - 2026-12-22, Kostas: "SPEC APPROVED phase-1.1-scaffold-and-deploy_20261222"
 - 2026-12-22, Kostas: "HITL DONE 1.3"
+- 2026-12-22, Kostas, /verify-track: "signed off"
 
 ## Log
 - 2026-12-22 — accepted from roadmap:1.1
@@ -28,3 +30,11 @@ base: main (cut at ed307e3)
 - 2026-12-22 — phase 1 done (1.1 to 1.3). Deviation: none beyond the wave note above
 - 2026-12-22 — phase 2 done (2.1 to 2.4). Self-review of the full diff: no findings. No i18n in this repo. Still to prove: AC-1 on the pull request, AC-3 after the merge. Shipping is manual on GitHub (`spec.md` Decision 3)
 - 2026-12-22 — /ship-track: readers PASS (spec, standards), 0 blockers. Not pushed: Kostas pushes and opens the pull request (`spec.md` Decision 3), so the stage stays `implemented` until it exists
+- 2026-12-22 — shipped: Kostas pushed the branch and opened draft pull request 2. Its `check` job passed at 1ec16be (AC-1 proved); `deploy` was skipped, as intended before the merge
+- 2026-12-22 — verified: Kostas signed off on the evidence (AC-1 in CI, AC-2 on both phones). Issues found: none. AC-3 is left for after the merge
+- 2026-12-22 — done: Kostas merged pull request 2 as abb5fc4. The `deploy` job passed and https://kkatsi.github.io/overhead/ returns 200 with its script loading from `/overhead/assets/` (AC-3 proved)
+
+## Lessons
+- repo `CLAUDE.md` — Kostas pushes and opens pull requests on GitHub; `/ship-track` steps that use `glab` or `push.sh` do not apply.
+- repo `CLAUDE.md` — The browser-API rule should name `src/main.ts` as an exception: it is the entry file.
+- workflow `finalize-track` — `state.md` commits made after the pull request opens miss the merge unless someone pushes them first.
