@@ -23,7 +23,7 @@ set the screen size and safe-area insets, grant location and fake a position. St
 
 ## Phase 3: Docs
 
-- [ ] **3.1** In the plan document, apply `spec.md` Corrections 1 to 3 and Decisions 1 to 5 to Task 11, and add notes where they reach later tasks: Task 12 replaces the interim tap, Task 12b decides "38 min" and replaces the failed-orbit message on Start, Task 14 replaces Start on a computer. In the roadmap, mark row 3.1 done with ✅ and a `*Done {date} (track phase-3.1-tokens-and-start-screens_20261222)*` line. Files: `docs/superpowers/plans/2026-12-22-overhead.md`, `prd/README.md`. Proof: `git diff origin/main -- docs prd` changes only those places; `npm test`, `npm run typecheck` and `npm run build` exit 0 · blocked-by: 2.3 · AFK
+- [x] **3.1** In the plan document, apply `spec.md` Corrections 1 to 3 and Decisions 1 to 5 to Task 11, and add notes where they reach later tasks: Task 12 replaces the interim tap, Task 12b decides "38 min" and replaces the failed-orbit message on Start, Task 14 replaces Start on a computer. In the roadmap, mark row 3.1 done with ✅ and a `*Done {date} (track phase-3.1-tokens-and-start-screens_20261222)*` line. Files: `docs/superpowers/plans/2026-12-22-overhead.md`, `prd/README.md`. Proof: `git diff origin/main -- docs prd` changes only those places; `npm test`, `npm run typecheck` and `npm run build` exit 0 · blocked-by: 2.3 · AFK
 
 ## Ship and after
 
