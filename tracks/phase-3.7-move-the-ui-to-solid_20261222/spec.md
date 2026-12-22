@@ -13,7 +13,7 @@ are written as components. Orbit, AR, state and device code does not change.
 
 1. **AC-1** `npm test`, `npm run typecheck` and `npm run build` exit 0. The existing cases in `src/ui/start.test.ts`
    pass unchanged.
-2. **AC-2** Start is a Solid component in `src/ui/start.tsx`, rendered from `src/main.tsx`. `renderStart`, its `MARKUP`
+2. **AC-2** Start is a Solid component in `src/ui/start.tsx` (new), rendered from `src/main.tsx` (new). `renderStart`, its `MARKUP`
    string and the `innerHTML` write are gone.
 3. **AC-3** The only new packages are `solid-js` and `@solidjs/web` (runtime) and `@solidjs/vite-plugin` (dev).
 4. **AC-4** No file in `src/orbit`, `src/ar`, `src/state` or `src/device` changes, and none imports Solid.
@@ -43,8 +43,7 @@ Rules:
   `@solidjs/web` draws `<Start>` into `<main>`. Loading, failure and location logic keeps its current behaviour.
 - Read props as `props.state…` inside the JSX or a function. Destructured props, or props read at the top of the
   component, stop updating.
-- Element ids, classes and copy stay as they are, so `src/ui/tokens.css` does not change. The day class uses Solid 2's
-  array form: `class={['start', { day: props.state.day }]}`. `classList` no longer exists.
+- Element ids, classes and copy stay as they are, so `src/ui/tokens.css` does not change. `classList` no longer exists.
 - `tsconfig.json` gets `"jsx": "preserve"` and `"jsxImportSource": "@solidjs/web"`.
 - `vite.config.ts` adds the `@solidjs/vite-plugin` plugin and keeps `basicSsl`, `worker` and both HTML inputs.
 - `solid-js/web`, `onMount`, one-argument `createEffect` and `classList` are Solid 1 and are gone. The API reference for
@@ -56,7 +55,7 @@ Rules:
   that Solid 2 was picked on 2026-12-22, before the screens with many states. The first line under "Tech" names Solid.
 - **Plan, header:** Architecture ("plain DOM + CSS", "No framework: one screen") and Tech Stack name Solid 2.
 - **Plan, Global Constraints:** the runtime dependency list gains `solid-js` and `@solidjs/web`.
-- **Plan, Tasks 11 to 14:** UI files that hold markup become `.tsx`. `renderStart` becomes `Start` and `renderCamera`
+- **Plan, Tasks 11 to 14:** UI files that hold markup, and `src/main.ts`, become `.tsx`. `renderStart` becomes `Start` and `renderCamera`
   becomes `function Camera(props: AppContext): JSX.Element`; unmounting replaces the clean-up function it returned.
   Tasks 12b to 14 name no `render…` function, so only their file names and references to `renderCamera` change.
 - **Plan, Task 15:** `createLens` draws on a canvas and stays plain TypeScript. Only a mention of a `.ts` UI file, if
