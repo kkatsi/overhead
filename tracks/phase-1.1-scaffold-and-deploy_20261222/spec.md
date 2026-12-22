@@ -29,6 +29,8 @@ MIT licence.
   Deployment needs those checks and runs only on push to `main`.
 - `LICENSE`: MIT, "Kostas Katsinaris".
 - The template's demo files are deleted.
+- The page shows "overhead" and "Coming soon.", unstyled (Decision 1).
+- `.gitignore` covers `node_modules`, `dist`, `*.local` and `.worktrees/`. The repo has none today.
 - No analytics, no backend, no cookies.
 
 ## Checked while accepting (2026-12-22)
@@ -50,23 +52,20 @@ served `https://localhost:5199/overhead/` with status 200.
 - Manifest, service worker, icons, README (3.6).
 - Orbit code beyond the fixture (1.2).
 - A linter: neither the roadmap nor the plan asks for one.
+- `context/conventions.md` (Decision 4).
 
 ## E2E impact
 
 None: the repo has no `e2e/` folder.
 
-## Open questions
+## Decisions
 
-1. **What does the public page show until 3.1 ships?** The source does not say. Recommended: the word
-   "overhead" and "Coming soon.", with the `isSecureContext` value printed only in development
-   (`import.meta.env.DEV`). The phone check needs that value; visitors do not. Answers: Kostas.
-2. **May the agent enable GitHub Pages on the public repo during implementation?** The first deployment
-   fails without it. Recommended: yes, after an explicit approval at task 2.2. Answers: Kostas.
-3. **How should the `w8` workflow handle this repo?** Its default Stop-hook patterns expect commands that
-   match `lint` and `type-check|tsc`. This repo has no linter, and `npm run typecheck` matches neither.
-   `/ship-track` also drives GitLab through `glab`, while this repo is on GitHub. Recommended: add
-   `repos/overhead/validation-patterns` to the plugin (`typecheck`, `test`, `build`) before
-   `/implement-track`, and open the pull request with `gh`. Answers: Kostas.
-4. **Should this track add `context/conventions.md`?** The conventions skill asks the first track in a repo
-   to do so. Recommended: no. `CLAUDE.md` and the plan's Global Constraints already hold the rules.
-   Answers: Kostas.
+Answered by Kostas on 2026-12-22. No question is open.
+
+1. **Page content until 3.1:** the word "overhead" and "Coming soon.", unstyled. The `isSecureContext`
+   value is printed only in development (`import.meta.env.DEV`), for the phone check.
+2. **GitHub Pages:** the agent may enable it on `kkatsi/overhead`, with GitHub Actions as the source, at
+   task 2.2, without asking again.
+3. **Shipping:** Kostas pushes the branch and opens the pull request on GitHub. The agent only prepares the
+   description. `/ship-track` drives GitLab through `glab`, so it does not fit this repo.
+4. **`context/conventions.md`:** not added. `CLAUDE.md` and the plan's Global Constraints hold the rules.
