@@ -125,6 +125,7 @@ within 2 s, and `maxElDeg` within 0.03°. Its 10-day scan took about 30 ms.
 - Formatting distances, speed and countdowns (3.1).
 - The trail, icon and any drawing (3.2), cards per mode (3.3), the video sheet and calibration screen (3.4).
 - Correcting the compass to true north (3.2).
+- `context/conventions.md`: Kostas decided against it in 1.1.
 
 ## E2E impact
 
@@ -140,5 +141,3 @@ None: the repo has no `e2e/` folder.
 2. **What should `nextVisiblePass` return when a pass is already under way at `from`?** The source is silent.
    Recommended: return the current pass, with `start` equal to `from`, as long as 60 s of it remain. It needs no
    special case, and the screens do not show the next pass while the ISS is visible.
-3. **Should this track add `context/conventions.md`?** The workflow asks for one in repos without it.
-   Recommended: no. `CLAUDE.md` and the plan's Global Constraints already hold the rules for this small repo.
