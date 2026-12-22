@@ -60,8 +60,7 @@ function requestAll(): Promise<Grants>   // must be called from a tap
 - Camera: `getUserMedia({ video: { facingMode: 'environment' } })`. Location: `getCurrentPosition` with a 10 s
   timeout. Motion: `DeviceOrientationEvent.requestPermission` where it exists (iPhone). Where the event exists
   without that method (Android), motion is true.
-- `requestPermission` and the two `webkitCompass…` fields are missing from TypeScript's DOM types, so they are
-  typed locally in the file that uses them.
+- `requestPermission` and the two `webkitCompass…` fields are missing from TypeScript's DOM types.
 - `debug.html` + `src/debug.ts`: one button that calls `requestAll`, then live heading, β, γ, accuracy, az/el
   of `pose.forward`, and the elevation of `pose.up`. It also shows the raw `webkitCompassHeading`, raw α and the
   screen angle, so that one visit to the phones is enough to diagnose a wrong reading. It never shows
