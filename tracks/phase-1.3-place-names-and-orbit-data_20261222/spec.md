@@ -81,7 +81,6 @@ Rules:
   `propagateAt` (`src/orbit/iss.ts`) does not throw at `now`. The same check covers fetched and stored lines.
 - The build script simplifies with `mapshaper`, `keep-shapes` on: countries to 60%, seas to 10%, precision 0.1. Without
   `keep-shapes`, Vanuatu and Solomon Islands lose their outline and no other check notices.
-- TypeScript reads `kind` in the imported JSON as `string`, so a test that imports the file needs `as Places`.
 - No new dependency: `mapshaper` and `satellite.js` are installed.
 
 ## Names
