@@ -6,7 +6,7 @@ browser APIs in `src/ar`.
 
 ## Phase 1: A direction in the sky lands on the right pixel
 
-- [ ] **1.1** Pose and projection, test first. Write `src/ar/project.test.ts` with the six tests named in Task 7 (AC-1 to AC-6); the landscape test uses both poses from `spec.md` Correction 1 and checks 10° east and 10° up. See it fail, then implement `poseFromEuler` (rotating the x/y axes about forward by +`screenAngleDeg`), `enuFromAzEl`, `focalPx` and `project`. Keep the few vector helpers (dot, cross, normalise) in `pose.ts`, exported for the other two modules. Commit as `feat(ar): device pose and pinhole projection`. Files: `src/ar/pose.ts`, `src/ar/project.ts`, `src/ar/project.test.ts`. Proof: `npm test -- src/ar/project.test.ts` passes; with the rotation sign flipped for a moment the landscape test fails; `npm run typecheck` exits 0 · blocked-by: none · AFK
+- [x] **1.1** Pose and projection, test first. Write `src/ar/project.test.ts` with the six tests named in Task 7 (AC-1 to AC-6); the landscape test uses both poses from `spec.md` Correction 1 and checks 10° east and 10° up. See it fail, then implement `poseFromEuler` (rotating the x/y axes about forward by +`screenAngleDeg`), `enuFromAzEl`, `focalPx` and `project`. Keep the few vector helpers (dot, cross, normalise) in `pose.ts`, exported for the other two modules. Commit as `feat(ar): device pose and pinhole projection`. Files: `src/ar/pose.ts`, `src/ar/project.ts`, `src/ar/project.test.ts`. Proof: `npm test -- src/ar/project.test.ts` passes; with the rotation sign flipped for a moment the landscape test fails; `npm run typecheck` exits 0 · blocked-by: none · AFK
 
 ## Phase 2: The camera axes move smoothly
 
