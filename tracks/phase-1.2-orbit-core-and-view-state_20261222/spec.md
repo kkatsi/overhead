@@ -28,8 +28,8 @@ Sun:
 
 Predictions:
 
-6. **AC-6** `nextVisiblePass` from `2026-12-22T00:00Z` for Heraklion gives `start`, `peak` and `end` within 60 s
-   of Skyfield, and `maxElDeg` within 1°. Which pass that is depends on Open question 1.
+6. **AC-6** `nextVisiblePass` from `2026-12-22T00:00Z` for Heraklion skips the 34 s window on 2026-12-25 and
+   returns the pass on 2026-12-27: `start`, `peak` and `end` within 60 s of Skyfield, `maxElDeg` within 1°.
 7. **AC-7** `nextVisiblePass` returns `null` from `2026-06-15T00:00Z` over 10 days in Tromsø (69.65, 18.96, 0)
    and in Tórshavn (62.01, −6.77, 0). It finds a pass in Tórshavn from `2026-12-22T00:00Z` (see Correction 1).
 8. **AC-8** `nextRise` from `2026-12-22T00:00Z` for Heraklion is within 60 s of Skyfield's first rise.
@@ -49,6 +49,11 @@ View state:
     (253, 195).
 14. **AC-14** `showCalibrate` is true when the accuracy is above 20°, including `Infinity`, and false at 20° and
     for `null`.
+
+Pass already under way (Decision 2):
+
+15. **AC-15** `nextVisiblePass` for Heraklion from `2026-12-27T04:57:00Z` returns that pass with `start` equal to
+    `from`. From `2026-12-27T04:58:00Z`, with about 35 s left, it returns the pass on 2026-12-28.
 
 ## Interfaces
 
@@ -72,7 +77,8 @@ Rules:
 - Azimuth is 0 to 360, clockwise from north. `satellite.js` takes and returns radians.
 - `sunPos().rsun` is in AU. `shadowFraction` wants it in AU; the sun's look angles want it in km.
 - Sky dark means the sun is below −6°. Sunlit means `shadowFraction` is below 0.5.
-- A visible window means el ≥ 10°, sky dark and ISS sunlit, all at once. `peak` is the highest point inside that
+- A visible window means el ≥ 10°, sky dark and ISS sunlit, all at once. A window counts as a pass when at least
+  60 s of it lie at or after `from` (Decisions 1 and 2). `peak` is the highest point inside that
   window, so when dawn or Earth's shadow cuts a pass short, `peak` can equal `start` or `end`.
 - When the ISS is already up, `nextRise` gives the following rise, not the current one.
 
@@ -94,8 +100,9 @@ Values from a throwaway run on 2026-12-22 (Skyfield 1.55). The script must repro
 - First rise at Heraklion after 00:00: `2026-12-22T00:47:10Z`.
 - First sunlight after 18:00: `2026-12-22T18:04:20Z`.
 - First visible windows at Heraklion:
-  - `2026-12-25T04:57:15Z` to `04:57:49Z`: 34 s, peak 10.97° at the end.
+  - `2026-12-25T04:57:15Z` to `04:57:49Z`: 34 s, peak 10.97° at the end. Too short to count.
   - `2026-12-27T04:56:03Z` to `04:58:35Z`: 152 s, peak 22.63° at the end.
+  - `2026-12-28T04:08:29Z` to `04:12:18Z`: 229 s, peak 15.36° at `04:10:14Z`.
 
 A throwaway `satellite.js` version of the same maths agreed with every value here: angles within 0.01°, times
 within 2 s, and `maxElDeg` within 0.03°. Its 10-day scan took about 30 ms.
@@ -109,9 +116,12 @@ within 2 s, and `maxElDeg` within 0.03°. Its 10-day scan took about 30 ms.
 2. **Ring size for a bad compass (Task 10, step 1).** `f·tan(acc)` is `NaN` for `Infinity` and negative above 90°.
    Clamping afterwards does not repair `NaN`. Limit the angle before taking the tangent.
 3. **A 30 s scan can miss short windows (Task 4, step 3).** Heraklion has a 23 s window on 2026-12-29. Of ten
-   different scan start times tried, two missed it, so the answer could change from one minute to the next. Open
-   question 1 settles this.
+   different scan start times tried, two missed it, so the answer could change from one minute to the next.
+   With the 60 s minimum (Decision 1), a 30 s scan is enough.
 4. **`src/orbit/fixtures.ts` already exists (Task 2, Files).** Roadmap 1.1 created it with the TLE. Extend it.
+5. **Looser wording in Task 4 (steps 1 and 3).** `peak` is the highest point of the refined window, edges
+   included, not the highest scan sample. `end` and `nextSunlit` are checked within 60 s of Skyfield, where the
+   plan does not test `end` and allows `nextSunlit` 40 minutes.
 
 ## Known limits
 
@@ -131,13 +141,13 @@ within 2 s, and `maxElDeg` within 0.03°. Its 10-day scan took about 30 ms.
 
 None: the repo has no `e2e/` folder.
 
-## Open questions
+## Decisions
 
-1. **Should very short visible windows count as a pass?** The source sets no minimum. Without one, the first
-   answer for Heraklion is 34 seconds at 11° in the dawn, which nobody would enjoy going out for.
-   Recommended: ignore windows shorter than 60 s. It gives people a pass worth seeing, and a 30 s scan can then
-   never miss one. AC-6 would expect the 2026-12-27 pass. If the answer is no, AC-6 expects the 2026-12-25 one
-   and the scan step drops to 10 s.
-2. **What should `nextVisiblePass` return when a pass is already under way at `from`?** The source is silent.
-   Recommended: return the current pass, with `start` equal to `from`, as long as 60 s of it remain. It needs no
-   special case, and the screens do not show the next pass while the ISS is visible.
+Answered by Kostas on 2026-12-22 ("go with your recommendations on both open questions"). No question is open.
+
+1. **Minimum length:** a visible window shorter than 60 s does not count as a pass. Without a minimum, the first
+   answer for Heraklion would be 34 seconds at 11° in the dawn. It also means a 30 s scan can never miss a pass.
+2. **Pass already under way at `from`:** return that pass with `start` equal to `from`, as long as 60 s of it
+   remain; otherwise return the next one. The phone's `Locked` board does not show the next pass, but the
+   `Desktop` board always does, so its countdown would read zero during a pass. Roadmap 3.4 decides what the
+   desktop view says then; task 3.2 leaves a note for it in Task 14 of the plan document.
