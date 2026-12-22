@@ -1,8 +1,8 @@
 track: phase-3.7-move-the-ui-to-solid_20261222
 source: roadmap:3.7
 summary: Move the UI to Solid: Solid 2 replaces the hand-written DOM code, Start converted with no visible change
-stage: shipped
-next: /verify-track phase-3.7-move-the-ui-to-solid_20261222
+stage: done
+next: —
 pr: https://github.com/kkatsi/overhead/pull/9
 branch: ai/phase-3.7-move-the-ui-to-solid_20261222
 worktree: .worktrees/ai/phase-3.7-move-the-ui-to-solid_20261222
@@ -11,6 +11,7 @@ base: main (cut at d9a931f)
 ## Human approvals
 - 2026-12-22, Kostas, answering open question 1 during /fix-review pass 1, by choosing an option: component tests for Start "No, reconsider in 3.3"
 - 2026-12-22, Kostas, after /review-specs pass 2: "SPEC APPROVED phase-3.7-move-the-ui-to-solid_20261222"
+- 2026-12-23, Kostas, /verify-track, after being asked to check both phones and sign off or report problems: "everything looking good"
 
 ## Log
 - 2026-12-22 — accepted from roadmap:3.7
@@ -21,3 +22,4 @@ base: main (cut at d9a931f)
 - 2026-12-22 — phase 2 done (2.1). Deviation: none
 - 2026-12-22 — all three tasks ran one after another in the main session. `design-taste-frontend` was loaded, but its page plan, checker and gate were not used, because the look had to stay the same. Self-review of the full diff: no findings to fix. Known and accepted: the main JS file is about twice as large, and Start's focus and announcements have no committed test (Decision 1). Not checked: Safari and real phones (AC-11, `/verify-track`)
 - 2026-12-23 — shipped: draft PR https://github.com/kkatsi/overhead/pull/9. Code review: spec PASS, standards PASS, 0 blockers
+- 2026-12-23 — verified: Kostas checked the page served over the LAN from the list in /verify-track (look, first load, live updates, tap, rotate and reload, optional screen reader) and reported no issues, so none were fixed. The answer did not say which phones were used or whether the screen reader step was done. `check` passed on pull request 9. No screenshots were added
