@@ -39,6 +39,8 @@ Proved by hand on the iPhone and the Android phone, before merge:
     `pose.up` reads about +90°.
 12. **AC-12** Facing the same landmark, the heading also stays within 15° of its bearing with the camera about
     30° above and about 30° below the horizon in portrait, and on the horizon in both landscape directions.
+    **Moved to 3.2 by Kostas on 2026-12-22**, along with the AC-11 reading for Android landscape with the top to
+    the right. Indoors, the iPhone's headings in all these positions agreed within about 10°.
 13. **AC-13** The measured offsets for both phones are in the pull request description.
 
 "Heading" is the azimuth of `pose.forward`, the way the camera points. A reading counts only while the accuracy
@@ -121,6 +123,7 @@ function requestAll(): Promise<Grants>   // must be called from a tap
 ## Out of scope
 
 - Ring size and the calibration hint from `accuracyDeg` (1.2, 3.4).
+- AC-12, and AC-11 for Android landscape with the top to the right (3.2, Decision 4).
 - The camera view, overlay and tuning of the field of view or smoothing (3.2).
 - Screens for refused permissions (3.3) and the "Find the ISS" button itself (3.1).
 
@@ -140,3 +143,6 @@ open.
    and proves the camera stream works.
 3. **Magnetic north** is accepted in this track, inside the 15° limit. The measured offsets decide whether 3.2
    needs a correction to true north.
+4. **Fewer phone readings:** Kostas, 2026-12-22: "yes skip them and leave them to 3.2". Skipped: headings against
+   a true bearing when tilted or in landscape, on both phones, and Android `pose.up` in landscape with the top to
+   the right.

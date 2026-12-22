@@ -10,6 +10,7 @@ base: main (cut at fbdd2e8)
 ## Human approvals
 - 2026-12-22, Kostas, answering the three open questions during /review-specs pass 1: "go with your recommendations on all three open questions"
 - 2026-12-22, Kostas, after /review-specs pass 2: "SPEC APPROVED phase-2.2-sensors-and-on-device-check_20261222"
+- 2026-12-22, Kostas, asked whether to skip the remaining phone readings and leave them to 3.2: "yes skip them and leave them to 3.2"
 
 ## Log
 - 2026-12-22 — accepted from roadmap:2.2
