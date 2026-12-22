@@ -1,44 +1,19 @@
 # Review: 3.1 Tokens and start screens
 
-Pass 1, full sweep, at `e7a03ff`. Read by one fresh `kk:spec-reviewer`.
+Pass 2 at `b819d61`: all of Stage A, Stage B on what changed since pass 1 (`e7a03ff`). Read by one fresh
+`kk:spec-reviewer`. Pass 1's review is in git at `e1d2663`.
 
 ## Applied
 
-None. Every finding changes a decision, a criterion or a proof.
+None.
 
 ## Blocker
 
-**B1. Five open questions are unanswered, and AFK tasks depend on them.** Stage A.
-- Check: read `spec.md:123-141` and `state.md` § Human approvals. The approvals section is empty.
-- Task 1.1 names questions 2, 3 and 4 as inputs. AC-8 depends on question 1, AC-5 on question 3, and AC-2 and task 2.1 on question 5. Kostas can answer all five now.
-- Facts to put in front of him:
-  - **Question 1:** if he picks photos, the plan must change. No task lists an image file or the credit that `docs/superpowers/specs/2026-12-22-overhead-design.md:67-69` requires.
-  - **Question 2:** the recommended message "under the button" has no route in the interface. `onFind` is `() => void`, it lives in `main.ts`, and `StartState` has no field for a message. If he accepts, say who renders it.
-  - **Question 3:** see C4.
+None.
 
 ## Corrections
 
-**C1. AC-8's positions and the safe-area rule disagree in the browser check.** Stage A, check 3; sent to Stage B.
-- Check: `spec.md:39` wants the positions of the board at 390 × 844. `Main.dc.html` has `top: 64px` and `bottom: 56px`. `spec.md:85-86` says those numbers include the status bar and home indicator, and to use "safe-area insets plus a margin".
-- Desktop Chrome reports insets of 0, so the screenshot in 1.1 shows only the margin, not 64 and 56. If the implementer makes the margin 64 to pass, a phone with insets gets both added together. The spec gives no margin value.
-- Not a Blocker, because both can be obeyed. The installed Chrome 159 binary contains `setSafeAreaInsetsOverride`, so a script may be able to fake the insets. I did not run it.
-- Fix: state the two margins. Then either set insets in the AC-8 check or exempt the top and bottom offsets from it.
-
-**C2. AC-10 is proved only before the code that could break it exists.** Stage A, check 2.
-- Check: task 1.1's proof has "`getCurrentPosition` … never called on load (AC-10)", but `grantedLocation` is connected to `main.ts` in 2.3. The browser proof in 2.3 covers only location granted, and granted but failing. The AC-6 unit tests cover `grantedLocation` alone, not what `main.ts` calls.
-- "Asks for nothing before the tap" is a roadmap "Done when" clause for 3.1.
-- Fix: repeat the fresh-profile check in 2.3's proof.
-
-**C3. The desktop column has no criterion and no proof.** Stage A, check 1.
-- Check: `spec.md:114` promises "a centred column at most 480 px wide", inside Out of scope. A search of `plan.md` for that value finds nothing, and AC-11 stops at 430 px.
-- Not a Blocker, because `plan.md:3` sends implementers to `spec.md` for values and 1.1 builds the layout. It is still easy to miss, and desktop visitors see it on the public URL after merge.
-- Fix: move it to a rule or AC-11, and add one desktop-width screenshot to 1.1.
-
-**C4. Open question 3 does not say that its answer departs from the approved plan.** Stage A, check 4.
-- Check: Review Focus 5 in `docs/superpowers/plans/2026-12-22-overhead.md` says "With no cache at all, show "Can't get the ISS orbit right now. Check your connection."". The recommendation shows "The space station is up there right now. Find it." after a failed fetch. The spec calls the sentence new copy, but never mentions the sentence it replaces.
-- Leaving the `NoOrbit` board to 3.3 matches the roadmap. Kostas should know he is approving a temporary departure.
-- "Up there" is also untrue whenever the ISS is below the horizon. The product spec calls that "most of the day" and uses "beneath your feet" for it.
-- Fix: say both in the question.
+None.
 
 ## Overspecified
 
@@ -46,23 +21,46 @@ None.
 
 ## Recorded
 
-- **R1. Units of `coords.altitude`.** `spec.md:83` covers null but not the unit. The browser gives metres and `Observer` takes `heightKm` (`src/orbit/types.ts:1`). The field name makes the conversion clear, but no planned test or proof would catch a miss. "Divide by 1000" is a cheap addition.
-- **R2. AC-12 is only partly proved.** 1.1's proof names focus surviving three updates. It names neither the visible keyboard focus nor the 56 px height, though AC-8's size comparison covers the height.
-- **R3. AC-11 gives a height only for 390 px.** The widths 320, 360 and 430 have none, so the implementer picks. Cost: a short screen at 360 px may go unchecked.
-- **R4. `main.ts` uses browser APIs** (`localStorage`, loading `places.json`, `navigator.language`), while CLAUDE.md says "browser APIs only in `src/device` and `src/ui`". The 1.1 code review dropped the same point because `main.ts` is the entry point. Accepted on that precedent.
-- **R5. The five missing paths from `spec-paths.mjs` mislead nobody.** Three are files this track creates, one is a file the spec excludes, and one is a script inside the design skill.
+**R6. Part of AC-5 has no named proof.** Stage A, check 2.
+- Check: `spec.md:23` says AC-3 to AC-5 are proved by `npm test` on a pure function. `startHeadline` returns only the headline, "without "Find it."" (`spec.md:71`). It can't prove that "Find it." is missing on failure, that the paragraph is replaced, or that "LIVE" is hidden.
+- Task 1.1's browser proof covers "the failure message shows (AC-5)". No proof names the "LIVE" label while loading or after a failure.
+- Cost: a page that says "LIVE" with no orbit could pass every listed proof. AC-5 itself is clear, so an implementer who follows it gets this right.
+- Optional fix: in 1.1's proof, write "the failure message shows, without LIVE or "Find it."; no LIVE while loading".
+
+**R7. The AC-11 screenshots don't include the state after the tap.** Stage A, check 2; sent to Stage B.
+- Check: calculated from the font widths, assuming a 12 px notice line and the board's 20 px gap. The notice then makes the text block about 39 px taller.
+- At 390 × 844 with `the French Southern and Antarctic Lands`, the block top moves from y = 314 to y = 275. The line "station is over" then starts at y = 313 and runs to x = 319. The board's marker covers x 252 to 272 and y 302 to 322, so the two meet.
+- With `the South Atlantic Ocean` there is no collision, before or after the tap.
+- Cost: small. AC-11 says the marker "never" sits behind text. The longest name at 360 px already forces the marker to move before the tap, so a layout tied to the text block handles both.
+- Optional fix: take one of the AC-11 screenshots after the tap.
+
+**R8. Nothing checks the day headline's contrast on short screens.** Stage B, reason 1 (Decision 1 and AC-11).
+- Check: `MainDay.dc.html:15` darkens by only 10% between 20% and 30% of the height, and by 80% at 48%. On the 844 px board the distance headline starts at about y = 406 (48%), so it is on the dark part.
+- At 360 × 600 with the 24 px bottom offset, the block is about 442 px tall and starts at about y = 134 (22%). The first headline line then sits on nearly undarkened blue. The spec doesn't give the blue.
+- Cost: with a light blue, the first line of white text could be hard to read on a small phone. The day screenshots in 2.3 would show it, but no criterion mentions it.
+- Optional fix: add "the headline stays readable at 600 px tall" to 2.3's proof, or tie the darkening to the text block.
+
+R2, R4 and R5 from pass 1 stand as recorded:
+
+- **R2.** AC-12's visible keyboard focus has no named proof; the 56 px height is covered by AC-8's comparison.
+- **R4.** `main.ts` uses browser APIs, accepted because it is the entry point (1.1 code review).
+- **R5.** The paths `spec-paths.mjs` reports missing are new files, an excluded file and a script in the design skill.
 
 ## UNVERIFIABLE
 
-- **U1. Whether an iPhone answers `granted` to `permissions.query` after location was allowed through `debug.html`.** AC-13's day version on iPhone depends on it. It needs the physical iPhone. `plan.md:31-33` already gives a fallback through Safari's site settings, so nothing needs to change before implementation.
+**U1 (carried over). Whether an iPhone answers `granted` after location was allowed through `debug.html`.** It needs the physical iPhone. `plan.md:31-33` has the fallback, and it stays with `/verify-track`.
+
+**U2. Whether Kostas saw the exact loading sentence.**
+- Check: `state.md` records only the option label, "Neutral, then approved". "Where is the space station right now? Find it." appears in no source document or board I read. It first appears in the pass 1 fix, and differs from the wording that pass 1 reviewed.
+- To resolve it: the `/fix-review` session's question text, or one line from Kostas. If the option showed this sentence, nothing changes. If not, only one string changes.
+- Resolved by the dispatching session, which also ran `/fix-review`: the option Kostas chose read 'Loading: "Where is the space station right now? Find it." Failure: the approved sentence, in the same Start layout.'
 
 ## Confirmed
 
-- Every criterion has a task or `/verify-track` behind it and an input that can pass, subject to C1 and C3.
-- Roadmap row 3.1's "Done when" is covered, the Task 11 headlines are quoted correctly, and the out-of-scope owners match the roadmap.
-- The task graph is sound: every task has edges and one label, no cycle, no unordered shared file, and phase 1 ends in a visible screen.
-- The code the plan reuses in `permissions.ts`, `tle.ts`, `iss.ts`, `places.ts` and `sun.ts` behaves as the spec says.
-- The widest word and longest names in AC-11 are the real worst cases (`Mediterranean` measures 310 px at 34 px).
-- Not checked: the app, tests and build were not run, CelesTrak was not called, and the 436 px block height was not measured again.
+- B1, C1, C2, C3 and C4 from pass 1, and the recorded R1 and R3, are fixed in the documents.
+- Every new promise has a task, no contradiction was found, the task graph is sound and no open question remains.
+- The safe-area margins add up to the boards' 64 and 56 px. The star field and the day darkening exist on the cited boards.
+- Block heights and word widths match the spec, recalculated from the installed font files.
+- Not checked: the app, tests, build and browser were not run; the positions in R7 and R8 are calculated.
 
-Verdict: FAIL
+Verdict: PASS
