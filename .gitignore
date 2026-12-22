@@ -24,3 +24,7 @@ dist-ssr
 *.sw?
 
 .worktrees/
+
+# Skyfield reference values (scripts/fixtures.py)
+.venv
+*.bsp
