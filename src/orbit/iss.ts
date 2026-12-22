@@ -7,6 +7,7 @@ import {
   propagate,
   radiansToDegrees,
   type GeodeticLocation,
+  type PositionAndVelocity,
   type SatRec,
 } from 'satellite.js'
 import type { IssState, Observer } from './types'
@@ -19,11 +20,14 @@ export function toGeodetic({ latDeg, lonDeg, heightKm }: Observer): GeodeticLoca
   }
 }
 
-export function issState(satrec: SatRec, obs: Observer, at: Date): IssState {
+export function propagateAt(satrec: SatRec, at: Date): PositionAndVelocity {
   const propagated = propagate(satrec, at)
   if (!propagated) throw new Error('propagation failed')
-  const { position, velocity } = propagated
+  return propagated
+}
 
+export function issState(satrec: SatRec, obs: Observer, at: Date): IssState {
+  const { position, velocity } = propagateAt(satrec, at)
   const gmst = gstime(at)
   const look = ecfToLookAngles(toGeodetic(obs), eciToEcf(position, gmst))
   const ground = eciToGeodetic(position, gmst)
