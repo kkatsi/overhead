@@ -125,7 +125,8 @@ Answered by Kostas on 2026-12-22 ("go with your recommendations on all three ope
 open.
 
 1. **Wider phone check:** it also covers aiming above the horizon and the heading in landscape (AC-12). The
-   reading below the horizon was added after `/review-specs` pass 1, because the formula switches there.
+   reading below the horizon, because the formula switches there, and the 15° limit on all these extra readings
+   were added after `/review-specs` pass 1, not by Kostas.
 2. **Camera on the debug page:** `debug.html` shows the live picture with a centre mark, which makes aiming exact
    and proves the camera stream works.
 3. **Magnetic north** is accepted in this track, inside the 15° limit. The measured offsets decide whether 3.2
