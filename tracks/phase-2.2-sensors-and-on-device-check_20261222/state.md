@@ -2,7 +2,7 @@ track: phase-2.2-sensors-and-on-device-check_20261222
 source: roadmap:2.2
 summary: Sensors and on-device check: startOrientation, requestAll, debug.html
 stage: spec-approved
-next: /implement-track phase-2.2-sensors-and-on-device-check_20261222
+next: human types HITL DONE 2.2 with the phone readings, then /implement-track phase-2.2-sensors-and-on-device-check_20261222
 branch: ai/phase-2.2-sensors-and-on-device-check_20261222
 worktree: .worktrees/ai/phase-2.2-sensors-and-on-device-check_20261222
 base: main (cut at fbdd2e8)
@@ -16,3 +16,6 @@ base: main (cut at fbdd2e8)
 - 2026-12-22 — /review-specs pass 1 at 906e747: FAIL, 1 blockers, 2 corrections, 1 applied
 - 2026-12-22 — /fix-review pass 1: fixed B1, C1, C2, and the recorded R2 and R3; deferred U1 and U2 (proved on the phones in task 2.2, AC-11 and AC-12); Kostas had answered open questions 1 to 3 during the review
 - 2026-12-22 — /review-specs pass 2 at 0ff5ca6: PASS, 0 blockers, 0 corrections, 1 applied
+- 2026-12-22 — phase 1 done (1.1, 1.2). Red first (modules missing), then 35 tests pass. Without the 180° term the three AC-5 tests fail; without the smoother the smoothing test fails. Additions the plan did not name: a smoothing test, and `absoluteAlpha` and `ORIENTATION_EVENTS` exported from `orientation.ts` so the debug page accepts exactly the same events. All tasks ran in the main session
+- 2026-12-22 — 2.1 done. Checked in headless Chrome with a fake camera and synthetic events, portrait and landscape: relative α is ignored and the readouts are right. Location was refused there, so a granted location is proved only by unit tests. `design-taste-frontend` is for marketing sites, so only its basics were applied (readable text, tap size, visible focus)
+- 2026-12-22 — HITL stop: 2.2: phone check on the iPhone and the Android phone (AC-9 to AC-12)
