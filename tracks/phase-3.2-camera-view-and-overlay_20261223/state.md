@@ -12,6 +12,7 @@ base: main (cut at 0e1a7d5)
 - 2026-12-23, Kostas, answering C1 during /fix-review pass 1, by choosing an option: camera size "4:3, 1920 × 1440 (Recommended)"
 - 2026-12-23, Kostas, after /review-specs pass 2: "SPEC APPROVED phase-3.2-camera-view-and-overlay_20261223"
 - 2026-12-23, Kostas, asked whether to update the spec and plan so that a guided check on `debug.html` replaces the outdoor bearings, and to build it: "yes"
+- 2026-12-23, Kostas, after sending the passing Android screenshot: "HITL DONE 3.1"
 
 ## Log
 - 2026-12-23 — accepted from roadmap:3.2
