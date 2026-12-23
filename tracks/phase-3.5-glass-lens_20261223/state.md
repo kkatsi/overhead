@@ -1,8 +1,8 @@
 track: phase-3.5-glass-lens_20261223
 source: roadmap:3.5
 summary: Glass lens: WebGL lens, magnify 1.3×, refraction, fallback
-stage: shipped
-next: /verify-track phase-3.5-glass-lens_20261223
+stage: done
+next: —
 pr: https://github.com/kkatsi/overhead/pull/13
 branch: ai/phase-3.5-glass-lens_20261223
 worktree: .worktrees/ai/phase-3.5-glass-lens_20261223
@@ -12,6 +12,8 @@ base: main (cut at fc42b87)
 - 2026-12-23, Kostas, during /fix-review pass 1, by choosing options: panels "All three cases (Recommended)"; Low Power Mode "Yes, plain ring (Recommended)"; rim "Smooth, then tune (Recommended)"; lens return "No, only on reopening (Recommended)"
 - 2026-12-23, Kostas, after /review-specs pass 2, by choosing options: C1 "Listen for the loss (Recommended)"; C2 "Measure frame rate first (Recommended)"; next step "Fix, then approve (Recommended)"
 - 2026-12-23, Kostas, after /fix-review pass 2: "SPEC APPROVED phase-3.5-glass-lens_20261223"
+- 2026-12-23, Kostas, during /verify-track, on the iPhone, after the camera size was changed: "bend is good, moves smoothly with the ring"
+- 2026-12-23, Kostas, at the end of /verify-track, after being told that Android and Low Power Mode would be listed as not checked: "um happy"
 
 ## Log
 - 2026-12-23 — accepted from roadmap:3.5
@@ -25,3 +27,5 @@ base: main (cut at fc42b87)
 - 2026-12-23 — self-review of the full diff: 1 fixed, 3 recorded. Fixed: at a pixel ratio near 2.143 the canvas kept its default height. Recorded: the main JS file grew from 102.64 kB to 106.04 kB (43.24 kB compressed); the whole camera picture is sent to WebGL on every frame, also when the camera has no new one, which is the first thing to change if a phone is too slow; the headless check script hung once after its last check had passed, and did not in 4 more runs, cause unknown
 - 2026-12-23 — not checked: real phones, Safari, and the speed of the lens (AC-10, AC-11)
 - 2026-12-23 — shipped: draft PR https://github.com/kkatsi/overhead/pull/13. Code review: spec PASS after 1 blocker (slow frames that followed good ones were noticed after up to 3.9 s; fixed in 75695d9 with a sliding window, so the phase 2 note about 4 s no longer holds), standards PASS. Open for Kostas: the rule uses the average of the last 2 s, so a deep dip of about 1 s (30 fps) also turns the lens off until the view is opened again. AC-11 shows whether that matters. Recorded: when the shader does not link, its WebGL context is not freed on close
+- 2026-12-23 — /verify-track found 1 issue, fixed in f3ba25f: on the iPhone the picture in the lens was lighter than its surroundings, because at 1920 × 1440 the camera sends HDR and Safari gives WebGL the raw values. The app now asks for 1440 × 1080. Found with two throwaway pages on the phone: nine ways to draw the picture did not match, and six of the eight sizes tried were not HDR. The next screenshot matched
+- 2026-12-23 — verified on the iPhone in portrait: colours, bend and movement. Not checked, accepted by Kostas: the Android phone, landscape, `?nolens` and Low Power Mode on a phone, a full minute of use, and the 65° field of view at the new camera size, which 3.2 had measured at the old one. The Android and field of view checks are added to roadmap item 3.6

@@ -33,7 +33,8 @@ Proved in headless Chrome with a grid picture as the fake camera, a faked orbit,
 9. **AC-9** No uncaught error and no Solid warning on the dev server in any state above. `npm test`, `npm run typecheck` and
    `npm run build` exit 0.
 
-Proved by hand before merge, on the iPhone and the Android phone:
+Proved by hand before merge, on the iPhone and the Android phone. In `/verify-track` only the iPhone was checked, in portrait: colours, bend and movement hold. Kostas
+accepted the rest as not checked on 2026-12-23:
 
 10. **AC-10** With `?target=0,10`, a straight edge that passes through the ring's centre, such as a door frame, stays straight and unbroken through the lens, in
     portrait and landscape. The lens does not lag or shake against the ring, and its colours match the picture around it.
