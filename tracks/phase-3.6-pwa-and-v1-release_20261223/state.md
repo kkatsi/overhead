@@ -16,3 +16,8 @@ base: main (cut at 0b481cf)
 - 2026-12-23 — /review-specs pass 1 at d1c5b5e: FAIL, 0 blockers, 4 corrections, 1 applied
 - 2026-12-23 — /fix-review pass 1: fixed C1 to C4, and R1 to R4; deferred none of them. Kostas answered all five open questions and how the roadmap reaches main; recorded as Decisions 1 to 6 in `spec.md`. New task 3.4 works out the recording link. U1: `sw.js` is exempt in AC-3. U2 can only be settled on an installed iPhone app (AC-14). Left as recorded: R5
 - 2026-12-23 — /review-specs pass 2 at 03a75bf: PASS, 0 blockers, 0 corrections, 1 applied
+- 2026-12-23 — wave 1 done (1.1, 2.1, 3.4, in subagents), then 1.2, 2.2 and 4.1 here. In headless Chrome on the built `dist`, AC-3 to AC-9 hold. The offline copy is 441 kB with icons, the main JS file 106.12 kB. AC-3's "Start names the place" holds while location is not granted yet. With location granted, Start shows the distance instead, as it did before this track
+- 2026-12-23 — review U1 settled: no `favicon.ico` request showed up. Not checked: real phones, Safari
+- 2026-12-23 — for 3.3: the clip must start after the start page and leave out the iPhone's status bar, because both show the real time zone. The recording link is good until the evening of 26 December
+- 2026-12-23 — HITL stop: 2.3: look at the icon preview and approve it, or say what to change
+- 2026-12-23 — HITL stop: 3.1: run the guided check on `debug.html` on the iPhone, then on the Android phone, then look at the lens on the Android phone with `?target=0,10`
