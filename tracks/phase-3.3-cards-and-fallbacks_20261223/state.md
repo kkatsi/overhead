@@ -1,8 +1,8 @@
 track: phase-3.3-cards-and-fallbacks_20261223
 source: roadmap:3.3
 summary: Cards and fallbacks: status chip, card per mode, landscape, loading, no orbit data, no pass, never rises, camera / motion / location fallbacks
-stage: accepted
-next: SPEC APPROVED phase-3.3-cards-and-fallbacks_20261223 (typed by Kostas)
+stage: spec-approved
+next: /implement-track phase-3.3-cards-and-fallbacks_20261223
 branch: ai/phase-3.3-cards-and-fallbacks_20261223
 worktree: .worktrees/ai/phase-3.3-cards-and-fallbacks_20261223
 base: main (cut at c4a07b5)
@@ -10,6 +10,7 @@ base: main (cut at c4a07b5)
 ## Human approvals
 - 2026-12-23, Kostas, during /fix-review pass 1, by choosing options: no room without a camera "Drop the camera line (Recommended)"; video button "In 3.4, with the sheet (Recommended)"; preview "Link with #at= and #from= (Recommended)"; open questions 2, 3, 5, 6, 7, 8 and 9 "Accept all seven (Recommended)"
 - 2026-12-23, Kostas, after /review-specs pass 2, by choosing options: C1 "Speak the directions (Recommended)"; C2 "Two separate notes (Recommended)"; C3 "Keep both clear of the card (Recommended)"; C4 "Fetch the orbit again (Recommended)"; next step "Fix, then approve (Recommended)"
+- 2026-12-23, Kostas, after /fix-review pass 2: "SPEC APPROVED phase-3.3-cards-and-fallbacks_20261223"
 
 ## Log
 - 2026-12-23 — accepted from roadmap:3.3
