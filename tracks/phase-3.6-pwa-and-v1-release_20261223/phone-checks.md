@@ -29,3 +29,10 @@ So the failure did not repeat. Its cause is not proved: a wrong compass directio
 ## Glass lens on the Android phone, with `?target=0,10`
 
 2026-12-23, Kostas: "lens looks right on android". He was asked to look at the size, an unbroken straight edge and the colours. No screenshot.
+
+## Live site after the merge (AC-13, AC-14), 2026-12-23
+
+- Headless Chrome on `https://kkatsi.github.io/overhead/`: no manifest or installability errors, 15 files stored, opens offline.
+- iPhone, Safari, airplane mode after one visit. Kostas: "it opens offline on iphone".
+- iPhone, from the home screen icon: open.
+- Android phone, Chrome, airplane mode after one visit: open.
