@@ -35,8 +35,8 @@ Proved by hand before merge:
 10. **AC-10** On both phones, the guided check on `debug.html` passes at the 1440 × 1080 camera size. On the Android phone, the glass lens looks right
     with `?target=0,10`. Both can run on today's live site, because this track doesn't change them.
 11. **AC-11** Kostas approves the icon, seen at home screen size with Android's round crop and Apple's rounded square.
-12. **AC-12** `README.md` has a one-line pitch, the recording of the lock-on (GIF under 5 MB), how it works (SGP4 on the device, data from CelesTrak),
-    "Your location never leaves your device.", browser support, and the MIT licence. The recording shows the bright, visible ISS being locked, and not where Kostas lives. A line under it says that time and place are simulated.
+12. **AC-12** `README.md` has a one-line pitch, how it works (SGP4 on the device, data from CelesTrak),
+    "Your location never leaves your device.", browser support, and the MIT licence. The recording follows in AC-16 (Decision 7).
 
 Proved on `https://kkatsi.github.io/overhead/` after merge, before the tag:
 
@@ -44,6 +44,8 @@ Proved on `https://kkatsi.github.io/overhead/` after merge, before the tag:
 14. **AC-14** On both phones, the app opens in airplane mode after one visit. "Add to Home Screen" works on the iPhone: icon, name, no browser bars, nothing hidden under
     the clock or the home bar, and the camera view works. After one online opening from the icon, it also opens from there in airplane mode.
 15. **AC-15** Every item of the product spec's "Done (v1)" is ticked in the pull request, and `v1.0.0` tags the merge that marks row 3.6 done (Decision 6).
+16. **AC-16** Before the tag, the README shows the recording of the lock-on (GIF under 5 MB). It shows the bright, visible ISS being locked, and not where Kostas lives. A line under it says
+    that time and place are simulated.
 
 ## Findings, 2026-12-23
 
@@ -130,3 +132,5 @@ Answered by Kostas on 2026-12-23, during `/fix-review` pass 1, by choosing optio
 4. **The recording pretends to be in Lisbon** (38.72, -9.14), at a time with a visible pass there. The question told him that the ISS is then not really at that spot in the filmed sky.
 5. **`package.json` goes to 1.0.0,** to match the tag. The package is private, so nothing is published.
 6. **A small second pull request marks row 3.6 done** after the live checks, and the tag goes on its merge. So `v1.0.0` holds a finished roadmap.
+7. **The recording comes later, in the second pull request,** before the tag. The README and the first pull request don't wait for it. Decided by Kostas on 2026-12-23, during
+   `/implement-track`, after the spec was approved: "yes, go ahead with the README and pull request now".

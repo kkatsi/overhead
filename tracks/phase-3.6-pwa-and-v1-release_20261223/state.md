@@ -12,6 +12,7 @@ base: main (cut at 0b481cf)
 - 2026-12-23, Kostas, after /review-specs pass 2: "SPEC APPROVED phase-3.6-pwa-and-v1-release_20261223"
 - 2026-12-23, Kostas, after the guided check on both phones and the lens check on the Android phone: "HITL DONE 3.1"
 - 2026-12-23, Kostas, after being shown the icon preview: "HITL DONE 2.3"
+- 2026-12-23, Kostas, asked whether the README and the pull request should go ahead now, with the recording following in the second pull request before the tag: "yes, go ahead with the README and pull request now"
 
 ## Log
 - 2026-12-23 — accepted from roadmap:3.6
@@ -26,3 +27,4 @@ base: main (cut at 0b481cf)
 - 2026-12-23 — 3.1 done, results in `phone-checks.md`. On the Android phone, the first guided check failed on one heading (+149.8°, top to the right) and the second passed. Cause not proved, no code changed
 - 2026-12-23 — HITL stop: 3.2: record the lock-on on the iPhone at night, with the steps in `recording.md`, and hand over the video
 - 2026-12-23 — 2.3 done: the icon is approved as drawn in 2.1 (AC-11), no change
+- 2026-12-23 — plan changed by Kostas after spec approval: the recording (3.2) moved to after the merge, into the second pull request (Decision 7, AC-16). It replaces the HITL stop for 3.2. 3.3 is now the README alone

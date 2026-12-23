@@ -24,8 +24,7 @@ interception. "Network off" means that the server is stopped too. Stop only the 
 
 - [x] **3.1** Kostas runs the guided check on `https://kkatsi.github.io/overhead/debug.html` on both phones, and looks at the lens on the Android phone with `?target=0,10`. One check per message. If one fails, stop and plan the fix before 3.2, because it would change the recording. Files: `tracks/phase-3.6-pwa-and-v1-release_20261223/phone-checks.md` (new). Proof: the results in that file (AC-10) · blocked-by: none · HITL
 - [x] **3.4** Work out the recording link: with today's orbit and `nextVisiblePass`, find a pass over Lisbon that fits the rule in `spec.md`, and write the full link and the compass direction to face. Files: `tracks/phase-3.6-pwa-and-v1-release_20261223/recording.md` (new). Proof: in headless Chrome, the live site opened with that link locks on a bright, visible ISS, and still does 3 minutes later · blocked-by: none · AFK
-- [ ] **3.2** Kostas opens the link of 3.4 on the iPhone at night, records the lock-on, about 10 s, and hands over the video. If the link is more than 3 days old, 3.4 runs again first. Files: none in the repo. Proof: the video shows the arrow, the lock and the card of a visible ISS, and neither his place nor a notification · blocked-by: 3.1, 3.4 · HITL
-- [ ] **3.3** Turn the video into a GIF with `ffmpeg` and write the README. Files: `docs/lock-on.gif` (new), `README.md` (new). Proof: the GIF is under 5 MB; its frames are looked at for anything private; every point of AC-12 is in the README; every link in it answers · blocked-by: 3.2 · AFK
+- [x] **3.3** Write the README, without the recording (`spec.md` Decision 7). Files: `README.md` (new). Proof: every point of AC-12 is in the README; every link in it answers · blocked-by: none · AFK
 
 ## Phase 4: Documents
 
@@ -36,6 +35,9 @@ interception. "Network off" means that the server is stopped too. Stop only the 
 - `/ship-track` pushes the branch and opens the pull request, with the "Done (v1)" list and the size of the offline copy.
 - `/verify-track`: Kostas looks at the README on GitHub and at `NoOrbit`. Offline use and installing can't be checked on the phones yet.
 - After merge and deploy: AC-13, then AC-14 on both phones, one check per message. Then tick "Done (v1)" in the pull request.
-- If the live checks pass, `/finalize-track` marks row 3.6 of the roadmap done in a small second pull request, documents only. Kostas merges it.
+- The recording (was 3.2; `spec.md` Decision 7): Kostas opens the link in `recording.md` on the iPhone at night, records the lock-on, about 10 s, and hands over the video. If the link
+  has expired, work out a new one as in 3.4. `ffmpeg` turns the video into `docs/lock-on.gif`, under 5 MB, without the start page and the iPhone's status bar. Its frames are looked at for anything private. It goes into the README
+  with the line that time and place are simulated (AC-16).
+- If the live checks pass, `/finalize-track` marks row 3.6 of the roadmap done in a small second pull request, which also brings the recording. Kostas merges it.
 - Then, with his go-ahead, tag that merge `v1.0.0` and push the tag (AC-15).
 - If the live checks fail, fix first: a new deploy replaces the service worker on every phone at its next openings.
