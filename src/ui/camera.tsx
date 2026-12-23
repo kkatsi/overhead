@@ -1,5 +1,5 @@
 import type { SatRec } from 'satellite.js'
-import { createMemo, createSignal, onSettled, Show } from 'solid-js'
+import { createMemo, createSignal, flush, onSettled, Show } from 'solid-js'
 import { enuFromAzEl } from '../ar/pose'
 import { project } from '../ar/project'
 import { turnAndTilt } from '../ar/turn'
@@ -15,7 +15,7 @@ import { createForecast, type Forecast } from './forecast'
 import { formatDistance, formatSpeed } from './format'
 import { cardContent } from './guidance'
 import { IssIcon } from './iss-icon'
-import { edgePoint, trailPoints, type Target } from './overlay'
+import { calloutPlace, cardFits, edgePoint, trailPoints, type Target } from './overlay'
 
 export type AppContext = {
   satrec: SatRec
@@ -31,6 +31,13 @@ export type AppContext = {
 type Point = { x: number; y: number }
 
 const REARM_MS = 1000
+
+/** From the boards' card to the smallest one. */
+const FITS = [
+  { tight: false, callout: true },
+  { tight: true, callout: true },
+  { tight: true, callout: false },
+]
 
 /** What is known without a compass. */
 function computeSky({ satrec, obs, clock, debugTarget }: AppContext) {
@@ -66,19 +73,6 @@ function iconLabel({ mode, notVisibleReason }: View): string {
   return notVisibleReason === 'daylight' ? `${name}, not visible` : name
 }
 
-/** The chip's corner stays 142 px from the aim point, because a locked ring reaches 140 px. */
-function calloutPlace(w: number, h: number): { chip: Record<string, string>; dot: Point } {
-  const aim = aimPoint(w, h)
-  if (w <= h) {
-    const top = aim.y + 142
-    return { chip: { top: `${top}px`, right: '16px' }, dot: { x: w - 50, y: top - 10 } }
-  }
-  const down = Math.min(114, h / 2 - 62)
-  const top = aim.y + down
-  const left = aim.x + Math.sqrt(142 ** 2 - down ** 2)
-  return { chip: { top: `${top}px`, left: `${left}px` }, dot: { x: left + 36, y: top - 10 } }
-}
-
 /** From the edge of the ring to the dot, with the last stretch level. */
 function leaderPath(icon: Point, dot: Point): string {
   const bend = { x: dot.x - 36, y: dot.y }
@@ -103,9 +97,13 @@ function createVideo(): HTMLVideoElement {
 export function Camera(props: AppContext & { onClose: () => void }) {
   let root!: HTMLDivElement
   let close!: HTMLButtonElement
+  let cardBox: HTMLDivElement | undefined
   const video = createVideo()
   const [size, setSize] = createSignal({ w: innerWidth, h: innerHeight })
   const [sky, setSky] = createSignal<(Sky & Forecast) | null>(null)
+  const [fit, setFit] = createSignal(FITS[0]!)
+  /** The card's top left corner. */
+  const [corner, setCorner] = createSignal<{ left: number; top: number } | null>(null)
   /** Null until the phone reports where it points. */
   const [frame, setFrame] = createSignal<ReturnType<typeof computeFrame> | null>(null)
 
@@ -118,17 +116,18 @@ export function Camera(props: AppContext & { onClose: () => void }) {
     const current = frame()
     if (!current || current.projection.onScreen) return null
     const angleDeg = current.projection.edgeAngleDeg
-    return { angleDeg, ...edgePoint(angleDeg, size().w, size().h) }
+    return { angleDeg, ...edgePoint(angleDeg, size().w, size().h, corner()) }
   }
   const callout = () => {
     const current = frame()
-    if (!current?.view.locked || props.debugTarget) return null
-    const { chip, dot } = calloutPlace(size().w, size().h)
+    if (!current?.view.locked || props.debugTarget || !fit().callout) return null
+    const { left, top, dot } = calloutPlace(size().w, size().h)
+    const place = size().w > size().h ? { left: `${left}px` } : { right: '16px' }
     const { altKm, rangeKm, speedKmS } = current.iss
     const locale = navigator.language
     const below = current.view.mode === 'below'
     return {
-      chip,
+      chip: { ...place, top: `${top}px` },
       dot,
       leader: leaderPath(current.projection, dot),
       distance: below ? formatDistance(rangeKm, locale) : `${formatDistance(altKm, locale)} up`,
@@ -150,6 +149,29 @@ export function Camera(props: AppContext & { onClose: () => void }) {
     if (mode === 'notVisible') return { mark: '○', text: 'NOT VISIBLE' }
     return frame()?.view.locked ? { mark: '●', text: 'LOCKED' } : null
   })
+
+  /** In landscape, a tall card reaches up beside the status, which then moves left. */
+  const statusRoom = () => {
+    const card = corner()
+    if (!card || size().w <= size().h || card.top > close.offsetTop + close.offsetHeight + 8) return
+    return `${size().w - card.left + 8}px`
+  }
+
+  let measured = ''
+  function fitCard(w: number, h: number) {
+    const content = card()
+    if (!content || !cardBox) return
+    const key = JSON.stringify([w, h, content])
+    if (key === measured) return
+    measured = key
+    for (const option of FITS) {
+      setFit(option)
+      flush()
+      const { offsetLeft: left, offsetTop: top } = cardBox
+      setCorner({ left, top })
+      if (cardFits({ left, top }, w, h, option.callout && !offScreen())) return
+    }
+  }
 
   onSettled(() => {
     close.focus()
@@ -184,9 +206,15 @@ export function Camera(props: AppContext & { onClose: () => void }) {
       setSize({ w, h })
       const current = computeSky(props)
       setSky({ ...current, ...forecast(current.now, current.iss, current.mode, props.places) })
-      if (!heading) return
+      if (!heading) {
+        flush()
+        fitCard(w, h)
+        return
+      }
       const next = computeFrame(props, current, heading, w, h)
       setFrame(next)
+      flush()
+      fitCard(w, h)
       pulseOnLock(next.view.locked, time)
     })
 
@@ -251,7 +279,7 @@ export function Camera(props: AppContext & { onClose: () => void }) {
       <Show when={offScreen()}>
         {(current) => (
           <div
-            class={['edge', { right: current().x > size().w / 2 }]}
+            class={['edge', { right: current().x > aim().x }]}
             aria-hidden="true"
             style={{ transform: `translate(${current().x}px, ${current().y}px)` }}
           >
@@ -273,9 +301,9 @@ export function Camera(props: AppContext & { onClose: () => void }) {
           </div>
         )}
       </Show>
-      <Show when={card()}>{(content) => <Card content={content()} />}</Show>
+      <Show when={card()}>{(content) => <Card content={content()} tight={fit().tight} ref={(box) => (cardBox = box)} />}</Show>
       <p class="spoken" role="status">{spoken()}</p>
-      <div class="status-bar">
+      <div class="status-bar" style={{ '--status-room': statusRoom() }}>
         <Show when={status()} fallback={<span class="wordmark">OVERHEAD</span>}>
           {(current) => (
             <span class="chip glass">

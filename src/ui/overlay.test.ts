@@ -4,7 +4,7 @@ import { enuFromAzEl, poseFromEuler } from '../ar/pose'
 import { project } from '../ar/project'
 import { HERAKLION, L1, L2, VISIBLE_WINDOWS } from '../orbit/fixtures'
 import { issState } from '../orbit/iss'
-import { edgePoint, parsePreview, parseTarget, trailPoints } from './overlay'
+import { cardFits, edgePoint, parsePreview, parseTarget, trailPoints } from './overlay'
 
 test.each([
   ['whole degrees', '?target=120,45', { azDeg: 120, elDeg: 45 }],
@@ -125,7 +125,37 @@ test.each([
   ['landscape, down', 844, 390, -90, 253.2, 302],
   ['landscape, down and left', 844, 390, -135, 146.2, 302],
 ])('edge arrow in %s sits on its box', (_case, w, h, angle, x, y) => {
-  const point = edgePoint(angle, w, h)
+  const point = edgePoint(angle, w, h, null)
   expect(point.x).toBeCloseTo(x, 0)
   expect(point.y).toBeCloseTo(y, 0)
+})
+
+test.each([
+  ['down to the label above the card', 390, 844, -90, { left: 16, top: 600 }, 195, 518],
+  ['right on a short screen', 375, 553, 0, { left: 12, top: 400 }, 329, 147],
+  ['2° above right on a short screen', 375, 553, 2, { left: 12, top: 400 }, 329, 142],
+  ['10° above right on a short screen', 375, 553, 10, { left: 12, top: 400 }, 329, 122],
+  ['up on a short screen', 375, 553, 90, { left: 12, top: 400 }, 187.5, 115],
+  ['right, beside the card', 667, 375, 0, { left: 348, top: 60 }, 308, 187.5],
+  ['2° above right, beside the card', 667, 375, 2, { left: 348, top: 60 }, 308, 183.8],
+  ['10° above right, beside the card', 667, 375, 10, { left: 348, top: 60 }, 308, 168.5],
+  ['right, far from the card', 844, 390, 0, { left: 514, top: 60 }, 464.2, 195],
+])('edge arrow with a card: %s', (_case, w, h, angle, card, x, y) => {
+  const point = edgePoint(angle, w, h, card)
+  expect(point.x).toBeCloseTo(x, 0)
+  expect(point.y).toBeCloseTo(y, 0)
+})
+
+test.each([
+  ['under the callout', 390, 664, { left: 12, top: 457 }, true, true],
+  ['over the callout', 390, 664, { left: 12, top: 456 }, true, false],
+  ['under the ring', 390, 664, { left: 12, top: 398 }, false, true],
+  ['over the ring', 390, 664, { left: 12, top: 397 }, false, false],
+  ['beside the callout', 844, 390, { left: 514, top: 60 }, true, true],
+  ['over the callout beside it', 740, 360, { left: 410, top: 60 }, true, false],
+  ['beside the ring', 667, 375, { left: 348, top: 60 }, false, true],
+  ['close to the top edge', 844, 390, { left: 514, top: 11 }, false, false],
+  ['taller than the screen', 844, 330, { left: 514, top: -5 }, false, false],
+])('a card %s at %s × %s fits or not', (_case, w, h, card, withCallout, expected) => {
+  expect(cardFits(card, w, h, withCallout)).toBe(expected)
 })

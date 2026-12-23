@@ -3,11 +3,17 @@ import { enuFromAzEl, type Pose } from '../ar/pose'
 import { project } from '../ar/project'
 import { issState } from '../orbit/iss'
 import type { Observer } from '../orbit/types'
-import { aimPoint } from '../state/view'
+import { aimPoint, LENS_RADIUS_PX } from '../state/view'
 
 const TRAIL_POINTS = 12
 const TRAIL_STEP_MS = 5_000
+/** How far from the aim point the ring reaches while locked. */
+const LOCKED_REACH_PX = 2 * LENS_RADIUS_PX
+/** The widest the callout gets, "through the Earth". */
+const CALLOUT = { width: 158, height: 57 }
 const PREVIEW_REACH_MS = 30 * 86_400_000
+
+type Corner = { left: number; top: number }
 
 export type Target = { azDeg: number; elDeg: number }
 
@@ -52,14 +58,42 @@ export function trailPoints(
 }
 
 /** Where the off-screen arrow is centred: from the aim point towards the target, clear of the bar and card. */
-export function edgePoint(edgeAngleDeg: number, w: number, h: number): { x: number; y: number } {
-  const [left, right, top, bottom] =
-    w > h ? [92, 0.55 * w, 108, h - 88] : [46, w - 46, 150, 0.63 * h]
+export function edgePoint(
+  edgeAngleDeg: number,
+  w: number,
+  h: number,
+  card: Corner | null,
+): { x: number; y: number } {
   const aim = aimPoint(w, h)
+  const [left, right, top, bottom] =
+    w > h
+      ? [92, Math.min(0.55 * w, card ? card.left - 40 : Infinity), 108, h - 88]
+      : [46, w - 46, Math.min(150, aim.y - 32), card ? card.top - 82 : 0.63 * h]
   const dx = Math.cos((edgeAngleDeg * Math.PI) / 180)
   const dy = -Math.sin((edgeAngleDeg * Math.PI) / 180)
   const toSide = ((dx > 0 ? right : left) - aim.x) / dx
   const toEnd = ((dy > 0 ? bottom : top) - aim.y) / dy
   const distance = Math.min(toSide, toEnd)
   return { x: aim.x + distance * dx, y: aim.y + distance * dy }
+}
+
+/** The callout's corner stays 142 px from the aim point, just clear of a locked ring. */
+export function calloutPlace(w: number, h: number): Corner & { dot: { x: number; y: number } } {
+  const reach = LOCKED_REACH_PX + 2
+  const aim = aimPoint(w, h)
+  if (w <= h) {
+    const top = aim.y + reach
+    return { left: w - 16 - CALLOUT.width, top, dot: { x: w - 50, y: top - 10 } }
+  }
+  const down = Math.min(114, h / 2 - 62)
+  const top = aim.y + down
+  const left = aim.x + Math.sqrt(reach ** 2 - down ** 2)
+  return { left, top, dot: { x: left + 36, y: top - 10 } }
+}
+
+export function cardFits(card: Corner, w: number, h: number, withCallout: boolean): boolean {
+  const aim = aimPoint(w, h)
+  const callout = calloutPlace(w, h)
+  if (w <= h) return card.top >= (withCallout ? callout.top + CALLOUT.height : aim.y + LOCKED_REACH_PX)
+  return card.top >= 12 && card.left >= (withCallout ? callout.left + CALLOUT.width : aim.x + LOCKED_REACH_PX)
 }

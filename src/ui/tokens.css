@@ -74,6 +74,8 @@
   --font-small: 12px;
   --font-card: 22px;
   --font-value: 15px;
+  --font-card-tight: 18px;
+  --font-value-tight: 13px;
   --font-note: 13px;
 }
 
@@ -414,7 +416,7 @@ button {
   /* Centred, but never closer than 8 px to Close or 16 px to the edge. */
   grid-template-columns:
     minmax(max(76px, env(safe-area-inset-left) + 69px), 1fr) minmax(0, auto)
-    minmax(max(16px, env(safe-area-inset-right)), 1fr);
+    minmax(max(16px, env(safe-area-inset-right), var(--status-room, 0px)), 1fr);
   align-items: center;
   min-height: var(--icon-button-size);
   pointer-events: none;
@@ -470,8 +472,9 @@ button {
 
 .readouts {
   display: grid;
-  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  grid-template-columns: repeat(var(--columns), minmax(min-content, 1fr));
   gap: 12px;
+  white-space: nowrap;
 }
 
 dt {
@@ -505,6 +508,40 @@ dd {
   fill: none;
   stroke: var(--countdown-track);
   stroke-width: 3px;
+}
+
+@media (orientation: landscape) {
+  .card {
+    /* The board's 60 px, or less to stay 8 px clear of a locked ring. */
+    right: max(16px, env(safe-area-inset-right), min(60px, 70% - 418px));
+    bottom: 28px;
+    left: auto;
+    width: 270px;
+  }
+
+  .card dd {
+    font-size: var(--font-value-tight);
+  }
+}
+
+.card.tight {
+  bottom: max(12px, env(safe-area-inset-bottom));
+  gap: 10px;
+  padding: 16px;
+}
+
+.card.tight .card-headline {
+  font-size: var(--font-card-tight);
+}
+
+.card.tight .next-pass {
+  gap: 12px;
+  padding-top: 10px;
+}
+
+.card.tight .next-pass svg {
+  width: 36px;
+  height: 36px;
 }
 
 /* Starts at the top. */

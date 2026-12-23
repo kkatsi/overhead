@@ -1,9 +1,13 @@
 import { For, Show } from 'solid-js'
 import type { CardContent } from './guidance'
 
-export function Card(props: { content: CardContent }) {
+export function Card(props: {
+  content: CardContent
+  tight: boolean
+  ref: (box: HTMLDivElement) => void
+}) {
   return (
-    <div class="card glass">
+    <div class={['card glass', { tight: props.tight }]} ref={props.ref}>
       <p class="card-headline">
         {props.content.headline}
         <Show when={props.content.accent}>

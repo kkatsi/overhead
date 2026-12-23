@@ -62,6 +62,8 @@ test.each([
 test.each([
   [W, H, 195, 360.4],
   [H, W, 253.2, 195],
+  [390, 664, 195, 258],
+  [375, 553, 187.5, 147],
 ])('aim point on a %s×%s screen is clear of the card', (w, h, x, y) => {
   expect(aimPoint(w, h).x).toBeCloseTo(x, 1)
   expect(aimPoint(w, h).y).toBeCloseTo(y, 1)
