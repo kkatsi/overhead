@@ -127,6 +127,6 @@ Answered by Kostas on 2026-12-23, during `/fix-review` pass 1, by choosing optio
    right after loading, and without that Start shows.
 2. **The icon shows the ISS inside the ring:** the silhouette of `src/ui/iss-icon.tsx`, simplified, in the red-orange ring on navy. There is no board for it, so he also approves the result (AC-11).
 3. **The camera picture runs under the iPhone's clock** in the installed app.
-4. **The recording pretends to be in Lisbon** (38.72, -9.14), at a time with a visible pass there. He knows that the ISS is then not really at that spot in the filmed sky.
+4. **The recording pretends to be in Lisbon** (38.72, -9.14), at a time with a visible pass there. The question told him that the ISS is then not really at that spot in the filmed sky.
 5. **`package.json` goes to 1.0.0,** to match the tag. The package is private, so nothing is published.
 6. **A small second pull request marks row 3.6 done** after the live checks, and the tag goes on its merge. So `v1.0.0` holds a finished roadmap.

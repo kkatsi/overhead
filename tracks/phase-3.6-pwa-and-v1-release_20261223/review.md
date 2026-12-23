@@ -1,10 +1,10 @@
 # Review: 3.6 PWA and v1 release
 
-Pass 1 · `HEAD` reviewed: d1c5b5e
+Pass 2 · `HEAD` reviewed: 03a75bf · Pass 1 (at d1c5b5e) is in the git history of this file
 
 ## Applied
 
-- `spec.md` § Findings, from finding R6: "All fonts are about 630 KB" is now "All fonts are about 596 KB". Check: the `.woff` and `.woff2` files in `dist` total 595,636 bytes.
+- `spec.md` § Decisions 4, from finding R2: "He knows that the ISS is then not really at that spot in the filmed sky." is now "The question told him that the ISS is then not really at that spot in the filmed sky." That sentence was in the question put to him in `/fix-review` pass 1.
 
 ## Blocker
 
@@ -12,24 +12,7 @@ None.
 
 ## Correction
 
-**C1. Stage A check 5 contract, open questions. All five are unanswered.** (`spec.md` § Open questions)
-- Check: `spec.md:115-124`; `state.md` § Human approvals is empty; `plan.md:3` says "The plan assumes the recommended answers".
-- Kostas can answer all five now. Two shape the work directly. Question 1 is already assumed by AC-5 (the new version shows at the second opening). Question 4 must name a real city before 3.2 can start.
-
-**C2. Stage A check 2, then Stage B reason 1. AC-3 asks the desktop page for a button it doesn't have.** (`spec.md` § Acceptance criteria)
-- Text: "Start names the place, and 'Find the ISS' leads to the camera view. This also holds for … the desktop page."
-- Check: read `src/ui/desktop.tsx` in full. It has a headline, readouts, next pass, QR code and a GitHub link. `main.tsx:200-205` passes it no `onFind`.
-- Read literally, the desktop part can't pass. I didn't class it as a Blocker because the intent is clear and one sentence fixes it. For example: "The desktop page also opens offline, with its headline, readouts and QR code."
-
-**C3. Stage A check 2, then Stage B reason 1. The recording link in 3.2 can't be relied on to show the hero state.** (`plan.md` task 3.2, `spec.md` § Rules and question 4)
-- Check: `main.tsx:88-93` and `camera.tsx:64-65` compute the ISS position and the sky darkness from the `#from` place and the clock.
-- With `#from` alone, the lock shows the bright visible state only if the ISS is making a visible pass over that city at the minute of filming. At most other moments the video shows "BELOW THE HORIZON" or "NOT VISIBLE". If it is day in that city, the card and icon also contradict the real night sky behind them.
-- The app already has the fix: `#at={time}&from={lat},{lon}`, up to 30 days from now (`overlay.ts:14`, `parsePreview`). Neither document mentions `#at`.
-- Suggested change: 3.2 gets a full link with `#at` set during a visible pass, and an agent works that time out beforehand. Question 4 should also say that the ISS is not really at that spot in the filmed sky.
-
-**C4. Stage A check 6. `Plan as a graph:` (f) 4.1 is blocked by 3.3, but nothing forces it.** (`plan.md` task 4.1)
-- Check: 3.3 writes `docs/lock-on.gif` and `README.md`. 4.1 writes `package.json`, `package-lock.json` and two files in `docs/superpowers/`. 4.1's proof reads neither 3.3 file.
-- Cost: the document task waits for a night-time phone recording.
+None.
 
 ## Overspecified
 
@@ -37,52 +20,50 @@ None.
 
 ## Recorded
 
-**R1. Stage B reason 1. Phones will now download the desktop view, which two texts deny.**
-- AC-3 needs the desktop page offline, so `desktop-*.js` (23,196 bytes, 8.53 kB gzipped) is in the list that every phone stores.
-- Check: `main.tsx:36` says "Undefined on a phone, which never downloads it". Task 14 in the source plan (line 406) says "so phones don't download it".
-- 1.2 already edits `main.tsx`. But 4.1's proof allows changes only to Task 16, Review Focus 5 and the service worker line, so Task 14 would stay wrong. Add both to the tasks, or say the cost is accepted.
+**R1. Stage A check 2, then Stage B reason 1. The 20° to 60° rule can be read two ways** (`spec.md` § Rules, README recording).
+- "stays visible for at least 3 more minutes and is between 20° and 60° up" can mean the height at `#at`, or the height for all 3 minutes.
+- Check: the run below. The pass of 2026-12-28 07:14 UTC fits the first reading but peaks at 67.9°.
+- Cost: small. Both readings have passes, and 3.4's proof tests the lock at both ends.
+- For 3.4: the next pass often doesn't fit, so call `nextVisiblePass` again from the end of each pass. The first two passes in the run peak at 15.0° and 12.0°.
 
-**R2. Stage A check 6(d). 2.3 and 3.1 both write `state.md` with no path between them.**
-- 2.3's proof is "his words in `state.md`", but its Files line doesn't list the file. 3.1 lists it.
-- By the letter of check (d) this is a `Plan as a graph:` Blocker. I recorded it because `state.md` is the track's own log, and both tasks are answers from one person, one message at a time. You decide whether the letter applies.
-- Dispatching session: kept in the reviewer's class, Recorded.
+**R2. Stage A check 4. Decision 4 says "He knows that the ISS is then not really at that spot in the filmed sky", and `state.md` has no record of that.** (Applied, see above.)
+- Check: § Human approvals records only `fake city "Lisbon (Recommended)"`. The option's description may have said it, but I can't see it.
+- Cost: none for the implementer. Decision 1 marks its own addition "Not from Kostas"; this one could be marked the same way, or confirmed.
 
-**R3. Stage A check 1. The plan doesn't say how the roadmap change reaches `main` after the tag.**
-- `/finalize-track` marks row 3.6 done "only after the tag", when the pull request is already merged. In 3.5 the closing commit (7b7f60d) was on the branch before merge (0b481cf).
-- Cost: a second pull request or a direct commit, and `v1.0.0` then holds a roadmap that says 3.6 is open. One sentence in "Ship and after" would settle it.
+**R3. Stage B reason 2. The recording link is read only when the page loads.**
+- Check: `main.tsx:20-21` computes the preview once, and there is no `hashchange` listener in that file.
+- If the app is already open in the same tab, opening the link may change only the hash, and the real time and place stay in use. A second take also needs a reload to restart the clock.
+- Cost: one failed take. "Open it in a new tab, and reload before each take" in the message to Kostas avoids it.
 
-**R4. Stage A check 2. Two service worker rules have no criterion.**
-- They are "Installing fails as a whole if one file can't be loaded. The old version then stays." and the `/overhead/index.html` opening.
-- An implementation could break either and still pass every proof. Both are cheap to add to the Chrome script of 1.2.
-
-**R5. Stage B reason 3. Registering in `src/main.tsx` is outside the letter of a project rule.**
-- `CLAUDE.md`: "browser APIs only in `src/device` and `src/ui`".
-- `main.tsx` already uses `localStorage`, `matchMedia`, `fetch` and `window.location` (lines 20, 35, 132, 140), so this follows the file as it is. No change needed.
-
-**R6. Two small inaccuracies that change nothing for the implementer.**
-- `spec.md:55` says all fonts are about 630 KB. The build has 595,636 bytes. (Applied, see above.)
-- `spec.md:118` calls the desktop view the page's "only late download". `live.json` also loads late, when the video sheet opens, but it is never cached, so the conclusion holds.
+**R4. Stage A check 2. No proof before merge would notice missing status bar tags.**
+- Check: 2.2's proof is AC-7, AC-1 and AC-3, plus the test and build commands. None of them reads the two Apple tags. Only AC-14 shows their effect, after merge.
+- Cost: if 2.2 forgets them, the fix needs another deploy. The rule itself is explicit in "Manifest and page head".
 
 ## UNVERIFIABLE
 
-**U1. Stage A check 2. "The only failed requests to the app's own address are for `live.json`" (AC-3) may be too strict.**
-- By the service worker standard, as I know it, a browser checks for a new `sw.js` after a page opening that the worker controls. With the server stopped, that request fails too.
-- I didn't run it, because it needs a service worker and a script, and I write nothing. The throwaway Chrome script of task 1.2 would settle it.
-- Suggested change: exempt `sw.js` in the criterion as well.
+**U1 (new). Stage A check 2. The page icon may be one more failed request in AC-3.**
+- The old U1 is settled in the text: AC-3 now exempts the check for a new `sw.js`.
+- Check: `index.html` has no icon link and `public/` has no favicon. 1.2 proves AC-3 before 2.2 adds the icons.
+- As I know it, Chrome asks for `/favicon.ico` by itself when no icon is linked, and it doesn't send icon requests through the service worker. Whether headless Chrome does this, or reports it, I didn't test.
+- Access that would resolve it: the throwaway Chrome script of 1.2. If the request shows up, it is the browser's own, like `sw.js`, and not an app fault.
 
-**U2. Stage A check 1. The status bar setting of question 3 may need a second tag.**
-- `apple-mobile-web-app-status-bar-style` was documented as working only together with `apple-mobile-web-app-capable`. I don't know whether a manifest is enough on current iOS.
-- No rule in `spec.md` mentions either tag; only question 3 names the first.
-- It needs an installed app on the iPhone, so only AC-14 can show it, after merge. If question 3 is answered yes, add the setting to "Manifest and page head" so that 2.2 can't miss it.
+**U2 (still open). Stage A check 1. Whether current iPhones need `apple-mobile-web-app-capable` for the status bar style.**
+- The spec now sets both tags and says that the need is unknown, so the implementer isn't blocked.
+- Access that would resolve it: the app installed on the iPhone, which is AC-14.
+
+**U3 (new). Stage A check 1. Whether `/finalize-track` can close a track in a second pull request after the first is merged.**
+- Check: "Ship and after" relies on it. The skill lies outside the worktree I was told to stay in, so I didn't read it.
+- The repo has no example of this. 3.5 was closed on its branch before merge (7b7f60d, then 0b481cf), and 1.1 and 2.1 by commits that sit directly on `main` (65a19dd, 50ce2d6).
+- Access that would resolve it: reading that skill. If it can't, the same documents-only pull request can be made by hand.
 
 ## Confirmed by the reviewer
 
-- Every promise in `spec.md` has a task, and every "Done when" clause of row 3.6 has a criterion. No ruling is misquoted.
-- The graph has no missing label, unknown id or cycle, and phase 1 is an end-to-end slice.
-- AC-1 can be met from paths alone. The listed files total 352,941 bytes, and `npm test` passes 411 tests.
-- AC-8 matches board `NoOrbit` word for word. `#from` works in production and hides the real place.
-- The live site serves the same hashed files as this build, so 3.1 can run there. `max-age=600` is confirmed.
+- C1 to C4 and R1 to R4 of pass 1 are fixed. R5 stays accepted.
+- Every rewritten promise has a task, and every rewritten criterion can pass. The graph has no cycle, unknown id or shared file without a path.
+- The recording rule can be met. With the fixture orbit of 2026-12-21, the first fitting pass over Lisbon is 2026-12-26 07:16 UTC if only the starting height counts, and 2026-12-29 06:27 UTC if the ISS must stay between 20° and 60° for all 3 minutes. 3.4 must recompute this with today's orbit.
+- `#at` and `#from` work on the live site, up to 30 days ahead or back.
+- The only app file loaded late is the desktop view, and Start shows if that fails.
 
-Not checked: headless Chrome (AC-7 on `http://localhost`), WebKit bug 181849 and Safari's 7-day limit.
+Not checked: real phones, headless Chrome, the live site, WebKit bug 181849 and Safari's 7-day limit.
 
-Verdict: FAIL
+Verdict: PASS
