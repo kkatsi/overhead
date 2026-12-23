@@ -10,7 +10,7 @@ import type { Places } from '../orbit/places'
 import { isIssSunlit, isSkyDark } from '../orbit/sun'
 import type { Observer } from '../orbit/types'
 import { aimPoint, deriveView, LENS_RADIUS_PX, modeOf, type View } from '../state/view'
-import { Card } from './card'
+import { CameraNote, Card } from './card'
 import { createForecast, type Forecast } from './forecast'
 import { formatDistance, formatSpeed } from './format'
 import { cardContent } from './guidance'
@@ -310,12 +310,11 @@ export function Camera(props: AppContext & { onClose: () => void }) {
       </Show>
       <Show when={card()}>
         {(content) => (
-          <Card
-            content={content()}
-            tight={fit().tight}
-            cameraNote={fit().cameraNote}
-            ref={(box) => (cardBox = box)}
-          />
+          <Card content={content()} tight={fit().tight} ref={(box) => (cardBox = box)}>
+            <Show when={fit().cameraNote && content().cameraNote}>
+              {(note) => <CameraNote text={note()} />}
+            </Show>
+          </Card>
         )}
       </Show>
       <p class="spoken" role="status">{spoken()}</p>

@@ -1,11 +1,12 @@
+import type { JSX } from '@solidjs/web'
 import { For, Show } from 'solid-js'
 import type { CardContent } from './guidance'
 
 export function Card(props: {
   content: CardContent
   tight: boolean
-  cameraNote: boolean
   ref: (box: HTMLDivElement) => void
+  children?: JSX.Element
 }) {
   return (
     <div class={['card glass', { tight: props.tight }]} ref={props.ref}>
@@ -36,11 +37,13 @@ export function Card(props: {
       </Show>
       <Show when={props.content.next}>{(next) => <NextPass next={next()} />}</Show>
       <Show when={props.content.note}>{(note) => <p class="card-note">{note()}</p>}</Show>
-      <Show when={props.cameraNote && props.content.cameraNote}>
-        {(note) => <p class="card-note camera-note">{note()}</p>}
-      </Show>
+      {props.children}
     </div>
   )
+}
+
+export function CameraNote(props: { text: string }) {
+  return <p class="card-note camera-note">{props.text}</p>
 }
 
 export function NextPass(props: { next: NonNullable<CardContent['next']> }) {
