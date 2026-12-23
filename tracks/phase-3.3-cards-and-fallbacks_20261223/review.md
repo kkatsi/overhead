@@ -1,158 +1,142 @@
 # Review: phase-3.3-cards-and-fallbacks_20261223
 
-Pass 1 (full sweep), HEAD reviewed: 0e4480d. Reader: `kk:spec-reviewer`, fresh context. Line numbers refer to that HEAD.
+Pass 2 (all of Stage A, scoped Stage B), HEAD reviewed: 624a879. Reader: `kk:spec-reviewer`, fresh context. Line numbers refer to
+that HEAD. Pass 1 is in this file's history at 3593786.
 
 ## Applied
 
-1. **O1**, `spec.md` Rules. Before: "Solid 2: read props inside JSX or a function. The API reference is
-   `node_modules/solid-js/CHEATSHEET.md`." After: cut. The plan's introduction already points to the cheat sheet.
-2. **O2**, `spec.md` Rules, "Before the first compass reading". Before: a second sentence, "`deriveView` needs a projection, so
-   its mode part becomes a function of its own." After: cut. Task 1.5 already says it.
-3. **Path scan.** `src/ar/turn.ts`, `src/ui/guidance.ts`, `src/ui/card.tsx` and `src/ui/fallbacks.tsx` were named without a
-   mark. After: "(new)" where `plan.md` first lists them and in `spec.md` Corrections 2. The other two paths in the scan,
-   the shared `tasks/lessons.md` and the design skill's `copy-lint.mjs`, live outside the repo and stay as they are.
+None. Every open finding changes what gets built or how it behaves.
 
 ## Confirmed
 
+Card heights and text widths are the reader's own calculation from the glyph widths in `node_modules/@fontsource/unbounded` (latin,
+300/400/500, no kerning), with pass 1's values for the tighter card: 18 px headline, padding 16, gaps 10, margin 12. Expect an error
+of about one text line. The reader did not run the app or any test, and did not render the boards.
+
 **Stage A**
-- **Task lines:** every task has one `blocked-by` and one AFK label. All ids exist and there is no cycle. Tasks that share a
-  file (`camera.tsx`, `guidance.ts`, `tokens.css`, `overlay.ts`, `view.ts`, `main.tsx`) all have a path between them.
-- **Phase 1** is a vertical slice: it ends with a working card in the camera view.
-- **No HITL task.** AC-17 is a phone check in `/verify-track`, which the plan names.
-- **Copy** quoted in the spec matches the boards: `NO CAMERA · DRAWN SKY`, "Allow motion for the arrow", "Not in the next 10
-  days", "RISES IN 38 min", and the offline sentence on `NoOrbit`.
-- **Departures from Task 12b** are raised as open questions 1, 3, 7 and 8, not made silently.
-- **`state.md` § Human approvals** is empty, so no ruling can be misquoted.
+- **Prior findings (check 5):** B1, C1 to C7 and R1 to R5 of pass 1 are all carried into this revision. C3's new rule has a defect,
+  see C1 below.
+- **Fidelity:** Decisions 1 to 10, compared with the ten questions and recommendations at `0e4480d` and with `state.md` § Human
+  approvals, keep every operative clause. Decision 4 carries "Drop the camera line". Decision 10 carries the `#` form.
+- **Graph:** all 11 tasks have one `blocked-by` and one AFK label. All ids exist and there is no cycle. Every pair of tasks that
+  shares a file has a path. Phase 1 ends with a working card.
+- **Criteria:** AC-1 to AC-16 each have a task that proves them. AC-17 is in `/verify-track`.
+- **Open questions:** none left.
 
 **Stage B**
-- **`visibleUntil` really is needed.** `passes.ts:10-12,40,70`: `nextVisiblePass` starts at 10° and skips windows under 60 s.
-  `nextChange` fits, because it stops at the first change to 1 s. The planned test (elevation ≥ 0, dark, sunlit) matches the
-  mode test in `view.ts:44-48`.
-- **`nextRise`** looks 3 days ahead and returns null after that, as the spec and board `NeverRises` say.
-- **Turn near vertical:** the rule (`up` when pointing down, its opposite when pointing up) is right for the axes in `pose.ts`.
-- **Android never asks for motion:** `permissions.ts:73-76` returns true without `requestPermission`.
-- **Open question 3's callout figure:** 0.427 × 664 + 142 + 56 ≈ 482, as stated.
-- **`placeName`** never returns null (it falls back to "the ocean"). "Unknown place" can therefore only mean `places` is null,
-  which the interface allows.
-- `CHEATSHEET.md` and the shared `tasks/lessons.md` exist. The plan loads the design skill before each UI task, as `CLAUDE.md`
-  requires. No new dependency.
-- A missing `context/` folder is not a finding: earlier specs record that Kostas decided against it in 1.1.
+- **`createForecast`:** the interface is enough for AC-1, AC-12 and AC-14. `Mode` in `view.ts:4` has the three values it needs.
+  `places` null covers "unknown place", because `placeName` never returns null (`places.ts:22`).
+- **Aim point and arrow box:** the new formula, run for 360 angles at every AC-8 size with the shortest and tallest card that fits,
+  never puts the arrow on the wrong side and gives no NaN. The label always ends 8 px or more above the card.
 
-The reader estimated text heights from glyph widths in `node_modules/@fontsource/unbounded` (no kerning), accurate to about
-one text line. It did not run the app.
+| Size | Aim y | Arrow y range (tallest card) | Arrow at 0° / 2° / 10° |
+|---|---|---|---|
+| 390 × 844 | 360 | 150 to 491 | (344, 360) (344, 355) (344, 334) |
+| 390 × 664 | 258 | 150 to 316 | (344, 258) (344, 253) (344, 232) |
+| 375 × 553 | 147 | 115 to 205 | (329, 147) (329, 142) (329, 122) |
+| 320 × 600 | 194 | 150 to 252 | (274, 194) (274, 190) (274, 174) |
+
+- **Fit order:** AC-8 can now be met. With the Congo name and without the camera note, the tallest tight card is about 247 px in
+  portrait (266 available) and 268 px in landscape (330 available). With the note it reaches 295 and 336, so dropping the note is
+  needed and enough.
+- **At 390 × 844** the board-style cards are at most about 269 px and 285 px are free under the callout, so AC-6 holds.
+- **Chip position:** at 320 px, `NO CAMERA · DRAWN SKY` (237 px) has 228 px and wraps, as the rule says. At 844 px,
+  `BELOW THE HORIZON` (213 px) and the camera chip both fit between Close and the card.
+- **Preview:** `getTle(Date.now(), …)` is called in one place, `main.tsx:103`. The other clock reads are `main.tsx:79` and
+  `camera.tsx:33`, both in files task 2.1 lists.
+- **Focus:** Close is at `camera.tsx:246`, "Find the ISS" at `start.tsx:58`. Tasks 1.6 and 3.2 list the right files.
+- **Night colours:** `day()` at `camera.tsx:126` feeds both the `day` class (171) and `IssIcon` (208), so one condition fixes the
+  icon, trail and callout line.
+- **Rules:** the design skill and lessons are loaded before each UI task. No new dependency, new colours become tokens, and the pure
+  modules use no browser API.
 
 ## Blocker
 
-**B1. AC-8 can't pass without a camera on short screens.** Stage A check 2, then Stage B reason 1.
-- AC-8 covers "every mode" with "the Democratic Republic of the Congo", and task 3.3 says "AC-8 still holds with the added
-  note".
-- With open question 3's aim point (h − 406), a ring locked at the edge of the lock area reaches aim + 140. That leaves 266 px
-  at the bottom, at all three short portrait sizes.
-- Estimated `Below` card with the next-pass block and the camera note, including its bottom margin:
-
-| Setting | 390 × 664 | 375 × 553 | 320 × 600 | Landscape |
-|---|---|---|---|---|
-| Space available | 266 | 266 | 266 | 330 at 844 × 330 |
-| 18 px headline (the spec's tighter card), padding 16, gaps 10, margin 12 | 276 | 276 | 297 | 354, taller than the screen |
-| 16 px headline, padding 14, gaps 8, margin 12 | 258 | 258 | 278 | 313 |
-
-- At 390 × 844 in the board's own style the card needs about 372 px, and 344 px are free under a ring locked at the edge. So the
-  tighter card is needed there too, not only on "short screens".
-- Without the note, the same card fits at the tighter setting (226 to 248 px in portrait).
-- The spec only says the callout gives way. It must also say what the card drops when it doesn't fit (the note, the next-pass
-  block or the long name), or narrow AC-8.
+None.
 
 ## Correction
 
-**C1. The recommended aim point breaks the edge arrow at 375 × 553.** Stage A sent me to `edgePoint`, `overlay.ts:42-52`.
-- Its portrait box is y from 150 to 0.63 h. With h − 406 the aim point is at y = 147, above the box.
-- I ran the existing formula with the new aim point at 375 × 553:
-  - target directly right: `[-Infinity, NaN]`
-  - 2° above right: x = 102, on the left half
-  - 10° above right: x = 170
-- AC-8 would not catch this, because an arrow that is off screen is not "covered".
-- The bottom of the box is also wrong. At 390 × 664 the arrow's label ends near y = 492, but a searching card in the board's
-  style starts near 449. At 390 × 844 without a camera, the added note puts the `SearchingDown` card at about 599 and the label
-  ends at 606.
-- Task 2.2 lists `overlay.ts` but names only the aim point, the cards and the callout. It needs: the arrow box follows the aim
-  point and the card's top edge, with tests at 375 × 553, and AC-8 requires the arrow to be fully on screen and on the target's
-  side.
+**C1. The spoken headline loses the directions below the horizon.** Stage A check 3, in text new since pass 1.
+- Spec 129-130: "Below the horizon it says "It's over Chile, below the horizon."; without a place, "It's below the horizon." In the
+  other cases it is the visible headline."
+- AC-15 requires an announcement when "the direction words change". Board `SearchingDown` is also below the horizon, and its headline
+  is "It's below the horizon. Turn left and tilt down."
+- Read literally, a screen reader user never hears "Turn left and tilt down" while the ISS is below the horizon, which is most of the
+  day. Board `NeverRises` ("The ISS won't rise here in the next 3 days.") would be replaced too.
+- Only the on-screen `Below` headline contains a live number. Limit the rule to that card (boards `Below` and `NoPass`), and let
+  `SearchingDown` and `NeverRises` speak their visible headline.
 
-**C2. The status chip has no position, and it collides.** Stage A check 1, then widths.
-- The boards centre the chip between Close and the video button. Open question 1 removes the video button, and the spec places
-  the chip only for the four full screens.
-- Estimated widths: `NO CAMERA · DRAWN SKY` 237 px, `↓ BELOW THE HORIZON` 213 px. Close spans x = 20 to 68.
-- At 320 px wide, centred chips start at x = 42 and 53, so both overlap Close.
-- At 844 px wide, a centred `BELOW THE HORIZON` ends at x = 528 and the card starts at 514. A plain `space-between` row would push
-  the chip right over the card.
-- AC-8 checks the card against the chip, but never the chip against Close. State the position and add that check.
+**C2. `CardContent.note` holds one note, but `NeverRises` without a camera needs two.** Stage A check 3, then board `NeverRises`.
+- The board already has a paragraph: "Its orbit doesn't come far enough north or south. You can still find it below the horizon."
+- Decision 4 adds the camera note to "the usual card" in every other mode. The interface has `note: string | null` (spec 80).
+- The fit rule drops the "camera note", but `Card` cannot tell which note that is. An implementer either loses the orbit explanation
+  or drops both together.
+- Both notes fit in portrait (about 259 of 266 px), so this case will show. Give the camera note its own field, and say that the orbit
+  paragraph never goes.
 
-**C3. AC-15 contradicts itself for the `Below` card.** Stage A check 3.
-- It says the headline is announced when it changes and the numbers are not. That headline contains a number: "It's over Chile,
-  11,620 km beneath your feet."
-- `camera.tsx:33-34` recomputes the range every frame, so a live region holding that text would announce continuously for most of
-  the day.
-- Say what triggers an announcement (a change of mode, place or direction) or announce a version without the distance.
+**C3. In landscape, the callout and the arrow go under the card on phones narrower than 844 px.** Stage B reason 1. The landscape half
+of the fit rule was rewritten in this revision.
+- In landscape, "fits" only means "fully on screen" (spec 122-123). The callout is therefore never dropped for touching the card.
+  "Landscape stays as it is" also keeps the arrow box at 0.55 w (`overlay.ts:44`).
+- Calculated from `calloutPlace` (`camera.tsx:60-70`) with a 270 px card. The callout is 141 px wide, or 158 px below the horizon:
 
-**C4. Without a camera in daylight, the trail and callout line are invisible.** Stage B reason 1, AC-13 "work as with a camera".
-- `camera.tsx:126,171` adds the `day` class whenever the reason is daylight.
-- `--trail-day` is `rgba(14,18,32,.55)` and `--navy` is `#0e1220`, the same colour. The leader line and its dot use it too. The
-  drawn sky is always the night one.
-- The product spec says "Icon contrast follows the sky". AC-13 and task 3.3 should require the night versions of icon, trail and
-  callout on the drawn sky.
+| Screen | Callout right edge | Arrow right edge | Card left edge (60 px margin / 20 px margin) |
+|---|---|---|---|
+| 667 × 375 | 426 to 443 | 399 | 337 / 377 |
+| 740 × 360 | 448 to 465 | 439 | 410 / 450 |
+| 780 × 360 | 460 to 477 | 461 | 450 / 490 |
+| 812 × 375 | 469 to 486 | 479 | 482 / 522 |
+| 844 × 390 | 479 to 496 | 496 | 514 / 554 |
 
-**C5. `NoMotion` needs logic that task 1.5 builds inside `Camera`.** Stage A check 1.
-- Live directions plus the next-pass block (open question 5) need the ISS state, the mode, and the once-per-minute prediction
-  from AC-14.
-- Task 1.5 puts these in `camera.tsx`. Task 3.2 does not list that file and does not mention the next-pass block or the diagram
-  below the horizon.
-- As written, the prediction gets duplicated or the block is forgotten. No criterion covers the block or the below-horizon
-  diagram: AC-12 says only "live directions". Name where the shared code lives and extend AC-12.
+- 360 px wide Android phones and the smaller iPhones land in this range. AC-8 only checks 844 px wide in landscape, so nothing would
+  catch it.
+- In landscape, also require the card to be clear of the callout, limit the arrow box's right side by the card's left edge, and add one
+  narrower size to AC-8, such as 740 × 360. At 667 px the locked ring's far edge (340) also meets a card with a 60 px margin (337).
 
-**C6. AC-15's focus rule has no task for the camera view.** Stage A check 1.
-- "A screen that replaces another one moves the focus to its headline" includes Loading to camera and Close to Start.
-- AC-15 is proved only in 3.2, whose files don't include `camera.tsx` or `card.tsx`.
-- In the camera view the headline is also the announced one, so it could be read twice. With `?target` there is no card, so no
-  headline to focus. Say whether the camera view counts and what gets the focus.
-
-**C7. Ten open questions are unanswered.** Reviewer contract.
-- The plan assumes every recommended answer.
-- Answers to 1, 2, 3, 4, 5, 6, 7 and 10 change tasks or tests. 8 changes one sentence. 9 is a roadmap "Done when" item.
-- Question 3 should not be accepted as written, because of B1 and C1. Question 4's recommendation is what makes B1 fail.
+**C4. "Try again" on `NoOrbit` has two contradictory definitions.** Stage A check 3. This text is unchanged since pass 1, which missed
+it.
+- Spec 146: "**Try again and "Allow motion for the arrow"** run the same code as "Find the ISS"". Boards `NoOrbit` and `Fallbacks` both
+  have a button called "Try again".
+- AC-10 says the `NoOrbit` button fetches the orbit and leads to Start.
+- "Find the ISS" is `onFind`. It returns at once when the orbit has failed (`main.tsx:36`), and otherwise asks for all permissions and
+  opens the camera view.
+- Not a Blocker, because the AC-10 proof in 3.2 would catch the wrong version. Fix: say "Try again on `NoLocation`" in the rule.
 
 ## Overspecified
 
-None open. O1 and O2 are under Applied.
+None.
 
 ## Recorded
 
-**R1. AC-14, place name.** `main.tsx:155` runs `refresh` every second even while the camera is open, and `refresh` calls
-`placeName`. With the card's own lookup that makes two per second. Cost about 0.26 ms, but a literal check of AC-14 fails. Pause the
-interval or limit the criterion to the camera view.
+**R1. Preview links in an open tab.** Changing only the part after `#` does not reload a page, unlike `?target`. No `hashchange` handling
+exists in `src` (grep: no match), and the spec does not say when the hash is read. Cost: during AC-17, typing a second link into the
+same tab can leave the previous mode on screen. Reloading avoids it. If the hash is parsed with `URLSearchParams`, as `parseTarget`
+does, a `+02:00` offset becomes a space and the time is ignored. Links that end in `Z` avoid that.
 
-**R2. `?at`.** The spec should say `getTle` keeps the real time. With a shifted clock, its 12-hour check (`tle.ts:18`) would refetch
-from CelesTrak and store a wrong `fetchedAt`. A date the orbit can't reach makes `locate()` return `failed`, so `NoOrbit` would say
-"Check your connection."
+**R2. `places` is a snapshot in `AppContext`.** `main.tsx:54` passes a plain object at the moment the view opens. If `places.json`
+(124 kB) is still loading then, the card shows no place name until the view is closed and reopened. This needs a slow network and
+permissions that are already granted.
 
-**R3. `?from`.** `spec.md:119` says location never leaves the phone, but a query string is sent to GitHub Pages with the page
-request. Made-up test places are harmless; someone typing their own position would send it. A `#` fragment would avoid this.
+**R3. No copy for a visible ISS with neither a camera nor a place name.** Decision 6 covers each case alone. The implementer will probably
+combine them as "It's in your sky, a third of the way up."
 
-**R4. The ring empties as the pass gets closer.** The product spec takes a "filling arc" for the next-pass countdown, and Task 13's
-arc fills. The boards fit either reading. If intended, list it under Corrections to the source plan.
+**R4. First load without an orbit.** AC-15 says `NoOrbit` moves the focus when it appears, and also that the first page load moves no
+focus. When the first fetch fails, both apply. The sensible reading is that only Start's first appearance is exempt.
 
-**R5. Two-tone headline.** Global Constraints allow it "only on Start and Locked". Open question 2 also shows it for a visible ISS
-that is on screen but not locked. Task 4.1 should update that line if the answer is yes.
+**R5. The product spec keeps the old wording.** `docs/superpowers/specs/2026-12-22-overhead-design.md:105` still says "filling arc", which
+Corrections 3 departs from. Task 4.1 updates only the implementation plan and the roadmap. Cost: a later reader sees two versions.
+
+**R6. Provenance of the aim point formula.** Spec 178-180 says the formula was added in the fix pass, "not by Kostas". The formula was
+already in open question 3's recommendation at `0e4480d`, and `state.md` records question 3 as accepted. Nothing depends on it.
 
 ## UNVERIFIABLE
 
-**U1. Measured costs at `spec.md:111`** (24 ms, 8 ms, 0.26 ms). Not re-run; it needs a benchmark. Nothing depends on the exact values.
+**U1. Measured prediction costs** (spec 142). Still not re-run. It needs a benchmark, and nothing depends on the exact values.
 
-**U2. Both help links answer 200.** Not requested, because this review makes no outside requests. Task 3.2 already checks it.
+**U2. Both help links answer 200.** Not requested, because the reader made no outside requests. Task 3.2 checks it.
 
-**U3. Exact card heights in B1, C1 and C2.** Estimates from font widths. Headless Chrome with the built card would settle them. In B1
-the 18 px landscape case (354 against 330) and the 320 × 600 case (297 against 266) are more than one line over; the 390 × 664 and
-375 × 553 cases (276 against 266) are within the margin of error.
-
-Not checked: how the app looks on real phones, and the SVG details of the boards beyond layout and copy.
+**U3. Exact card heights.** Not resolvable until the card exists. The figures agree with pass 1 to within a few px in portrait. In portrait
+the tightest cases have about 19 px to spare (Congo) and 7 px (`NeverRises` with both notes). The measured boxes in 2.2 and 3.3 will
+settle it.
 
 Verdict: FAIL
