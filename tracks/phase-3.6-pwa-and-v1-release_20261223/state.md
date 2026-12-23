@@ -1,8 +1,9 @@
 track: phase-3.6-pwa-and-v1-release_20261223
 source: roadmap:3.6
 summary: PWA and v1 release: manifest, generated service worker, icons, README with recording
-stage: implemented
-next: /ship-track phase-3.6-pwa-and-v1-release_20261223
+stage: shipped
+next: /verify-track phase-3.6-pwa-and-v1-release_20261223
+pr: https://github.com/kkatsi/overhead/pull/14
 branch: ai/phase-3.6-pwa-and-v1-release_20261223
 worktree: .worktrees/ai/phase-3.6-pwa-and-v1-release_20261223
 base: main (cut at 0b481cf)
@@ -29,3 +30,4 @@ base: main (cut at 0b481cf)
 - 2026-12-23 — 2.3 done: the icon is approved as drawn in 2.1 (AC-11), no change
 - 2026-12-23 — plan changed by Kostas after spec approval: the recording (3.2) moved to after the merge, into the second pull request (Decision 7, AC-16). It replaces the HITL stop for 3.2. 3.3 is now the README alone
 - 2026-12-23 — phases 1 to 4 done. Self-review of the full diff: nothing to fix. Recorded: `offlineFiles` lists the kinds of files to keep, so a new kind of asset works online only until a pattern is added; after a failed update, an empty `overhead-` cache stays until the next good one; `celestrak.org` did not answer from this computer on the evening of 2026-12-23, so its README link was not confirmed
+- 2026-12-23 — shipped: draft PR https://github.com/kkatsi/overhead/pull/14. Code review: spec PASS, standards PASS, no blockers. `celestrak.org` answers again, so every README link is confirmed. Merging is a one-way door: phones keep the service worker after a revert, and taking it back needs a `sw.js` that removes itself
