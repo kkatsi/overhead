@@ -7,10 +7,7 @@ export type Grants = {
 /** Call from a tap. iOS may refuse any request that starts after the first `await`. */
 export async function requestAll(): Promise<Grants> {
   const motion = attempt(requestMotion, false)
-  const camera = attempt(
-    () => navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }),
-    null,
-  )
+  const camera = attempt(requestCamera, null)
   const location = attempt(requestLocation, null)
   return { camera: await camera, location: await location, motion: await motion }
 }
@@ -29,6 +26,41 @@ async function attempt<T, F>(request: () => Promise<T>, refused: F): Promise<T |
   } catch {
     return refused
   }
+}
+
+/** 4:3, because the projection assumes the picture's long side is never cropped. */
+const SIZE = { width: { ideal: 1920 }, height: { ideal: 1440 } }
+
+async function requestCamera(): Promise<MediaStream> {
+  const openRear = () =>
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', ...SIZE } })
+
+  const stream = await openRear()
+  const main = await attempt(mainAndroidCamera, null)
+  if (!main || stream.getVideoTracks()[0]?.label === main.label) return stream
+
+  // Android may refuse to open a second camera while the first is on.
+  stream.getTracks().forEach((track) => track.stop())
+  try {
+    return await navigator.mediaDevices.getUserMedia({
+      video: { deviceId: { exact: main.deviceId }, ...SIZE },
+    })
+  } catch {
+    return openRear()
+  }
+}
+
+/**
+ * Chrome on Android can answer `environment` with the ultra-wide camera, whose view is far wider
+ * than the projection assumes. It names cameras "camera2 0, facing back"; the lowest is the main one.
+ */
+async function mainAndroidCamera(): Promise<MediaDeviceInfo | null> {
+  const number = ({ label }: MediaDeviceInfo) =>
+    Number(/^camera2? (\d+), facing back/.exec(label)?.[1] ?? NaN)
+  const rear = (await navigator.mediaDevices.enumerateDevices()).filter(
+    (device) => device.kind === 'videoinput' && !Number.isNaN(number(device)),
+  )
+  return rear.sort((a, b) => number(a) - number(b))[0] ?? null
 }
 
 function requestLocation(): Promise<GeolocationPosition> {

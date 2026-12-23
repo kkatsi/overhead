@@ -6,6 +6,14 @@ export function formatDistance(km: number, locale: string): string {
   return `${value.toLocaleString(locale)} ${miles ? 'mi' : 'km'}`
 }
 
+/** To the nearest 100, so the number doesn't flicker. */
+export function formatSpeed(kmS: number, locale: string): string {
+  const miles = locale === 'en-US'
+  const kmH = kmS * 3600
+  const value = Math.round((miles ? kmH * MILES_PER_KM : kmH) / 100) * 100
+  return `${value.toLocaleString(locale)} ${miles ? 'mph' : 'km/h'}`
+}
+
 export function formatCountdown(ms: number): string {
   const seconds = Math.max(0, Math.floor(ms / 1000))
   const minutes = Math.floor(seconds / 60)

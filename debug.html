@@ -33,10 +33,14 @@
           linear-gradient(#ff4d1f, #ff4d1f) center / 48px 2px no-repeat,
           linear-gradient(#ff4d1f, #ff4d1f) center / 2px 48px no-repeat;
       }
-      #start {
+      #menu {
         position: fixed;
         inset: 0;
-        margin: auto;
+        display: grid;
+        place-content: center;
+        gap: 16px;
+      }
+      button {
         width: 240px;
         height: 56px;
         border: 0;
@@ -45,7 +49,59 @@
         color: #fff;
         font: 500 16px Unbounded, sans-serif;
       }
-      #start:focus-visible {
+      button:disabled {
+        background: var(--button-off);
+        color: var(--muted);
+      }
+      #line {
+        position: fixed;
+        inset: 0 auto;
+        width: 2px;
+        margin-left: -1px;
+        background: var(--accent);
+      }
+      #check {
+        position: fixed;
+        inset: auto 0 max(16px, env(safe-area-inset-bottom));
+        display: grid;
+        justify-items: center;
+        gap: 8px;
+        width: min(70%, 420px);
+        margin: auto;
+        padding: 16px;
+        border-radius: var(--radius-card);
+        background: var(--navy);
+        text-align: center;
+      }
+      #hint {
+        min-height: 2.6em;
+        color: var(--muted);
+        font-size: var(--font-body);
+      }
+      #results {
+        position: fixed;
+        inset: 0;
+        overflow: auto;
+        padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) 24px
+          max(24px, env(safe-area-inset-left));
+        background: var(--navy);
+      }
+      #results h1 {
+        font-size: 20px;
+        font-weight: 500;
+      }
+      #results table {
+        width: 100%;
+        margin: 16px 0;
+      }
+      #results td {
+        padding: 6px 0;
+        font-size: var(--font-body);
+      }
+      #results td + td {
+        text-align: end;
+      }
+      button:focus-visible {
         outline: 2px solid #f2f4f8;
         outline-offset: 3px;
       }
@@ -71,7 +127,7 @@
         }
       }
       [hidden] {
-        display: none;
+        display: none !important;
       }
     </style>
   </head>
@@ -90,7 +146,21 @@
       <div><dt>Screen angle</dt><dd id="screen-angle">–</dd></div>
       <div><dt>Camera, location, motion</dt><dd id="grants">–</dd></div>
     </dl>
-    <button id="start" type="button">Start sensors</button>
+    <div id="line" hidden></div>
+    <section id="check" hidden>
+      <p id="step"></p>
+      <p id="hint"></p>
+      <button id="save" type="button" disabled>Save</button>
+    </section>
+    <section id="results" hidden>
+      <h1></h1>
+      <table></table>
+      <p>Take a screenshot. Reload the page to run it again.</p>
+    </section>
+    <div id="menu">
+      <button id="guided" type="button">Guided check</button>
+      <button id="start" type="button">Start sensors</button>
+    </div>
     <script type="module" src="/src/debug.ts"></script>
   </body>
 </html>

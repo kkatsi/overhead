@@ -2,11 +2,35 @@
   --accent: #ff4d1f;
   --button: #d9380f;
   --on-button: #fff;
+  --button-off: #1b2440;
   --navy: #0e1220;
   --text: #f2f4f8;
   --muted: #c3c9d6;
   --orbit-line: rgba(255, 255, 255, 0.28);
   --outline: rgba(255, 255, 255, 0.35);
+  --aim: rgba(255, 255, 255, 0.5);
+  --trail-night: rgba(255, 255, 255, 0.55);
+  --trail-day: rgba(14, 18, 32, 0.55);
+  --leader-night: rgba(255, 255, 255, 0.6);
+  --leader-day: rgba(14, 18, 32, 0.6);
+  --arrow-border: rgba(255, 106, 61, 0.7);
+  --label-shadow: 0 1px 8px rgba(0, 0, 0, 0.7);
+  --below-disc:
+    radial-gradient(2px 2px at 30% 32%, #fff 60%, transparent),
+    radial-gradient(1.6px 1.6px at 72% 64%, #e6e9ff 60%, transparent),
+    radial-gradient(1.4px 1.4px at 62% 22%, #fff 60%, transparent),
+    radial-gradient(80% 80% at 35% 25%, rgba(255, 255, 255, 0.16), transparent 60%),
+    radial-gradient(1.6px 1.6px at 28% 70%, #fff 60%, transparent),
+    radial-gradient(circle, #1d2a52 0%, #121a33 70%, #0d1328 100%);
+  --below-disc-shadow:
+    inset 0 2px 6px rgba(255, 255, 255, 0.35), inset 0 -10px 24px rgba(0, 0, 0, 0.45);
+  --iss-wing-night: rgba(120, 145, 220, 0.45);
+  --iss-wing-day: #16224d;
+  --iss-seam: rgba(255, 255, 255, 0.8);
+  --iss-outline: #fff;
+  --iss-glow-night: drop-shadow(0 0 2px rgba(255, 255, 255, 0.6));
+  --iss-glow-day: drop-shadow(0 0 3px rgba(255, 255, 255, 0.95))
+    drop-shadow(0 0 10px rgba(255, 255, 255, 0.6));
   --button-glow: 0 10px 30px rgba(255, 77, 31, 0.35);
 
   --sky-night:
@@ -198,4 +222,201 @@ button {
 /* The empty line stays in the page, ready to be announced, without taking a gap. */
 .start #notice:empty {
   margin-top: -20px;
+}
+
+.camera {
+  position: fixed;
+  inset: 0;
+  overflow: clip;
+  background: var(--navy);
+}
+
+.camera video,
+.camera .overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.camera video {
+  object-fit: cover;
+}
+
+.camera .overlay {
+  fill: none;
+}
+
+.camera .aim {
+  stroke: var(--aim);
+}
+
+.camera .ring {
+  stroke: var(--accent);
+  stroke-width: 1.5px;
+}
+
+.camera .uncertainty {
+  stroke: var(--accent);
+  stroke-width: 2px;
+  stroke-dasharray: 2 10;
+  opacity: 0.85;
+}
+
+.camera .trail {
+  stroke: var(--trail-night);
+  stroke-width: 1.2px;
+  stroke-dasharray: 3 6;
+}
+
+.camera .leader {
+  stroke: var(--leader-night);
+}
+
+.camera .leader-dot {
+  fill: var(--text);
+}
+
+.camera.day .trail {
+  stroke: var(--trail-day);
+}
+
+.camera.day .leader {
+  stroke: var(--leader-day);
+}
+
+.camera.day .leader-dot {
+  fill: var(--navy);
+}
+
+.camera .chip {
+  position: absolute;
+  padding: 8px 12px;
+  border-radius: var(--radius-chip);
+  font-size: var(--font-small);
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.camera .chip strong {
+  font-weight: 500;
+}
+
+.camera .quiet {
+  color: var(--muted);
+}
+
+/* Zero-sized, at the centre of the arrow. */
+.camera .edge {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.camera .arrow {
+  position: absolute;
+  top: -32px;
+  left: -32px;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-color: var(--arrow-border);
+  border-radius: var(--radius-round);
+}
+
+.camera .arrow svg {
+  fill: var(--accent);
+}
+
+.camera .arrow-label {
+  position: absolute;
+  top: 44px;
+  left: -26px;
+  font-size: var(--font-small);
+  letter-spacing: 0.06em;
+  text-shadow: var(--label-shadow);
+  white-space: nowrap;
+}
+
+.camera .edge.right .arrow-label {
+  right: -26px;
+  left: auto;
+  text-align: end;
+}
+
+.camera .icon {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+/* A window through the floor, just inside the ring. The light icon vanishes over a bright one. */
+.camera .icon.below::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  left: 50%;
+  width: 139px;
+  height: 139px;
+  border-radius: var(--radius-round);
+  background: var(--below-disc);
+  box-shadow: var(--below-disc-shadow);
+  transform: translate(-50%, -50%);
+}
+
+.iss-icon {
+  display: block;
+  filter: var(--iss-glow-night);
+}
+
+.iss-icon .wing {
+  fill: var(--iss-wing-night);
+  stroke: var(--iss-outline);
+}
+
+.iss-icon .seam {
+  stroke: var(--iss-seam);
+  stroke-width: 0.6px;
+}
+
+.iss-icon .body {
+  fill: var(--iss-outline);
+}
+
+.iss-icon.day {
+  filter: var(--iss-glow-day);
+}
+
+.iss-icon.day .wing {
+  fill: var(--iss-wing-day);
+}
+
+.iss-icon.day .body {
+  fill: var(--navy);
+  stroke: var(--iss-outline);
+  stroke-width: 0.8px;
+}
+
+/* On the boards, 56 px down with a 47 px status bar, and 60 px in beside a 47 px notch. */
+.camera .close {
+  position: absolute;
+  top: max(20px, env(safe-area-inset-top) + 9px);
+  left: max(20px, env(safe-area-inset-left) + 13px);
+  display: grid;
+  place-items: center;
+  width: var(--icon-button-size);
+  height: var(--icon-button-size);
+  border-radius: var(--radius-round);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.camera .close svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6px;
+  stroke-linecap: round;
 }
