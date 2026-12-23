@@ -1,7 +1,9 @@
 import { twoline2satrec } from 'satellite.js'
 import { expect, test } from 'vitest'
 import { FIRST_RISE, FIRST_SUNLIGHT, HERAKLION, L1, L2, VISIBLE_WINDOWS } from './fixtures'
-import { nextRise, nextSunlit, nextVisiblePass, type Pass } from './passes'
+import { issState } from './iss'
+import { nextRise, nextSunlit, nextVisiblePass, visibleUntil, type Pass } from './passes'
+import { isIssSunlit, isSkyDark } from './sun'
 import type { Observer } from './types'
 
 const satrec = twoline2satrec(L1, L2)
@@ -11,6 +13,7 @@ const MIDSUMMER = new Date('2026-06-15T00:00:00Z')
 const TROMSO: Observer = { latDeg: 69.65, lonDeg: 18.96, heightKm: 0 }
 const TORSHAVN: Observer = { latDeg: 62.01, lonDeg: -6.77, heightKm: 0 }
 const LONGYEARBYEN: Observer = { latDeg: 78.22, lonDeg: 15.65, heightKm: 0 }
+const SYDNEY: Observer = { latDeg: -33.87, lonDeg: 151.21, heightKm: 0 }
 
 const [, SECOND_WINDOW, THIRD_WINDOW] = VISIBLE_WINDOWS
 
@@ -72,4 +75,30 @@ test('nextRise returns null in Longyearbyen', () => {
 test('nextSunlit is now in sunlight, otherwise the end of the shadow', () => {
   expect(nextSunlit(satrec, FROM)).toEqual(FROM)
   expectWithin60s(nextSunlit(satrec, new Date('2026-12-22T18:00:00Z')), FIRST_SUNLIGHT)
+})
+
+function conditions(obs: Observer, time: number) {
+  const at = new Date(time)
+  const { elDeg, eciKm } = issState(satrec, obs, at)
+  return { up: elDeg >= 0, dark: isSkyDark(obs, at), sunlit: isIssSunlit(eciKm, at) }
+}
+
+test.each([
+  { cause: 'the ISS sets', obs: HERAKLION, from: '2026-12-22T04:09:00Z', ended: { up: false } },
+  { cause: "the ISS enters Earth's shadow", obs: SYDNEY, from: '2026-12-23T10:25:00Z', ended: { sunlit: false } },
+  { cause: 'the sky gets light', obs: HERAKLION, from: '2026-12-27T04:57:00Z', ended: { dark: false } },
+])('visibleUntil ends when $cause', ({ obs, from, ended }) => {
+  const visible = { up: true, dark: true, sunlit: true }
+  const start = Date.parse(from)
+  const end = visibleUntil(satrec, obs, new Date(from)).getTime()
+
+  expect(end).toBeGreaterThan(start)
+  for (let time = start; time < end; time += 1000) expect(conditions(obs, time)).toEqual(visible)
+  expect(conditions(obs, end - 1000)).toEqual(visible)
+  expect(conditions(obs, end)).toEqual({ ...visible, ...ended })
+})
+
+test('visibleUntil is now when the ISS is not visible, also where it never is', () => {
+  expect(visibleUntil(satrec, HERAKLION, FROM)).toEqual(FROM)
+  expect(visibleUntil(satrec, LONGYEARBYEN, FROM)).toEqual(FROM)
 })

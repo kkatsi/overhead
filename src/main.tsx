@@ -3,7 +3,7 @@ import '@fontsource/unbounded/400.css'
 import '@fontsource/unbounded/500.css'
 import { render } from '@solidjs/web'
 import { twoline2satrec, type SatRec } from 'satellite.js'
-import { createSignal, Show } from 'solid-js'
+import { createSignal, flush, Match, Switch } from 'solid-js'
 import { grantedLocation, requestAll, type Grants } from './device/permissions'
 import { getTle } from './device/tle'
 import { issState } from './orbit/iss'
@@ -11,91 +11,101 @@ import { placeName, type Places } from './orbit/places'
 import { isSkyDark } from './orbit/sun'
 import type { Observer } from './orbit/types'
 import { Camera, type AppContext } from './ui/camera'
-import { parseTarget } from './ui/overlay'
+import { Loading, NoLocation, NoMotion, NoOrbit } from './ui/fallbacks'
+import { parsePreview, parseTarget } from './ui/overlay'
 import { Start, type StartState } from './ui/start'
 import './ui/tokens.css'
 
 /** The point under the ISS is the same for every observer. */
 const ANYWHERE: Observer = { latDeg: 0, lonDeg: 0, heightKm: 0 }
 
-const NO_LOCATION = 'We need your location to place the ISS in your sky.'
-const NO_MOTION =
-  'We need motion access to point you to the ISS. Close this tab, open the page again and choose Allow.'
+const preview = parsePreview(window.location.hash, new Date())
+const clockShift = preview.at ? preview.at.getTime() - Date.now() : 0
 
 let orbit: SatRec | 'loading' | 'failed' = 'loading'
-let places: Places | null = null
 let observer: Observer | null = null
-let notice: string | null = null
-/** From the tap until Start can be used again. */
-let finding = false
+/** Once another screen has shown, Start takes the focus when it comes back. */
+let away = false
 
+const [places, setPlaces] = createSignal<Places | null>(null)
+/** Null when no orbit can be had. */
 const [state, setState] = createSignal(currentState())
-const [camera, setCamera] = createSignal<AppContext | null>(null)
+const [screen, setScreen] = createSignal<
+  'start' | 'locating' | 'orbiting' | 'noLocation' | 'noMotion' | 'camera'
+>('start')
+const [found, setFound] = createSignal<Omit<AppContext, 'places'> | null>(null)
+
+function show(next: ReturnType<typeof screen>) {
+  away = true
+  refresh()
+  setScreen(next)
+}
 
 async function onFind() {
-  if (finding || currentState().orbit === 'failed') return
-  finding = true
-  say('Getting your location.')
+  if (screen() === 'locating' || screen() === 'orbiting') return
+  show('locating')
+  flush()
   const grants = await requestAll()
 
-  if (!grants.location || !grants.motion) {
-    stayOnStart(grants, grants.location ? NO_MOTION : NO_LOCATION)
-    return
-  }
+  if (!grants.location || !grants.motion) release(grants)
+  if (!grants.location) return show('noLocation')
   observer = toObserver(grants.location)
-  if (orbit === 'loading') say('Getting the ISS orbit.')
+  if (orbit === 'loading') show('orbiting')
   await orbitLoaded
-  if (typeof orbit === 'string' || currentState().orbit === 'failed') {
-    stayOnStart(grants, null)
-    return
+  if (typeof orbit === 'string' || !currentState()) {
+    release(grants)
+    return show('start')
   }
 
-  say(null)
-  setCamera({
+  setFound({
     satrec: orbit,
     obs: observer,
     grants,
+    clock,
     debugTarget: parseTarget(window.location.search),
   })
+  show(grants.motion ? 'camera' : 'noMotion')
 }
 
-function stayOnStart({ camera }: Grants, message: string | null) {
+async function onRetryOrbit() {
+  if (screen() === 'orbiting') return
+  show('orbiting')
+  flush()
+  orbitLoaded = loadOrbit()
+  await orbitLoaded
+  show('start')
+}
+
+function release({ camera }: Grants) {
   camera?.getTracks().forEach((track) => track.stop())
-  finding = false
-  say(message)
 }
 
-function onClose() {
-  setCamera(null)
-  finding = false
+function currentState(): StartState | null {
+  const now = clock()
+  const day = observer !== null && !isSkyDark(observer, now)
+  if (orbit === 'failed') return null
+  if (orbit === 'loading') return { orbit, day, now, distanceKm: null, place: null }
+  try {
+    const { latDeg, lonDeg, rangeKm } = issState(orbit, observer ?? ANYWHERE, now)
+    const map = places()
+    return {
+      orbit: 'ready',
+      day,
+      now,
+      distanceKm: observer && rangeKm,
+      place: map && placeName(latDeg, lonDeg, map),
+    }
+  } catch {
+    return null
+  }
 }
 
-function say(message: string | null) {
-  notice = message
-  refresh()
-}
-
-function currentState(): StartState {
-  const now = new Date()
-  return { ...locate(now), day: observer !== null && !isSkyDark(observer, now), now, notice }
+function clock(): Date {
+  return new Date(Date.now() + clockShift)
 }
 
 function refresh() {
   setState(currentState())
-}
-
-function locate(now: Date): Pick<StartState, 'orbit' | 'distanceKm' | 'place'> {
-  if (typeof orbit === 'string') return { orbit, distanceKm: null, place: null }
-  try {
-    const { latDeg, lonDeg, rangeKm } = issState(orbit, observer ?? ANYWHERE, now)
-    return {
-      orbit: 'ready',
-      distanceKm: observer && rangeKm,
-      place: places && placeName(latDeg, lonDeg, places),
-    }
-  } catch {
-    return { orbit: 'failed', distanceKm: null, place: null }
-  }
 }
 
 async function loadOrbit() {
@@ -119,7 +129,9 @@ function tleStorage(): Pick<Storage, 'getItem' | 'setItem'> {
 
 async function loadPlaces() {
   try {
-    places = await (await fetch(`${import.meta.env.BASE_URL}places.json`)).json()
+    const map: Places = await (await fetch(`${import.meta.env.BASE_URL}places.json`)).json()
+    setPlaces(map)
+    flush()
   } catch {
     // Without the map, the headline doesn't name a place.
   }
@@ -134,22 +146,38 @@ async function loadLocation() {
 }
 
 function toObserver({ coords }: GeolocationPosition): Observer {
-  return {
+  return preview.from ?? {
     latDeg: coords.latitude,
     lonDeg: coords.longitude,
     heightKm: (coords.altitude ?? 0) / 1000,
   }
 }
 
-const orbitLoaded = loadOrbit()
+let orbitLoaded = loadOrbit()
 render(
   () => (
-    <Show when={camera()} fallback={<Start state={state()} onFind={onFind} />}>
-      {(context) => <Camera {...context()} onClose={onClose} />}
-    </Show>
+    <Switch fallback={<NoOrbit onRetry={onRetryOrbit} />}>
+      <Match when={screen() === 'camera' && found()}>
+        {(context) => <Camera {...context()} places={places()} onClose={() => show('start')} />}
+      </Match>
+      <Match when={screen() === 'noMotion' && found()}>
+        {(context) => <NoMotion {...context()} places={places()} onRetry={onFind} />}
+      </Match>
+      <Match when={screen() === 'noLocation'}>
+        <NoLocation onRetry={onFind} />
+      </Match>
+      <Match when={screen() === 'locating' || screen() === 'orbiting'}>
+        <Loading waitingFor={screen() === 'orbiting' ? 'orbit' : 'location'} />
+      </Match>
+      <Match when={state()}>
+        {(current) => <Start state={current()} focused={away} onFind={onFind} />}
+      </Match>
+    </Switch>
   ),
   document.querySelector('main')!,
 )
 loadPlaces()
 loadLocation()
-setInterval(refresh, 1000)
+setInterval(() => {
+  if (screen() === 'start') refresh()
+}, 1000)

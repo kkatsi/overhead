@@ -1,21 +1,29 @@
 import type { SatRec } from 'satellite.js'
-import { createSignal, onSettled, Show } from 'solid-js'
+import { createMemo, createSignal, flush, onSettled, Show } from 'solid-js'
 import { enuFromAzEl } from '../ar/pose'
 import { project } from '../ar/project'
+import { turnAndTilt } from '../ar/turn'
 import { startOrientation, type Heading } from '../device/orientation'
 import type { Grants } from '../device/permissions'
 import { issState } from '../orbit/iss'
+import type { Places } from '../orbit/places'
 import { isIssSunlit, isSkyDark } from '../orbit/sun'
 import type { Observer } from '../orbit/types'
-import { aimPoint, deriveView, LENS_RADIUS_PX, type View } from '../state/view'
+import { aimPoint, deriveView, LENS_RADIUS_PX, modeOf, type View } from '../state/view'
+import { CameraNote, Card } from './card'
+import { createForecast, type Forecast } from './forecast'
 import { formatDistance, formatSpeed } from './format'
+import { cardContent } from './guidance'
 import { IssIcon } from './iss-icon'
-import { edgePoint, trailPoints, type Target } from './overlay'
+import { calloutPlace, cardFits, edgePoint, trailPoints, type Target } from './overlay'
 
 export type AppContext = {
   satrec: SatRec
   obs: Observer
   grants: Grants
+  clock: () => Date
+  /** Null until the map has loaded. */
+  places: Places | null
   /** Pins the icon to a fixed point instead of the ISS, to check accuracy. */
   debugTarget: Target | null
 }
@@ -24,49 +32,46 @@ type Point = { x: number; y: number }
 
 const REARM_MS = 1000
 
+/** From the boards' card to the smallest one. */
+const FITS = [
+  { tight: false, callout: true, cameraNote: true },
+  { tight: true, callout: true, cameraNote: true },
+  { tight: true, callout: false, cameraNote: true },
+  { tight: true, callout: false, cameraNote: false },
+]
+
+/** What is known without a compass. */
+export function computeSky({ satrec, obs, clock, debugTarget }: AppContext) {
+  const now = clock()
+  const iss = { ...issState(satrec, obs, now), ...debugTarget }
+  const skyDark = isSkyDark(obs, now)
+  const sunlit = isIssSunlit(iss.eciKm, now)
+  return { now, iss, skyDark, sunlit, ...modeOf(iss, skyDark, sunlit) }
+}
+
+type Sky = ReturnType<typeof computeSky>
+
 function computeFrame(
   { satrec, obs, debugTarget }: AppContext,
+  { now, iss, skyDark, sunlit }: Sky,
   { pose, accuracyDeg }: Heading,
   w: number,
   h: number,
 ) {
-  const now = new Date()
-  const iss = { ...issState(satrec, obs, now), ...debugTarget }
   const projection = project(enuFromAzEl(iss.azDeg, iss.elDeg), pose, w, h)
-  const view = deriveView(
-    iss,
-    isSkyDark(obs, now),
-    isIssSunlit(iss.eciKm, now),
-    projection,
-    accuracyDeg,
-    w,
-    h,
-  )
+  const view = deriveView(iss, skyDark, sunlit, projection, accuracyDeg, w, h)
   const trail = debugTarget
     ? []
     : trailPoints(satrec, obs, pose, now, w, h).filter(
         ({ x, y }) => Math.hypot(x - projection.x, y - projection.y) > LENS_RADIUS_PX,
       )
-  return { iss, projection, view, trail }
+  return { iss, projection, view, trail, turn: turnAndTilt(iss, pose) }
 }
 
 function iconLabel({ mode, notVisibleReason }: View): string {
   const name = 'International Space Station'
   if (mode === 'below') return `${name}, below the horizon`
   return notVisibleReason === 'daylight' ? `${name}, not visible` : name
-}
-
-/** The chip's corner stays 142 px from the aim point, because a locked ring reaches 140 px. */
-function calloutPlace(w: number, h: number): { chip: Record<string, string>; dot: Point } {
-  const aim = aimPoint(w, h)
-  if (w <= h) {
-    const top = aim.y + 142
-    return { chip: { top: `${top}px`, right: '16px' }, dot: { x: w - 50, y: top - 10 } }
-  }
-  const down = Math.min(114, h / 2 - 62)
-  const top = aim.y + down
-  const left = aim.x + Math.sqrt(142 ** 2 - down ** 2)
-  return { chip: { top: `${top}px`, left: `${left}px` }, dot: { x: left + 36, y: top - 10 } }
 }
 
 /** From the edge of the ring to the dot, with the last stretch level. */
@@ -92,8 +97,14 @@ function createVideo(): HTMLVideoElement {
 
 export function Camera(props: AppContext & { onClose: () => void }) {
   let root!: HTMLDivElement
+  let close!: HTMLButtonElement
+  let cardBox: HTMLDivElement | undefined
   const video = createVideo()
   const [size, setSize] = createSignal({ w: innerWidth, h: innerHeight })
+  const [sky, setSky] = createSignal<(Sky & Forecast) | null>(null)
+  const [fit, setFit] = createSignal(FITS[0]!)
+  /** The card's top left corner. */
+  const [corner, setCorner] = createSignal<{ left: number; top: number } | null>(null)
   /** Null until the phone reports where it points. */
   const [frame, setFrame] = createSignal<ReturnType<typeof computeFrame> | null>(null)
 
@@ -106,26 +117,71 @@ export function Camera(props: AppContext & { onClose: () => void }) {
     const current = frame()
     if (!current || current.projection.onScreen) return null
     const angleDeg = current.projection.edgeAngleDeg
-    return { angleDeg, ...edgePoint(angleDeg, size().w, size().h) }
+    return { angleDeg, ...edgePoint(angleDeg, size().w, size().h, corner()) }
   }
   const callout = () => {
     const current = frame()
-    if (!current?.view.locked || props.debugTarget) return null
-    const { chip, dot } = calloutPlace(size().w, size().h)
+    if (!current?.view.locked || props.debugTarget || !fit().callout) return null
+    const { left, top, dot } = calloutPlace(size().w, size().h)
+    const place = size().w > size().h ? { left: `${left}px` } : { right: '16px' }
     const { altKm, rangeKm, speedKmS } = current.iss
     const locale = navigator.language
     const below = current.view.mode === 'below'
     return {
-      chip,
+      chip: { ...place, top: `${top}px` },
       dot,
       leader: leaderPath(current.projection, dot),
       distance: below ? formatDistance(rangeKm, locale) : `${formatDistance(altKm, locale)} up`,
       detail: below ? 'through the Earth' : formatSpeed(speedKmS, locale),
     }
   }
-  const day = () => frame()?.view.notVisibleReason === 'daylight'
+  const drawn = () => !props.grants.camera
+  /** The drawn sky is always the night one. */
+  const day = () => !drawn() && sky()?.notVisibleReason === 'daylight'
+  const card = createMemo(() => {
+    const current = sky()
+    if (!current || props.debugTarget) return null
+    const turn = offScreen() ? frame()!.turn : null
+    return cardContent(
+      { ...current, turn, landscape: size().w > size().h, camera: !drawn() },
+      navigator.language,
+    )
+  })
+  const spoken = createMemo(() => card()?.spoken)
+  const status = createMemo(() => {
+    if (drawn()) return { mark: null, text: 'NO CAMERA · DRAWN SKY' }
+    const mode = sky()?.mode
+    if (offScreen()) return null
+    if (mode === 'below') return { mark: '↓', text: 'BELOW THE HORIZON' }
+    if (mode === 'notVisible') return { mark: '○', text: 'NOT VISIBLE' }
+    return frame()?.view.locked ? { mark: '●', text: 'LOCKED' } : null
+  })
+
+  /** In landscape, a tall card reaches up beside the status, which then moves left. */
+  const statusRoom = () => {
+    const card = corner()
+    if (!card || size().w <= size().h || card.top > close.offsetTop + close.offsetHeight + 8) return
+    return `${size().w - card.left + 8}px`
+  }
+
+  let measured = ''
+  function fitCard(w: number, h: number) {
+    const content = card()
+    if (!content || !cardBox) return
+    const key = JSON.stringify([w, h, content])
+    if (key === measured) return
+    measured = key
+    for (const option of FITS) {
+      setFit(option)
+      flush()
+      const { offsetLeft: left, offsetTop: top } = cardBox
+      setCorner({ left, top })
+      if (cardFits({ left, top }, w, h, option.callout && !offScreen())) return
+    }
+  }
 
   onSettled(() => {
+    close.focus()
     const { camera } = props.grants
     if (camera) {
       video.srcObject = camera
@@ -134,6 +190,7 @@ export function Camera(props: AppContext & { onClose: () => void }) {
       })
     }
 
+    const forecast = createForecast(props.satrec, props.obs)
     let heading: Heading | null = null
     const stopOrientation = startOrientation((latest) => {
       heading = latest
@@ -154,9 +211,17 @@ export function Camera(props: AppContext & { onClose: () => void }) {
       request = requestAnimationFrame(draw)
       const { clientWidth: w, clientHeight: h } = root
       setSize({ w, h })
-      if (!heading) return
-      const next = computeFrame(props, heading, w, h)
+      const current = computeSky(props)
+      setSky({ ...current, ...forecast(current.now, current.iss, current.mode, props.places) })
+      if (!heading) {
+        flush()
+        fitCard(w, h)
+        return
+      }
+      const next = computeFrame(props, current, heading, w, h)
       setFrame(next)
+      flush()
+      fitCard(w, h)
       pulseOnLock(next.view.locked, time)
     })
 
@@ -168,7 +233,7 @@ export function Camera(props: AppContext & { onClose: () => void }) {
   })
 
   return (
-    <div class={['camera', { day: day() }]} ref={root}>
+    <div class={['camera', { day: day(), drawn: drawn() }]} ref={root}>
       {video}
       <svg class="overlay" aria-hidden="true">
         <Show when={!frame()?.view.locked}>
@@ -221,7 +286,7 @@ export function Camera(props: AppContext & { onClose: () => void }) {
       <Show when={offScreen()}>
         {(current) => (
           <div
-            class={['edge', { right: current().x > size().w / 2 }]}
+            class={['edge', { right: current().x > aim().x }]}
             aria-hidden="true"
             style={{ transform: `translate(${current().x}px, ${current().y}px)` }}
           >
@@ -243,7 +308,39 @@ export function Camera(props: AppContext & { onClose: () => void }) {
           </div>
         )}
       </Show>
-      <button class="close glass" type="button" aria-label="Close" onClick={() => props.onClose()}>
+      <Show when={card()}>
+        {(content) => (
+          <Card content={content()} tight={fit().tight} ref={(box) => (cardBox = box)}>
+            <Show when={fit().cameraNote && content().cameraNote}>
+              {(note) => <CameraNote text={note()} />}
+            </Show>
+          </Card>
+        )}
+      </Show>
+      <p class="spoken" role="status">{spoken()}</p>
+      <div class="status-bar" style={{ '--status-room': statusRoom() }}>
+        <Show when={status()} fallback={<span class="wordmark">OVERHEAD</span>}>
+          {(current) => (
+            <span class="chip glass">
+              <Show when={current().mark}>
+                {(mark) => (
+                  <span class={{ accent: current().text === 'LOCKED' }} aria-hidden="true">
+                    {mark()}{' '}
+                  </span>
+                )}
+              </Show>
+              {current().text}
+            </span>
+          )}
+        </Show>
+      </div>
+      <button
+        class="close glass"
+        type="button"
+        aria-label="Close"
+        ref={close}
+        onClick={() => props.onClose()}
+      >
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18">
           <path d="M3 3l12 12M15 3L3 15" />
         </svg>

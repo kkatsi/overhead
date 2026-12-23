@@ -31,6 +31,11 @@
   --iss-glow-night: drop-shadow(0 0 2px rgba(255, 255, 255, 0.6));
   --iss-glow-day: drop-shadow(0 0 3px rgba(255, 255, 255, 0.95))
     drop-shadow(0 0 10px rgba(255, 255, 255, 0.6));
+  --card-rule: rgba(255, 255, 255, 0.12);
+  --countdown-track: rgba(255, 255, 255, 0.18);
+  --ring-idle: rgba(255, 255, 255, 0.25);
+  --link: #ff6a3d;
+  --link-hover: #ff8a63;
   --button-glow: 0 10px 30px rgba(255, 77, 31, 0.35);
 
   --sky-night:
@@ -70,6 +75,13 @@
   --font-button: 16px;
   --font-body: 14px;
   --font-small: 12px;
+  --font-screen: 26px;
+  --font-card: 22px;
+  --font-value: 15px;
+  --font-card-tight: 18px;
+  --font-value-large: 18px;
+  --font-value-tight: 13px;
+  --font-note: 13px;
 }
 
 * {
@@ -206,22 +218,199 @@ button {
   text-align: start;
 }
 
-.start button {
+.button {
   height: var(--button-height);
-  margin-top: 8px;
   border: 1px solid var(--outline);
   border-radius: var(--radius-round);
-  background: var(--button);
-  box-shadow: var(--button-glow);
   color: var(--on-button);
   font-size: var(--font-button);
   font-weight: 500;
   cursor: pointer;
 }
 
-/* The empty line stays in the page, ready to be announced, without taking a gap. */
-.start #notice:empty {
-  margin-top: -20px;
+.button:not(.glass) {
+  background: var(--button);
+  box-shadow: var(--button-glow);
+}
+
+.start .button {
+  margin-top: 8px;
+}
+
+.screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  overflow: clip;
+  padding-top: max(24px, env(safe-area-inset-top) + 17px);
+  padding-right: max(24px, env(safe-area-inset-right), 50% - 240px);
+  padding-bottom: 32px;
+  padding-left: max(24px, env(safe-area-inset-left), 50% - 240px);
+  background: var(--sky-night);
+}
+
+.screen h1 {
+  font-size: var(--font-screen);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+/* Focused only by script, to tell where the new screen starts. */
+.screen h1:focus {
+  outline: none;
+}
+
+.screen p {
+  color: var(--muted);
+  font-size: var(--font-note);
+  font-weight: 300;
+  line-height: 1.6;
+}
+
+.screen .button {
+  font-size: var(--font-body);
+}
+
+.screen .button.glass {
+  margin: 0 -8px;
+  font-size: var(--font-note);
+  font-weight: 400;
+}
+
+.screen-chip {
+  align-self: center;
+  padding: 8px 12px;
+  border-radius: var(--radius-chip);
+  font-size: var(--font-small);
+  letter-spacing: 0.06em;
+  text-align: center;
+}
+
+.screen-text {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: auto;
+  padding-top: 24px;
+}
+
+.screen-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: auto -8px 0;
+  padding: 22px;
+  border-radius: var(--radius-card);
+}
+
+.screen-card h1 {
+  font-size: var(--font-card);
+}
+
+.loading-rings {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--ring-idle);
+  stroke-width: 1.5px;
+}
+
+.loading-rings .uncertainty {
+  stroke: var(--accent);
+  stroke-width: 2px;
+  stroke-dasharray: 2 10;
+  opacity: 0.85;
+}
+
+.pin {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.8px;
+}
+
+.pin .dashes {
+  stroke: var(--ring-idle);
+  stroke-width: 1px;
+  stroke-dasharray: 3 6;
+}
+
+.help {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 12px;
+}
+
+.help p {
+  grid-column: 1 / -1;
+  font-size: var(--font-small);
+  font-weight: 400;
+  text-align: center;
+}
+
+.help a {
+  display: grid;
+  place-items: center;
+  min-height: var(--tap-min);
+  color: var(--link);
+  font-size: var(--font-small);
+}
+
+.help a:hover {
+  color: var(--link-hover);
+}
+
+.directions {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  margin-top: 56px;
+}
+
+.directions dd {
+  font-size: var(--font-value-large);
+}
+
+.directions .next-pass dd {
+  font-size: var(--font-value);
+}
+
+/* On a narrow screen the ends of the horizon are cut off, so that the text keeps its size. */
+.diagram {
+  width: 100%;
+  max-width: 342px;
+  height: 170px;
+  fill: none;
+}
+
+.diagram .horizon {
+  stroke: var(--outline);
+}
+
+.diagram .dome {
+  stroke: var(--countdown-track);
+  stroke-dasharray: 3 6;
+}
+
+.diagram .sight {
+  stroke: var(--accent);
+  stroke-width: 1.5px;
+}
+
+.diagram .angle {
+  stroke: var(--leader-night);
+}
+
+.diagram .iss {
+  fill: var(--text);
+}
+
+.diagram text {
+  fill: var(--muted);
+  font-size: var(--font-small);
 }
 
 .camera {
@@ -229,6 +418,10 @@ button {
   inset: 0;
   overflow: clip;
   background: var(--navy);
+}
+
+.camera.drawn {
+  background: var(--sky-night);
 }
 
 .camera video,
@@ -398,6 +591,161 @@ button {
   fill: var(--navy);
   stroke: var(--iss-outline);
   stroke-width: 0.8px;
+}
+
+.camera .status-bar {
+  position: absolute;
+  top: max(20px, env(safe-area-inset-top) + 9px);
+  left: 0;
+  right: 0;
+  display: grid;
+  /* Centred, but never closer than 8 px to Close or 16 px to the edge. */
+  grid-template-columns:
+    minmax(max(76px, env(safe-area-inset-left) + 69px), 1fr) minmax(0, auto)
+    minmax(max(16px, env(safe-area-inset-right), var(--status-room, 0px)), 1fr);
+  align-items: center;
+  min-height: var(--icon-button-size);
+  pointer-events: none;
+}
+
+.camera .status-bar > * {
+  grid-column: 2;
+}
+
+.camera .status-bar .chip {
+  position: static;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  white-space: normal;
+}
+
+.camera .wordmark {
+  font-size: var(--font-small);
+  font-weight: 500;
+  letter-spacing: 0.22em;
+}
+
+.accent {
+  color: var(--accent);
+}
+
+.spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.card {
+  position: absolute;
+  right: 16px;
+  bottom: 32px;
+  left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 22px;
+  border-radius: var(--radius-card);
+}
+
+.card-headline {
+  font-size: var(--font-card);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.readouts {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(min-content, 1fr));
+  gap: 12px;
+  white-space: nowrap;
+}
+
+dt {
+  color: var(--muted);
+  font-size: var(--font-small);
+  letter-spacing: 0.06em;
+}
+
+dd {
+  margin-top: 6px;
+  font-size: var(--font-value);
+}
+
+.card-note {
+  color: var(--muted);
+  font-size: var(--font-note);
+  font-weight: 300;
+  line-height: 1.6;
+}
+
+/* Closer to the text above it than the parts of the card are to each other. */
+.camera-note {
+  margin-top: -6px;
+  font-size: var(--font-small);
+}
+
+.next-pass {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-top: 16px;
+  border-top: 1px solid var(--card-rule);
+}
+
+.next-pass svg {
+  flex: none;
+  fill: none;
+  stroke: var(--countdown-track);
+  stroke-width: 3px;
+}
+
+@media (orientation: landscape) {
+  .card {
+    /* The board's 60 px, or less to stay 8 px clear of a locked ring. */
+    right: max(16px, env(safe-area-inset-right), min(60px, 70% - 418px));
+    bottom: 28px;
+    left: auto;
+    width: 270px;
+  }
+
+  .card dd {
+    font-size: var(--font-value-tight);
+  }
+}
+
+.card.tight {
+  bottom: max(12px, env(safe-area-inset-bottom));
+  gap: 10px;
+  padding: 16px;
+}
+
+.card.tight .card-headline {
+  font-size: var(--font-card-tight);
+}
+
+.card.tight .camera-note {
+  margin-top: 0;
+}
+
+.card.tight .next-pass {
+  gap: 12px;
+  padding-top: 10px;
+}
+
+.card.tight .next-pass svg {
+  width: 36px;
+  height: 36px;
+}
+
+/* Starts at the top. */
+.next-pass .share {
+  stroke: var(--accent);
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: center;
 }
 
 /* On the boards, 56 px down with a 47 px status bar, and 60 px in beside a 47 px notch. */
