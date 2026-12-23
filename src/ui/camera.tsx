@@ -11,7 +11,7 @@ import { isIssSunlit, isSkyDark } from '../orbit/sun'
 import type { Observer } from '../orbit/types'
 import { createCalibrateHint } from '../state/calibrate'
 import { aimPoint, deriveView, LENS_RADIUS_PX, modeOf, type View } from '../state/view'
-import { Calibrate, CALIBRATE_SPOKEN } from './calibrate'
+import { Calibrate, CALIBRATE_SPOKEN, Figure8 } from './calibrate'
 import { CameraNote, Card } from './card'
 import { createForecast, type Forecast } from './forecast'
 import { formatDistance, formatSpeed } from './format'
@@ -403,7 +403,11 @@ export function Camera(props: AppContext & { onClose: () => void }) {
         )}
       </Show>
       <Show when={calibrating()}>
-        <Calibrate {...calibrateFit()} ref={(box) => (cardBox = box)} onSkip={skipHint} />
+        <Calibrate tight={calibrateFit().tight} ref={(box) => (cardBox = box)} onSkip={skipHint}>
+          <Show when={calibrateFit().figure}>
+            <Figure8 />
+          </Show>
+        </Calibrate>
       </Show>
       <p class="spoken" role="status">{spoken()}</p>
       <div class="status-bar">
