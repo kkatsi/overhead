@@ -1,8 +1,8 @@
 track: phase-3.3-cards-and-fallbacks_20261223
 source: roadmap:3.3
 summary: Cards and fallbacks: status chip, card per mode, landscape, loading, no orbit data, no pass, never rises, camera / motion / location fallbacks
-stage: shipped
-next: /verify-track phase-3.3-cards-and-fallbacks_20261223
+stage: done
+next: —
 pr: https://github.com/kkatsi/overhead/pull/11
 branch: ai/phase-3.3-cards-and-fallbacks_20261223
 worktree: .worktrees/ai/phase-3.3-cards-and-fallbacks_20261223
@@ -12,6 +12,7 @@ base: main (cut at c4a07b5)
 - 2026-12-23, Kostas, during /fix-review pass 1, by choosing options: no room without a camera "Drop the camera line (Recommended)"; video button "In 3.4, with the sheet (Recommended)"; preview "Link with #at= and #from= (Recommended)"; open questions 2, 3, 5, 6, 7, 8 and 9 "Accept all seven (Recommended)"
 - 2026-12-23, Kostas, after /review-specs pass 2, by choosing options: C1 "Speak the directions (Recommended)"; C2 "Two separate notes (Recommended)"; C3 "Keep both clear of the card (Recommended)"; C4 "Fetch the orbit again (Recommended)"; next step "Fix, then approve (Recommended)"
 - 2026-12-23, Kostas, after /fix-review pass 2: "SPEC APPROVED phase-3.3-cards-and-fallbacks_20261223"
+- 2026-12-23, Kostas, during /verify-track: "i guess it looks good"
 
 ## Log
 - 2026-12-23 — accepted from roadmap:3.3
@@ -26,3 +27,4 @@ base: main (cut at c4a07b5)
 - 2026-12-23 — self-review of the full diff: 1 fixed, 3 recorded. Fixed: with `?target`, or any wrong call, `visibleUntil` searched for days or forever and froze the page; it now returns at once when the ISS is not visible. Recorded: `turnAndTilt` repeats a one-line angle formula that `src/ar/check.ts` keeps private; without a camera the chip always reads NO CAMERA, so LOCKED shows only by the ring, callout and vibration; the main JS file grew from about 77 kB to 92 kB (38 kB compressed)
 - 2026-12-23 — not checked: real phones, Safari, the real safe areas of a phone with a notch, a screen reader, and the cost of the pass prediction on a phone. Landscape was tested at a screen angle of 0, as in 3.2
 - 2026-12-23 — shipped: draft PR https://github.com/kkatsi/overhead/pull/11. Code review: spec PASS, standards PASS after 2 blockers (diagram text under 12 px on narrow iPhones, fixed in b1564b1; a prop on `Card` that only hid one part, fixed in 7805b3d). For /verify-track: desktop Chrome 159 now has `DeviceOrientationEvent.requestPermission`, so check whether Android Chrome asks for motion or can show `NO MOTION`; AC-17 assumes it never does
+- 2026-12-23 — /verify-track: Kostas was given seven preview links and the fallback checks for both phones, and approved. Issues found: none, so nothing was fixed. The approval did not say which phones, links or fallbacks were tried, and no screenshots were supplied. Not answered: whether Android asks for motion or shows `NO MOTION` (AC-17), and from 3.2 whether Android vibrates on lock, whether the icon shakes or lags, and whether Android still shows the camera picture
