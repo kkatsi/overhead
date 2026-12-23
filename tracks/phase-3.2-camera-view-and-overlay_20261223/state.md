@@ -1,8 +1,8 @@
 track: phase-3.2-camera-view-and-overlay_20261223
 source: roadmap:3.2
 summary: Camera view and overlay: camera, ISS icon, ring, trail, edge arrow, ?target=az,el, vibrate on lock
-stage: shipped
-next: /verify-track phase-3.2-camera-view-and-overlay_20261223
+stage: done
+next: —
 pr: https://github.com/kkatsi/overhead/pull/10
 branch: ai/phase-3.2-camera-view-and-overlay_20261223
 worktree: .worktrees/ai/phase-3.2-camera-view-and-overlay_20261223
@@ -15,6 +15,7 @@ base: main (cut at 0e1a7d5)
 - 2026-12-23, Kostas, asked whether to update the spec and plan so that a guided check on `debug.html` replaces the outdoor bearings, and to build it: "yes"
 - 2026-12-23, Kostas, after sending the passing Android screenshot: "HITL DONE 3.1"
 - 2026-12-23, Kostas, during /ship-track, asked how to handle AC-12 not being proved on the Android phone, by choosing an option: "Accept it as unproved (Recommended)"
+- 2026-12-23, Kostas, /verify-track, on the iPhone after the camera fix: "camera works now on iphone, I'm happy", with a remark that the ISS icon looked white; after the dark disc was added: "im happy"
 
 ## Log
 - 2026-12-23 — accepted from roadmap:3.2
@@ -37,3 +38,5 @@ base: main (cut at 0e1a7d5)
 - 2026-12-23 — phase 3 done (3.1 to 3.4). Deviations: the outdoor bearings became a guided check (Decision 6), and the main camera is picked on Android (Decision 7); neither went through /review-specs. The roadmap row's "Done when" was changed to match
 - 2026-12-23 — self-review of the full diff: nothing to fix. Recorded: the camera rule relies on Chrome's camera names and was proved on one Android phone; lock vibration, shake and lag were not reported from the phones, so /verify-track should ask; the main JS file grew from 54.62 kB to about 77 kB, because the camera view uses modules that Start did not load
 - 2026-12-23 — shipped: draft PR https://github.com/kkatsi/overhead/pull/10. Code review: spec PASS after 1 blocker (AC-12 on Android, accepted as unproved), standards PASS after 2 blockers (colours without tokens and a weak test, fixed in c26dd08)
+- 2026-12-23 — /verify-track found two issues, both fixed. (1) On the iPhone the camera was on but its picture was not drawn: Safari plays the camera in a video copied from a template, as Solid does, without drawing it. Found with a page of seven variants on the phone (directly created videos worked, copied ones did not); a first fix, the order in which the stream is attached, was wrong. Fixed in 3d09390. (2) Below the horizon the light icon washed out over a bright floor: the ring now holds the dark starry disc of board `Below`
+- 2026-12-23 — verified: Kostas is happy. Asked but not answered: vibration on the Android, shake or lag on either phone, landscape, and whether the Android still shows the camera after 3d09390. No screenshots were added. Kostas asked for the place under the ISS in the camera view; it stays in 3.3, whose card names it. Task 15 of the plan now says that the lens is not drawn below the horizon
