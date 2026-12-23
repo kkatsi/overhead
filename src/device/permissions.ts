@@ -20,6 +20,11 @@ export function grantedLocation(): Promise<GeolocationPosition | null> {
   }, null)
 }
 
+/** May open the permission prompt. */
+export function askLocation(): Promise<GeolocationPosition | null> {
+  return attempt(requestLocation, null)
+}
+
 async function attempt<T, F>(request: () => Promise<T>, refused: F): Promise<T | F> {
   try {
     return await request()

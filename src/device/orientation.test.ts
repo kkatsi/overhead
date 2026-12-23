@@ -1,6 +1,6 @@
-import { expect, test } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { azimuthDeg, enuFromAzEl, type Vec3 } from '../ar/pose'
-import { startOrientation, type Heading } from './orientation'
+import { hasCompass, startOrientation, type Heading } from './orientation'
 
 function listen(screenAngle = 0) {
   const target = new EventTarget()
@@ -130,4 +130,53 @@ test('stopping ends all calls', () => {
   send('deviceorientationabsolute', north)
   send('deviceorientation', north)
   expect(headings).toHaveLength(1)
+})
+
+describe('hasCompass', () => {
+  beforeEach(() => vi.useFakeTimers())
+  afterEach(() => vi.useRealTimers())
+
+  function check() {
+    const target = new EventTarget()
+    const add = vi.spyOn(target, 'addEventListener')
+    const remove = vi.spyOn(target, 'removeEventListener')
+    const win = Object.assign(target, { screen: { orientation: { angle: 0 } } })
+    const settled = vi.fn()
+    void hasCompass(win as unknown as Window).then(settled)
+    const send = (type: string, fields: object) =>
+      target.dispatchEvent(Object.assign(new Event(type), fields))
+    const expectNothingLeft = () => {
+      expect(add).toHaveBeenCalledTimes(2)
+      expect(remove.mock.calls).toEqual(add.mock.calls)
+      expect(vi.getTimerCount()).toBe(0)
+    }
+    return { send, settled, expectNothingLeft }
+  }
+
+  test.each([
+    ['Android', 'deviceorientationabsolute', north],
+    ['iPhone', 'deviceorientation', { ...north, absolute: false, webkitCompassHeading: 90 }],
+  ])('is true at the first absolute event, %s', async (_phone, type, fields) => {
+    const { send, settled, expectNothingLeft } = check()
+    await vi.advanceTimersByTimeAsync(999)
+    expect(settled).not.toHaveBeenCalled()
+    send(type, fields)
+    await vi.advanceTimersByTimeAsync(0)
+    expect(settled).toHaveBeenCalledExactlyOnceWith(true)
+    expectNothingLeft()
+  })
+
+  test.each([
+    ['no event', []],
+    ['a relative event', [{ ...north, absolute: false }]],
+    ['an event without angles', [{ absolute: true, alpha: null, beta: null, gamma: null }]],
+  ])('is false after 1 s with %s', async (_case, events) => {
+    const { send, settled, expectNothingLeft } = check()
+    events.forEach((fields) => send('deviceorientation', fields))
+    await vi.advanceTimersByTimeAsync(999)
+    expect(settled).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(1)
+    expect(settled).toHaveBeenCalledExactlyOnceWith(false)
+    expectNothingLeft()
+  })
 })

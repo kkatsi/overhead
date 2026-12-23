@@ -42,6 +42,19 @@ export function startOrientation(onPose: (h: Heading) => void, win: Window = win
   }
 }
 
+/** True at the first event with an absolute direction, false when none arrives within 1 s. */
+export function hasCompass(win: Window = window): Promise<boolean> {
+  return new Promise((resolve) => {
+    function finish(found: boolean) {
+      clearTimeout(timer)
+      stop()
+      resolve(found)
+    }
+    const stop = startOrientation(() => finish(true), win)
+    const timer = setTimeout(() => finish(false), 1000)
+  })
+}
+
 function accuracyDeg({ webkitCompassAccuracy }: CompassEvent): number | null {
   if (webkitCompassAccuracy === undefined) return null
   return webkitCompassAccuracy < 0 ? Infinity : webkitCompassAccuracy
