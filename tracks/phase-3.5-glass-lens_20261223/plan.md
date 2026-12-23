@@ -13,12 +13,12 @@ answer, location and clock, and synthetic orientation events. The fake camera pl
 
 ## Phase 1: The lens over the camera
 
-- [ ] **1.1** `lensUv`, test first. Files: `src/ui/overlay.ts`, `src/ui/overlay.test.ts`. Proof: `npm test -- src/ui/overlay.test.ts` passes (AC-1) · blocked-by: none · AFK
+- [x] **1.1** `lensUv`, test first. Files: `src/ui/overlay.ts`, `src/ui/overlay.test.ts`. Proof: `npm test -- src/ui/overlay.test.ts` passes (AC-1) · blocked-by: none · AFK
 - [ ] **1.2** Build `createLens` with its shader, and show it in `Camera`: the canvas between video and overlay, light and shade as tokens, the daylight layer, the states without a lens, the plain ring when `createLens` returns null, and the WebGL context freed on close. Files: `src/ui/lens.ts` (new), `src/ui/lens.frag` (new), `src/ui/camera.tsx`, `src/ui/tokens.css`. Proof: in headless Chrome, AC-3, AC-4, AC-5, AC-8 and the "no WebGL" part of AC-6 hold, the first by measured grid lines in screenshots; `npm test`, `npm run typecheck` and `npm run build` exit 0 · blocked-by: 1.1 · AFK
 
 ## Phase 2: The fallbacks
 
-- [ ] **2.1** `createFrameWatch`, test first. Files: `src/state/frame-watch.ts` (new), `src/state/frame-watch.test.ts` (new). Proof: `npm test -- src/state/frame-watch.test.ts` passes (AC-2) · blocked-by: none · AFK
+- [x] **2.1** `createFrameWatch`, test first. Files: `src/state/frame-watch.ts` (new), `src/state/frame-watch.test.ts` (new). Proof: `npm test -- src/state/frame-watch.test.ts` passes (AC-2) · blocked-by: none · AFK
 - [ ] **2.2** Turn the lens off for `?nolens`, reduced transparency, a lost context and slow frames, without counting frames while the video sheet is open. Files: `src/ui/lens.ts`, `src/ui/camera.tsx`, `src/main.tsx`. Proof: in headless Chrome, AC-6 holds case by case: the media feature is emulated, the context is lost with `WEBGL_lose_context`, and the script slows the frames. Slow frames behind the open sheet leave the lens on; `npm test` and `npm run typecheck` exit 0 · blocked-by: 1.2, 2.1 · AFK
 - [ ] **2.3** Solid dark panels without blur in every fallback case: a mark on the root element of `Camera`, and the media query for reduced transparency on all screens. Files: `src/ui/camera.tsx`, `src/ui/tokens.css`. Proof: in headless Chrome, AC-7 holds case by case, by computed styles for the card, chip, buttons, video sheet and calibration card, and nothing changes while the lens works or while the view opens, also with a first camera picture that the script delays; AC-9 holds over all states of 1.2, 2.2 and this task; `npm test`, `npm run typecheck` and `npm run build` exit 0 · blocked-by: 2.2 · AFK
 
