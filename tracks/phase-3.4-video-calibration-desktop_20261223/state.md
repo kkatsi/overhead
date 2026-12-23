@@ -1,14 +1,15 @@
 track: phase-3.4-video-calibration-desktop_20261223
 source: roadmap:3.4
 summary: Video, calibration, desktop: video button and live video sheet, calibration hint, desktop readout and QR code
-stage: accepted
-next: SPEC APPROVED phase-3.4-video-calibration-desktop_20261223
+stage: spec-approved
+next: /implement-track phase-3.4-video-calibration-desktop_20261223
 branch: ai/phase-3.4-video-calibration-desktop_20261223
 worktree: .worktrees/ai/phase-3.4-video-calibration-desktop_20261223
 base: main (cut at 2d27021)
 
 ## Human approvals
 - 2026-12-23, Kostas, after /review-specs pass 1: "go with recommendations on all open questions"
+- 2026-12-23, Kostas, after /review-specs pass 2: "SPEC APPROVED phase-3.4-video-calibration-desktop_20261223"
 
 ## Log
 - 2026-12-23 — accepted from roadmap:3.4
