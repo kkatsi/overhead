@@ -14,7 +14,7 @@ answer, location and clock, and synthetic orientation events. The fake camera pl
 ## Phase 1: The lens over the camera
 
 - [x] **1.1** `lensUv`, test first. Files: `src/ui/overlay.ts`, `src/ui/overlay.test.ts`. Proof: `npm test -- src/ui/overlay.test.ts` passes (AC-1) · blocked-by: none · AFK
-- [ ] **1.2** Build `createLens` with its shader, and show it in `Camera`: the canvas between video and overlay, light and shade as tokens, the daylight layer, the states without a lens, the plain ring when `createLens` returns null, and the WebGL context freed on close. Files: `src/ui/lens.ts` (new), `src/ui/lens.frag` (new), `src/ui/camera.tsx`, `src/ui/tokens.css`. Proof: in headless Chrome, AC-3, AC-4, AC-5, AC-8 and the "no WebGL" part of AC-6 hold, the first by measured grid lines in screenshots; `npm test`, `npm run typecheck` and `npm run build` exit 0 · blocked-by: 1.1 · AFK
+- [x] **1.2** Build `createLens` with its shader, and show it in `Camera`: the canvas between video and overlay, light and shade as tokens, the daylight layer, the states without a lens, the plain ring when `createLens` returns null, and the WebGL context freed on close. Files: `src/ui/lens.ts` (new), `src/ui/lens.frag` (new), `src/ui/camera.tsx`, `src/ui/tokens.css`. Proof: in headless Chrome, AC-3, AC-4, AC-5, AC-8 and the "no WebGL" part of AC-6 hold, the first by measured grid lines in screenshots; `npm test`, `npm run typecheck` and `npm run build` exit 0 · blocked-by: 1.1 · AFK
 
 ## Phase 2: The fallbacks
 

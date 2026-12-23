@@ -17,6 +17,7 @@ import { createForecast, type Forecast } from './forecast'
 import { formatDistance, formatSpeed } from './format'
 import { cardContent } from './guidance'
 import { IssIcon } from './iss-icon'
+import { createLens } from './lens'
 import { calibrateFits, calloutPlace, cardFits, edgePoint, trailPoints, type Target } from './overlay'
 import { VideoSheet } from './video'
 
@@ -115,6 +116,7 @@ export function Camera(props: AppContext & { onClose: () => void }) {
   let videoButton!: HTMLButtonElement
   let cardBox: HTMLDivElement | undefined
   const video = createVideo()
+  const lensCanvas = document.createElement('canvas')
   const [size, setSize] = createSignal({ w: innerWidth, h: innerHeight })
   const [sky, setSky] = createSignal<(Sky & Forecast) | null>(null)
   const [fit, setFit] = createSignal(FITS[0]!)
@@ -122,6 +124,8 @@ export function Camera(props: AppContext & { onClose: () => void }) {
   const [corner, setCorner] = createSignal<{ left: number; top: number } | null>(null)
   /** Null until the phone reports where it points. */
   const [frame, setFrame] = createSignal<ReturnType<typeof computeFrame> | null>(null)
+  /** Where the glass lens is drawn. Null while the plain ring shows. */
+  const [lensAt, setLensAt] = createSignal<Point | null>(null)
   const [sheetOpen, setSheetOpen] = createSignal(false)
   const calibrateHint = createCalibrateHint()
   const [hintDue, setHintDue] = createSignal(false)
@@ -265,6 +269,7 @@ export function Camera(props: AppContext & { onClose: () => void }) {
       resumeCamera()
     }
     document.addEventListener('visibilitychange', resumeCamera)
+    const lens = camera && createLens(video, lensCanvas)
 
     const forecast = createForecast(props.satrec, props.obs)
     let heading: Heading | null = null
@@ -297,6 +302,9 @@ export function Camera(props: AppContext & { onClose: () => void }) {
       }
       const next = computeFrame(props, current, heading, w, h)
       setFrame(next)
+      const { x, y, onScreen } = next.projection
+      const inSky = onScreen && next.view.mode !== 'below' && !calibrating()
+      setLensAt(inSky && lens?.draw(x, y, w, h) ? { x, y } : null)
       flush()
       showHint(calibrateHint.update(next.view.showCalibrate, time))
       fitCard(w, h)
@@ -307,6 +315,7 @@ export function Camera(props: AppContext & { onClose: () => void }) {
       cancelAnimationFrame(request)
       stopOrientation()
       document.removeEventListener('visibilitychange', resumeCamera)
+      lens?.dispose()
       camera?.getTracks().forEach((track) => track.stop())
     }
   })
@@ -318,6 +327,17 @@ export function Camera(props: AppContext & { onClose: () => void }) {
       ref={root}
     >
       {video}
+      <Show when={!calibrating() && lensAt()}>
+        {(at) => (
+          <div
+            class="lens"
+            aria-hidden="true"
+            style={{ transform: `translate(${at().x}px, ${at().y}px) translate(-50%, -50%)` }}
+          >
+            {lensCanvas}
+          </div>
+        )}
+      </Show>
       <svg class="overlay" aria-hidden="true">
         <Show when={calibrating()}>
           <g class="unsure" transform={`translate(${aim().x} ${aim().y})`}>
