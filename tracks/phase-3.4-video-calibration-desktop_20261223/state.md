@@ -1,8 +1,9 @@
 track: phase-3.4-video-calibration-desktop_20261223
 source: roadmap:3.4
 summary: Video, calibration, desktop: video button and live video sheet, calibration hint, desktop readout and QR code
-stage: implemented
-next: /ship-track phase-3.4-video-calibration-desktop_20261223
+stage: shipped
+next: /verify-track phase-3.4-video-calibration-desktop_20261223
+pr: https://github.com/kkatsi/overhead/pull/12
 branch: ai/phase-3.4-video-calibration-desktop_20261223
 worktree: .worktrees/ai/phase-3.4-video-calibration-desktop_20261223
 base: main (cut at 2d27021)
@@ -22,3 +23,4 @@ base: main (cut at 2d27021)
 - 2026-12-23 — phase 4 done (4.1). The documents changed as listed in the plan. `design-taste-frontend` is for company sites, so only its basics and its `copy-lint.mjs` (0 findings) were used
 - 2026-12-23 — self-review of the full diff: 1 fixed, 3 recorded. Fixed: Solid's `Dynamic` added 13 kB to the file that phones load, so a plain variable holds the desktop view. Recorded: the main JS file grew from 92 kB to 101 kB (41 kB compressed); `calibrateFits` is proved only by measured boxes in the browser; when the location prompt is ignored, the page keeps showing place and speed for as long as it is open
 - 2026-12-23 — not checked: real phones, Safari, a screen reader, and whether the iPhone's camera picture comes back after NASA's page (AC-19, review U1)
+- 2026-12-23 — shipped: draft PR https://github.com/kkatsi/overhead/pull/12. Code review: spec PASS after 1 blocker (with `?target`, the video button and the edge arrow kept room for a calibration card that was gone, fixed in ef1efcb), standards PASS after 1 blocker (a prop on `Calibrate` that only hid one part, fixed in 476d1aa). Open for Kostas: does "browser APIs only in `src/device` and `src/ui`" also cover `src/main.tsx`, which already used several?
