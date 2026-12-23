@@ -118,7 +118,7 @@ export function Camera(props: AppContext & { onClose: () => void }) {
   const [size, setSize] = createSignal({ w: innerWidth, h: innerHeight })
   const [sky, setSky] = createSignal<(Sky & Forecast) | null>(null)
   const [fit, setFit] = createSignal(FITS[0]!)
-  /** The card's top left corner. */
+  /** The card's top left corner. Null without a card. */
   const [corner, setCorner] = createSignal<{ left: number; top: number } | null>(null)
   /** Null until the phone reports where it points. */
   const [frame, setFrame] = createSignal<ReturnType<typeof computeFrame> | null>(null)
@@ -225,7 +225,11 @@ export function Camera(props: AppContext & { onClose: () => void }) {
   let measured = ''
   function fitCard(w: number, h: number) {
     const content = calibrating() ? 'calibrate' : card()
-    if (!content || !cardBox) return
+    if (!content || !cardBox) {
+      measured = ''
+      setCorner(null)
+      return
+    }
     const key = JSON.stringify([w, h, content])
     if (key === measured) return
     measured = key
