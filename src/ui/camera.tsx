@@ -10,6 +10,7 @@ import type { Places } from '../orbit/places'
 import { isIssSunlit, isSkyDark } from '../orbit/sun'
 import type { Observer } from '../orbit/types'
 import { createCalibrateHint } from '../state/calibrate'
+import { createFrameWatch } from '../state/frame-watch'
 import { aimPoint, deriveView, LENS_RADIUS_PX, modeOf, type View } from '../state/view'
 import { Calibrate, CALIBRATE_SPOKEN, Figure8 } from './calibrate'
 import { CameraNote, Card } from './card'
@@ -30,6 +31,8 @@ export type AppContext = {
   places: Places | null
   /** Pins the icon to a fixed point instead of the ISS, to check accuracy. */
   debugTarget: Target | null
+  /** False to try the view without the glass lens. */
+  lens: boolean
 }
 
 type Point = { x: number; y: number }
@@ -56,7 +59,7 @@ export function computeSky({
   obs,
   clock,
   debugTarget,
-}: Omit<AppContext, 'grants' | 'places'>) {
+}: Omit<AppContext, 'grants' | 'places' | 'lens'>) {
   const now = clock()
   const iss = { ...issState(satrec, obs, now), ...debugTarget }
   const skyDark = isSkyDark(obs, now)
@@ -269,7 +272,18 @@ export function Camera(props: AppContext & { onClose: () => void }) {
       resumeCamera()
     }
     document.addEventListener('visibilitychange', resumeCamera)
-    const lens = camera && createLens(video, lensCanvas)
+
+    const wanted = props.lens && !matchMedia('(prefers-reduced-transparency: reduce)').matches
+    let lens = camera && wanted ? createLens(video, lensCanvas) : null
+    const frameWatch = createFrameWatch()
+    /** For good: a lens that comes and goes would be worse than none. */
+    function dropLens() {
+      // Freeing the context fires the same event.
+      lensCanvas.removeEventListener('webglcontextlost', dropLens)
+      lens?.dispose()
+      lens = null
+    }
+    lensCanvas.addEventListener('webglcontextlost', dropLens)
 
     const forecast = createForecast(props.satrec, props.obs)
     let heading: Heading | null = null
@@ -304,7 +318,11 @@ export function Camera(props: AppContext & { onClose: () => void }) {
       setFrame(next)
       const { x, y, onScreen } = next.projection
       const inSky = onScreen && next.view.mode !== 'below' && !calibrating()
-      setLensAt(inSky && lens?.draw(x, y, w, h) ? { x, y } : null)
+      const shown = inSky && lens?.draw(x, y, w, h)
+      // A player in the sheet may slow the page, which is not the fault of the lens.
+      const tooSlow = frameWatch.update(Boolean(shown) && !sheetOpen(), time)
+      if (tooSlow) dropLens()
+      setLensAt(shown && !tooSlow ? { x, y } : null)
       flush()
       showHint(calibrateHint.update(next.view.showCalibrate, time))
       fitCard(w, h)
@@ -315,7 +333,7 @@ export function Camera(props: AppContext & { onClose: () => void }) {
       cancelAnimationFrame(request)
       stopOrientation()
       document.removeEventListener('visibilitychange', resumeCamera)
-      lens?.dispose()
+      dropLens()
       camera?.getTracks().forEach((track) => track.stop())
     }
   })

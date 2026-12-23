@@ -66,6 +66,7 @@ async function onFind() {
     grants,
     clock,
     debugTarget: parseTarget(window.location.search),
+    lens: !new URLSearchParams(window.location.search).has('nolens'),
   })
   show(grants.motion ? 'camera' : 'noMotion')
 }
