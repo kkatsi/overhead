@@ -30,7 +30,7 @@ processes the script started.
 
 ## Phase 4: Documents
 
-- [ ] **4.1** Update the documents with the answers from `spec.md`. Plan: Tasks 13 and 14. Product spec: the live video decision. Roadmap: row 3.4 is marked `✅ *Done {date} (track phase-3.4-video-calibration-desktop_20261223)*`. Files: `docs/superpowers/plans/2026-12-22-overhead.md`, `docs/superpowers/specs/2026-12-22-overhead-design.md`, `prd/README.md`. Proof: `git diff origin/main -- docs prd` changes only those places; `npm test`, `npm run typecheck` and `npm run build` exit 0 · blocked-by: 3.3 · AFK
+- [x] **4.1** Update the documents with the answers from `spec.md`. Plan: Tasks 13 and 14. Product spec: the live video decision. Roadmap: row 3.4 is marked `✅ *Done {date} (track phase-3.4-video-calibration-desktop_20261223)*`. Files: `docs/superpowers/plans/2026-12-22-overhead.md`, `docs/superpowers/specs/2026-12-22-overhead-design.md`, `prd/README.md`. Proof: `git diff origin/main -- docs prd` changes only those places; `npm test`, `npm run typecheck` and `npm run build` exit 0 · blocked-by: 3.3 · AFK
 
 ## Ship and after
 
