@@ -1,8 +1,8 @@
 track: phase-3.6-pwa-and-v1-release_20261223
 source: roadmap:3.6
 summary: PWA and v1 release: manifest, generated service worker, icons, README with recording
-stage: shipped
-next: /verify-track phase-3.6-pwa-and-v1-release_20261223
+stage: done
+next: after the merge: live checks (AC-13, AC-14), recording (AC-16), second pull request with roadmap row 3.6, tag v1.0.0
 pr: https://github.com/kkatsi/overhead/pull/14
 branch: ai/phase-3.6-pwa-and-v1-release_20261223
 worktree: .worktrees/ai/phase-3.6-pwa-and-v1-release_20261223
@@ -14,6 +14,7 @@ base: main (cut at 0b481cf)
 - 2026-12-23, Kostas, after the guided check on both phones and the lens check on the Android phone: "HITL DONE 3.1"
 - 2026-12-23, Kostas, after being shown the icon preview: "HITL DONE 2.3"
 - 2026-12-23, Kostas, asked whether the README and the pull request should go ahead now, with the recording following in the second pull request before the tag: "yes, go ahead with the README and pull request now"
+- 2026-12-23, Kostas, during /verify-track, asked to look at the README and the "no orbit data" screen, and to say what he would change or "I'm happy": "its ok"
 
 ## Log
 - 2026-12-23 — accepted from roadmap:3.6
@@ -31,3 +32,4 @@ base: main (cut at 0b481cf)
 - 2026-12-23 — plan changed by Kostas after spec approval: the recording (3.2) moved to after the merge, into the second pull request (Decision 7, AC-16). It replaces the HITL stop for 3.2. 3.3 is now the README alone
 - 2026-12-23 — phases 1 to 4 done. Self-review of the full diff: nothing to fix. Recorded: `offlineFiles` lists the kinds of files to keep, so a new kind of asset works online only until a pattern is added; after a failed update, an empty `overhead-` cache stays until the next good one; `celestrak.org` did not answer from this computer on the evening of 2026-12-23, so its README link was not confirmed
 - 2026-12-23 — shipped: draft PR https://github.com/kkatsi/overhead/pull/14. Code review: spec PASS, standards PASS, no blockers. `celestrak.org` answers again, so every README link is confirmed. Merging is a one-way door: phones keep the service worker after a revert, and taking it back needs a `sw.js` that removes itself
+- 2026-12-23 — /verify-track: Kostas was given the README on GitHub, a screenshot of the "no orbit data" screen and the dev server. Issues found: none, so nothing was fixed. He did not say whether he opened the app from the dev server, and no screenshots were supplied. `done` covers the first pull request only: the live checks, the recording, the roadmap row and the tag are still open (Decisions 6 and 7), so /finalize-track comes after them
