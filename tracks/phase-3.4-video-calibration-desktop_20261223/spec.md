@@ -87,7 +87,7 @@ function videoContent(night: { start: Date; end: Date } | null, now: Date): Vide
 type DesktopContent = { headline: string; readouts: Readout[]; next: CardContent['next']; note: string | null }
 function desktopContent(input: DesktopInput, locale: string): DesktopContent   // the implementer defines DesktopInput
 
-// src/state/calibrate.ts (new): pure. Called every frame; true while the hint shows
+// src/state/calibrate.ts (new): pure. Called every frame; true while the hint is due
 function createCalibrateHint(): { update(showCalibrate: boolean, time: number): boolean; skip(): void }
 
 // src/device/orientation.ts

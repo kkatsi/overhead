@@ -1,80 +1,58 @@
 # Review: phase-3.4-video-calibration-desktop_20261223
 
-Pass 1 (full sweep), HEAD reviewed: 29334f0. Reader: `kk:spec-reviewer`, fresh context. Line numbers refer to that HEAD.
+Pass 2 (all of Stage A, scoped Stage B), HEAD reviewed: ad03252. Reader: `kk:spec-reviewer`, fresh context. Line numbers refer to that
+HEAD. Pass 1 is in this file's history at 3a2c525.
 
 ## Applied
 
-- `spec.md:99` (from R1): "Reused as they are: … `formatCountdown`, `NextPass`, `NoOrbit`" → "… `formatCountdown`, `NoOrbit`". The
-  same document changes `NextPass` at line 81, and task 3.2 does the work.
+- `spec.md:90` (R8): "true while the hint shows" → "true while the hint is due".
+- `plan.md`, proof of 2.2 (R9): "AC-10, AC-11, AC-18 and the calibration part of AC-9 hold" → "AC-10, AC-11, AC-18, the last sentence of
+  AC-7 and the calibration part of AC-9 hold".
 
 ## Confirmed
 
 **Stage A**
-- **Promise ↔ mechanism:** every behaviour in the spec has a task, except the camera picture after returning from NASA's page (U1).
-  AC-1 to AC-5 map to 1.1, 1.2, 2.1, 3.1 and 3.2. AC-6 to AC-18 map to 1.3, 2.2 and 3.3. AC-19 to AC-22 are done by hand or at
-  ship, before merge.
-- **Plan as a graph:** all tasks have `blocked-by` and exactly one label (all AFK). Every id exists and there is no cycle. Shared
-  files are always ordered: `guidance.ts` 1.2 → 3.2; `camera.tsx` 1.3 → 2.2; `tokens.css` 1.3 → 2.2 → 3.3. Phase 1 is a vertical
-  slice: it ends with a working sheet. (The reader counted 8 tasks. The plan has 9.)
-- **Fidelity:** the text the spec quotes from boards `Video`, `Calibrate` and `Desktop` matches. The changed sentences are open
-  questions 2, 3, 5 and 7. Task 14's rule "During a pass … needs its own wording" is carried over.
-- **Over-specification:** looked for, nothing worth cutting.
+- **Prior findings (check 5):** each fix is in the text and in a task.
+  - B1: `spec.md:174-190` has nine Decisions, and `state.md:11` quotes the approval.
+  - C1: `spec.md:134`, AC-7 (last sentence) and AC-11. Task 2.2 builds the wait and the focus on Close, and its proof covers a compass that
+    turns poor behind the sheet.
+  - C2: `spec.md:117` and AC-7. Task 1.3 focuses the button by code.
+  - C3: `spec.md:148` and AC-17. Task 3.3 does the work, and its proof covers AC-17.
+  - R1 (`NextPass` half), R2 and R5 are fixed. The rest of R1, plus R3, R4, R6 and R7, is unchanged, as `state.md:16` says.
+- **Fidelity (check 4):** Decisions 1 to 9, compared one by one with the recommendations at 29334f0, keep every operative clause. Only
+  reasons were shortened. `spec.md:176-177` correctly says which rules came from `/fix-review` and not from Kostas. The rules of Tasks 13
+  and 14 are still carried.
+- **Promise and mechanism (check 1):** focus back on the video button 1.3; video restarted after another tab 1.3; hint waits for the
+  sheet 2.2; headline focus 3.3; Start after a failed download 3.3.
+- **Reachability (check 2):** each new or changed criterion has an evaluator and an input that can pass.
+- **Contradictions (check 3):** none that block.
+- **Graph (check 6):** 9 tasks, each with `blocked-by` and exactly one label, all AFK. All ids exist and there is no cycle. Shared files are
+  ordered. Phase 1 still ends in a working sheet.
+- **Over-specification (check 7):** nothing to cut.
 
 **Stage B**
-- **Night and day lengths** (reason 1): the repo's `isIssSunlit` over 60 days of the fixture orbit in 2 s steps. Nights last 12.57 to
-  36.07 min and days 56.83 to 80.50 min. So "12 to 36", "no night longer than 37", "no day shorter than 56" and the 45-minute
-  search all hold.
-- **AC-1's "no night" case is reachable:** the same TLE with RAAN 180° had no night in 2 days.
-- **QR code** (reason 1): the URL gives 29 modules at error levels L and M, and 33 at Q and H. "29 modules" therefore requires L or M.
-- **Reused code** (reason 2), bodies read: `showCalibrate` is above 20°, true for `Infinity`, false for null. `nextVisiblePass` starts at
-  10° and returns `from` during a pass, as the spec says. `nextChange` and `nextSunlit` fit `nightSide`. `visibleUntil`, `directions`
-  and `formatSpeed` give what the desktop page needs. A null `share` already draws an empty ring. `--status-room` and
-  `--glass-tint-sheet` exist.
-- **Geometry of AC-9** (reason 1), calculated and not rendered: in landscape the arrow's box starts at y = 108, so its top edge is at 76.
-  The button ends at 68. At 667 × 375 the button lands at x = 292 to 340, which leaves the chip about 208 px. At 320 × 600 the chip
-  keeps about 168 px and wraps.
-- **NASA** (reason 1): both video ids answer YouTube's oEmbed as official NASA streams. `https://www.nasa.gov/live` redirects with a 301
-  to `/live/`.
-- **Rules** (reason 3): the new state code is pure, browser APIs stay in `src/device`, `src/ui` and `src/main.tsx`, no dependency is
-  added, and location stays on the device.
-- **The two "missing" paths exist outside the repo:** the shared `tasks/lessons.md`, and `scripts/copy-lint.mjs` in the
-  `design-taste-frontend` skill.
-- **Baseline:** `npm test` passes, 351 tests.
+- **AC-17 focus** (reason 1): `away` in `src/main.tsx:38-42` becomes true only in `show()`. A first-load orbit failure shows `NoOrbit` through
+  the `Switch` fallback, and "Try again" runs `show('orbiting')` and `show('start')` (lines 70-77). The existing flag gives both halves of AC-17.
+- **C2 in headless Chrome** (reason 1): `Camera` focuses Close when it opens (`src/ui/camera.tsx:184`), and `button.click()` does not move the
+  focus. The native dialog would restore the focus to Close, so the script in 1.3 fails without the code's own focus call. The proof can
+  detect the defect.
+- **Hint behind the sheet** (reason 1): the draw loop (`camera.tsx:210-226`) runs every frame whatever is on top. `src/state/view.ts:63` is
+  null-safe.
+- **Announcement after the sheet closes** (reason 1): the view already has a live region outside the card (`camera.tsx:320`).
+- **Failed download** (reason 1): Vite's preload helper dispatches `vite:preloadError` and rethrows, so a normal `catch` on the import can lead
+  to Start without an uncaught error.
+- **Decision 8** (reason 1): one sentence in `Loading` (`src/ui/fallbacks.tsx:39`), shared by both headlines. The other hits of "this phone" are
+  Start and `NoLocation`, which the Decision does not cover.
+- **Rules** (reason 3): the new visibility and focus work is in `src/ui`. No new dependency.
+- **Baseline:** `npm test`, 351 tests passed. Only track files changed since 2d27021.
 
 ## Blocker
 
-**B1. Nine open questions are unanswered** (Stage A, open questions)
-- Check: `spec.md:165-186` lists 9 questions "All for Kostas", and `state.md` § Human approvals is empty.
-- `plan.md:3-4` builds on the recommended answers, and another answer to question 1 changes 1.2 and 1.3. Questions 2, 3, 5, 7 and 8 set
-  text that users read. Question 4 decides when all guidance disappears.
-- Kostas can answer all nine now.
+None.
 
 ## Correction
 
-**C1. Nothing says what happens when the compass turns poor while the sheet is open, or while the video button has the focus** (Stage A
-check 3, confirmed in Stage B, reason 1)
-- `spec.md:110` hides the video button while the hint shows. AC-7 says that after the sheet closes "the focus is on the video button".
-  Both can't hold if the hint starts while the sheet is open.
-- AC-11's announcement would also be silent then, because `showModal()` makes the page behind inert.
-- If the button has the focus when the hint appears, removing it drops the focus. AC-11 only covers "Skip for now".
-- Check: the loop in `src/ui/camera.tsx:210-226` computes `view` every frame whatever is on top, so this state can happen.
-- Needed: a rule, for example that the hint waits until the sheet is closed, and that the focus moves to Close when the button goes.
-
-**C2. `showModal()` does not return the focus to the video button in Safari, which is a target browser** (Stage B, reason 1: AC-7 and
-`spec.md:113`)
-- The spec says the native dialog "returns it on close". The dialog restores whatever had the focus before it opened.
-- Check: MDN's `<button>` page says "Most browsers do give focus to a button being clicked, but Safari does not, by design". After a tap
-  on an iPhone, the button never had the focus.
-- AC-7 is only proved in headless Chrome, so it would pass there and fail on the iPhone.
-- Needed: say that the code focuses the video button itself on close.
-
-**C3. The desktop page has no focus rule when it comes back from `NoOrbit`** (Stage A check 1 against the 3.3 decisions, confirmed in
-Stage B, reason 1)
-- AC-15 of 3.3 is still in force: every screen moves the focus when it appears, and Start does so when it comes back. AC-17 here sends
-  "Try again" to the desktop page and says nothing about focus.
-- Check: `Headline` in `src/ui/fallbacks.tsx:18-26` focuses the `Loading` headline. That element is then removed, so the focus falls to
-  the page body. `Start` handles this with `focused={away}` (`src/main.tsx:173`).
-- Needed: the headline of the desktop page takes the focus when it comes back, and not on the first load.
+None.
 
 ## Overspecified
 
@@ -82,38 +60,37 @@ None.
 
 ## Recorded
 
-- **R1. `NextPass` and `computeSky` are not reused "as they are"** (`spec.md:99`; Stage B, reason 2). The `NextPass` half is applied above.
-  - `spec.md:81` and task 3.2 change `NextPass`. Its label is fixed text in `src/ui/card.tsx:66`.
-  - `computeSky` takes a full `AppContext`, including `grants` and an observer (`src/ui/camera.tsx:44`). The desktop page has no grants, and
-    no observer until the location arrives.
-  - Cost: a small signature change or dummy values.
-- **R2. AC-1 does not say what "within 10 s" is measured against.** The Skyfield fixtures have no start of a night, and the existing
-  `nextSunlit` test allows 60 s. A 1 s scan with `isIssSunlit` can serve as the reference.
-- **R3. The hint also shows with `?target`,** because `deriveView` sets `showCalibrate` there too. It then hides the pinned icon that the
-  accuracy check needs, until "Skip for now".
-- **R4. "A tap outside" has almost no room on a normal iPhone.** The sheet is 640 px high and full width. At 390 × 664 that leaves 24 px,
-  and at 375 × 553 nothing. The close button and Escape still work.
-- **R5. A failed download of the desktop chunk is not covered.** The visitor would keep the empty night sky, and the failed import could be
-  an uncaught error.
-- **R6. Where the ISS never rises, the desktop page shows only the note.** It comes from `cardContent`: "Its orbit doesn't come far enough
-  north or south. You can still find it below the horizon." The sentence that it won't rise is the card's headline, which this page does
-  not show.
-- **R7. Task 14 says the desktop page replaces Start, "which a computer shows until then".** The spec shows an empty sky during the wait
-  instead. If "until then" meant the 1 s wait, this is a change of the plan. If it meant "until this task is built", it is not. Task 4.1
-  can reword it.
+**R8. The comment on `createCalibrateHint` is slightly wrong since the C1 fix** (Stage A, check 3). Applied above.
+- Check: `spec.md:90` says `update` returns "true while the hint shows". `spec.md:134` says the hint never shows while the sheet is open, but its
+  2 s keep counting.
+- Cost: none in practice. The return value means "the hint is due".
+
+**R9. AC-7's last sentence can't be proved in the task that claims AC-7** (Stage A, check 2). Applied above.
+- Check: 1.3 claims AC-7, but the hint is built in 2.2, whose proof lists AC-10, AC-11, AC-18 and part of AC-9, not AC-7.
+- Cost: small. AC-11 in 2.2 covers the same event.
+
+Carried from pass 1, unchanged: the `computeSky` half of R1, R3, R4, R6 and R7.
+- **R1.** `computeSky` takes a full `AppContext`, including `grants` and an observer (`src/ui/camera.tsx:44`). The desktop page has no grants, and no
+  observer until the location arrives. Cost: a small signature change or dummy values.
+- **R3.** The hint also shows with `?target`, and hides the pinned icon that the accuracy check needs, until "Skip for now".
+- **R4.** "A tap outside" has almost no room on a normal iPhone: 24 px at 390 × 664, nothing at 375 × 553. The close button and Escape still work.
+- **R6.** Where the ISS never rises, the desktop page shows only the note "Its orbit doesn't come far enough north or south. You can still find it
+  below the horizon.", without the sentence that it won't rise.
+- **R7.** Task 14 says a computer shows Start "until then". The spec shows an empty sky during the 1 s wait. Task 4.1 can reword it.
 
 ## UNVERIFIABLE
 
-**U1. AC-19: "the camera still shows a picture after coming back" from NASA's page** (Stage A check 1, then Stage B, reason 1)
-- No task names a mechanism for it. `grep` for `visibilitychange`, `pageshow` and `unmute` in `src` finds nothing, and `video.play()` runs
-  once, when the view opens (`src/ui/camera.tsx:188`).
-- Whether iPhone Safari resumes the picture by itself can only be seen on the phone. If it does not, 1.3 needs to resume the video when
-  the page is visible again.
-- Would resolve it: an iPhone with the current live app. Open the camera view, switch to another tab, come back.
+**U1 (carried over). AC-19: the camera still shows a picture after coming back from NASA's page** (Stage A check 1, Stage B reason 1)
+- What changed: the missing mechanism now exists on paper (`spec.md:123-124`, task 1.3), with a headless proof.
+- What stays open: the rule only acts "if it was paused". If the iPhone returns with a video that counts as playing but draws nothing, or with an
+  ended camera track, it does nothing. The comment at `camera.tsx:86-89` records that an iPhone has already played this camera without
+  drawing it, for a different cause.
+- The spec states the unknown openly, and AC-19 checks it before merge, so implementation can start.
+- Would resolve it: an iPhone with the current live app. Open the camera view, switch to another tab, come back. This can be done before 1.3.
 
 ## Not checked
 
-No screen was rendered: layout findings come from the CSS and formulas. The YouTube embed by channel was not tried in a browser, which only
-matters if question 1 is answered "embed". No phone, Safari or screen reader was available.
+No screen was rendered, and no phone, Safari or screen reader was available. The Safari focus claim rests on pass 1's MDN check. Pass 1's
+checks on unchanged text were not repeated.
 
-Verdict: FAIL
+Verdict: PASS
