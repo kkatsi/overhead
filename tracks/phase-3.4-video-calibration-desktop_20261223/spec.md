@@ -113,7 +113,7 @@ tokens. New colours become tokens in `src/ui/tokens.css`. `qrcode-generator` is 
 ## Rules
 
 **Video button**
-- At the right, level with Close and mirroring its margins: a glass pill, 72 × 48 px, with a play icon and the word LIVE. The board's round
+- At the right, level with Close and mirroring its margins: a glass pill, 72 × 48 px, with a red dot and the word LIVE. The board's round
   camera icon did not say what it opens (Kostas, `/verify-track`). Label: "Live video from the ISS".
 - The chip stays 8 px clear of it, and wraps when it has to.
 - In landscape, a tall card reaches up to where the button sits. The button then moves to 8 px left of the card, and the chip stays

@@ -16,7 +16,6 @@ import { CameraNote, Card } from './card'
 import { createForecast, type Forecast } from './forecast'
 import { formatDistance, formatSpeed } from './format'
 import { cardContent } from './guidance'
-import { PlayIcon } from './icons'
 import { IssIcon } from './iss-icon'
 import { calibrateFits, calloutPlace, cardFits, edgePoint, trailPoints, type Target } from './overlay'
 import { VideoSheet } from './video'
@@ -451,7 +450,7 @@ export function Camera(props: AppContext & { onClose: () => void }) {
           ref={videoButton}
           onClick={() => setSheetOpen(true)}
         >
-          <PlayIcon />
+          <span class="live-dot" />
           LIVE
         </button>
       </Show>

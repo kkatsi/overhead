@@ -13,6 +13,7 @@ base: main (cut at 2d27021)
 - 2026-12-23, Kostas, after /review-specs pass 2: "SPEC APPROVED phase-3.4-video-calibration-desktop_20261223"
 - 2026-12-23, Kostas, during /verify-track: "open nasa live i dont like that icon , let me give you an svg. Also i want the youtube live stream to play inline is that possible?" and "also the sheet coming up when clicking the comera icon , icon is not clear what it does and what it opens"
 - 2026-12-23, Kostas, during /verify-track, by choosing options: video id "Scheduled GitHub Action (Recommended)"; player start "Tap to play in the sheet (Recommended)"; button "Play icon with the word LIVE (Recommended)"
+- 2026-12-23, Kostas, during /verify-track: "maybe we need LIVE (and the red dot) instead of the play button?"
 
 ## Log
 - 2026-12-23 — accepted from roadmap:3.4
