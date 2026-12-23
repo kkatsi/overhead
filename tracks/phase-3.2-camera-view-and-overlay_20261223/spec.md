@@ -46,8 +46,9 @@ Proved in headless Chrome with a fake camera, a faked orbit and location, and sy
 
 Proved by hand on the iPhone and the Android phone, before merge (changed on 2026-12-23, Decision 6):
 
-12. **AC-12** With `?target` set to the Moon, a planet or a known star, the icon sits on it within the dashed ring. Checked
-    once on each phone, on Jupiter, on 2026-12-23. `state.md` has the result and what was not reported.
+12. **AC-12** With `?target` set to the Moon, a planet or a known star, the icon sits on it within the dashed ring. Proved on
+    the iPhone, on Jupiter, on 2026-12-23. **Not proved on the Android phone:** its one check was made before the camera
+    fix (Decision 7) and gave no clear pass. Kostas accepted this on 2026-12-23.
 13. **AC-13** Moved from 2.2. In the guided check on `debug.html`, both phones: the heading of one vertical edge, measured
     about 30° up, about 30° down and in both landscape directions, is within 10° of its heading in portrait on the
     horizon. Added to the phone's outdoor offset from 2.2, each stays within 15°.
