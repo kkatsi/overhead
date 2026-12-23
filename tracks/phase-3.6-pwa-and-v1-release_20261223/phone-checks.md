@@ -15,6 +15,15 @@ On the live site, `https://kkatsi.github.io/overhead/`, with the camera at 1440 
 | Field of view, left to right mark | +2.8° | | 14° |
 | Result | All passed | open | |
 
+### Android phone, first run, 2026-12-23: failed
+
+Kostas reported: heading, top to the right, +149.8°. He named no other failure and sent no screenshot. Cause not known yet.
+
+- The same check passed on this phone earlier the same day, in 3.2, with −2.0° for this row. The code that turns sensor values into a heading has not changed since.
+- That code gives the same heading for both ways in which a phone can report this position (checked with calculated values).
+- If "Up, top to the right" passed, the phone was level and only its compass direction was off. Then either the phone reported a wrong direction, or it was aimed elsewhere at that step.
+- Next: run it once more. If it fails again, record the raw sensor values.
+
 ## Glass lens on the Android phone, with `?target=0,10`
 
 Open.
