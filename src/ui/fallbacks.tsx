@@ -36,7 +36,7 @@ export function Loading(props: { waitingFor: 'location' | 'orbit' }) {
         <Headline>
           {props.waitingFor === 'orbit' ? 'Getting the ISS orbit.' : 'Getting your location.'}
         </Headline>
-        <p>This can take up to 10 seconds. Your location stays on this phone.</p>
+        <p>This can take up to 10 seconds. Your location stays on this device.</p>
       </div>
     </Screen>
   )

@@ -63,7 +63,7 @@ export function NextPass(props: { next: NonNullable<CardContent['next']> }) {
         </Show>
       </svg>
       <dl>
-        <dt>NEXT TIME YOU CAN SEE IT</dt>
+        <dt>{props.next.label}</dt>
         <dd>{props.next.value}</dd>
       </dl>
     </div>

@@ -100,3 +100,8 @@ export function cardFits(card: Corner, w: number, h: number, withCallout: boolea
   const clear = withCallout ? callout.left + CALLOUT.width : aim.x + LOCKED_REACH_PX
   return card.top >= 12 && card.left >= clear
 }
+
+/** May cover the lower part of the ring, but not the dot at the aim point. */
+export function calibrateFits(card: Corner, w: number, h: number): boolean {
+  return card.top >= (w <= h ? aimPoint(w, h).y + 12 : 12)
+}

@@ -12,6 +12,8 @@ const MIN_ELEVATION_DEG = 10
 const MIN_PASS = 60 * SECOND
 const SCAN_STEP = 30 * SECOND
 const SUNLIGHT_STEP = 10 * SECOND
+/** Always in the day before the night: nights last at most 37 minutes, days at least 56. */
+const NIGHT_LOOKBACK = 45 * 60 * SECOND
 
 /** When `test` first differs from its value at `from`, to 1 s. Infinity if it does not before `until`. */
 function nextChange(
@@ -89,10 +91,22 @@ export function nextRise(satrec: SatRec, obs: Observer, from: Date, days = 3): D
   return rise === Infinity ? null : new Date(rise)
 }
 
+function isSunlit(satrec: SatRec, time: number): boolean {
+  const at = new Date(time)
+  return isIssSunlit(propagateAt(satrec, at).position, at)
+}
+
 export function nextSunlit(satrec: SatRec, from: Date): Date {
-  const sunlit = (time: number) => {
-    const at = new Date(time)
-    return isIssSunlit(propagateAt(satrec, at).position, at)
-  }
+  const sunlit = (time: number) => isSunlit(satrec, time)
   return sunlit(from.getTime()) ? from : new Date(nextChange(sunlit, from.getTime(), SUNLIGHT_STEP))
+}
+
+/** The night the ISS is in, from sunset to sunrise on board. Null in sunlight. */
+export function nightSide(satrec: SatRec, at: Date): { start: Date; end: Date } | null {
+  const sunlit = (time: number) => isSunlit(satrec, time)
+  // The search has no end where the orbit has no night.
+  if (sunlit(at.getTime())) return null
+  const end = nextSunlit(satrec, at)
+  const start = nextChange(sunlit, end.getTime() - NIGHT_LOOKBACK, SUNLIGHT_STEP)
+  return { start: new Date(start), end }
 }

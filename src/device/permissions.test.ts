@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { grantedLocation, requestAll } from './permissions'
+import { askLocation, grantedLocation, requestAll } from './permissions'
 
 const stream = { id: 'camera' }
 const position = { coords: {} }
@@ -96,6 +96,23 @@ test('a missing permissions API never asks for the location', async () => {
 test('a granted location that cannot be read counts as none', async () => {
   getCurrentPosition.mockImplementation((_ok, fail) => fail(new Error('unavailable')))
   expect(await grantedLocation()).toBeNull()
+})
+
+test('asks for the location once, without a permission query', async () => {
+  expect(await askLocation()).toBe(position)
+  expect(getCurrentPosition).toHaveBeenCalledOnce()
+  expect(getCurrentPosition.mock.calls[0][2]).toEqual({ timeout: 10_000 })
+  expect(query).not.toHaveBeenCalled()
+})
+
+test('a refused location request gives null', async () => {
+  getCurrentPosition.mockImplementation((_ok, fail) => fail(new Error('refused')))
+  expect(await askLocation()).toBeNull()
+})
+
+test('a missing geolocation API gives null', async () => {
+  vi.stubGlobal('navigator', {})
+  expect(await askLocation()).toBeNull()
 })
 
 const SIZE = { width: { ideal: 1920 }, height: { ideal: 1440 } }
