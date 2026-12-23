@@ -35,9 +35,9 @@ function nextChange(
   return Infinity
 }
 
-function isVisible(satrec: SatRec, obs: Observer, at: Date): boolean {
+function isVisible(satrec: SatRec, obs: Observer, at: Date, minElevationDeg: number): boolean {
   const { elDeg, eciKm } = issState(satrec, obs, at)
-  return elDeg >= MIN_ELEVATION_DEG && isSkyDark(obs, at) && isIssSunlit(eciKm, at)
+  return elDeg >= minElevationDeg && isSkyDark(obs, at) && isIssSunlit(eciKm, at)
 }
 
 function describePass(satrec: SatRec, obs: Observer, start: number, end: number): Pass {
@@ -59,7 +59,7 @@ export function nextVisiblePass(
   from: Date,
   days = 10,
 ): Pass | null {
-  const visible = (time: number) => isVisible(satrec, obs, new Date(time))
+  const visible = (time: number) => isVisible(satrec, obs, new Date(time), MIN_ELEVATION_DEG)
   const until = from.getTime() + days * DAY
 
   let time = from.getTime()
@@ -70,6 +70,12 @@ export function nextVisiblePass(
     if (end - start >= MIN_PASS) return describePass(satrec, obs, start, end)
     time = end
   }
+}
+
+/** When the ISS stops being visible, down to the horizon. It must be visible at `from`. */
+export function visibleUntil(satrec: SatRec, obs: Observer, from: Date): Date {
+  const visible = (time: number) => isVisible(satrec, obs, new Date(time), 0)
+  return new Date(nextChange(visible, from.getTime(), SUNLIGHT_STEP))
 }
 
 export function nextRise(satrec: SatRec, obs: Observer, from: Date, days = 3): Date | null {
