@@ -5,6 +5,16 @@ import { formatCountdown, formatDistance, formatWait, formatWhen } from './forma
 
 const SEARCHED_MS = 10 * 86_400_000
 const MIN_SPOKEN_DEG = 5
+const COMPASS = [
+  ['north', 'N'],
+  ['north-east', 'NE'],
+  ['east', 'E'],
+  ['south-east', 'SE'],
+  ['south', 'S'],
+  ['south-west', 'SW'],
+  ['west', 'W'],
+  ['north-west', 'NW'],
+] as const
 
 export type CardInput = {
   mode: Mode
@@ -38,7 +48,7 @@ export function cardContent(input: CardInput, locale: string): CardContent {
   const { mode, notVisibleReason, iss, now, place, pass, rise, visibleUntil, turn, landscape } = input
   const distance = formatDistance(iss.rangeKm, locale)
   const distanceReadout = { label: 'DISTANCE', value: distance }
-  const angleReadout = { label: 'ANGLE', value: `${degrees(iss.elDeg)} ${iss.elDeg < 0 ? 'down' : 'up'}` }
+  const angleReadout = { label: 'ANGLE', value: angleText(iss.elDeg) }
 
   if (turn) {
     const { turnDeg, tiltDeg } = turn
@@ -89,12 +99,41 @@ export function cardContent(input: CardInput, locale: string): CardContent {
   }
 }
 
+export function directions(
+  azDeg: number,
+  elDeg: number,
+): { headline: string; direction: string; angle: string } {
+  const [word, short] = COMPASS[Math.round(azDeg / 45) % 8]
+  let headline = `Face ${word} and look ${howHigh(elDeg)}.`
+  if (elDeg < 0) headline = `It's below the horizon, to the ${word}.`
+  else if (elDeg >= 75) headline = 'Look almost straight up.'
+  return {
+    headline,
+    direction: `${short} · ${degrees(Math.round(azDeg) % 360)}`,
+    angle: angleText(elDeg),
+  }
+}
+
+/** For an ISS above the horizon. */
+export function howHigh(elDeg: number): string {
+  if (elDeg < 10) return 'just above the horizon'
+  if (elDeg < 27) return 'a quarter of the way up'
+  if (elDeg < 38) return 'a third of the way up'
+  if (elDeg < 53) return 'halfway up'
+  if (elDeg < 75) return 'two thirds of the way up'
+  return 'almost straight up'
+}
+
 function plainCard(headline: string, readouts: Readout[]): CardContent {
   return { headline, accent: null, readouts, next: null, note: null, spoken: headline }
 }
 
 function degrees(deg: number): string {
   return `${Math.round(Math.abs(deg))}°`
+}
+
+function angleText(elDeg: number): string {
+  return `${degrees(elDeg)} ${elDeg < 0 ? 'down' : 'up'}`
 }
 
 /** Leaves out a small turn or tilt, but never both. */

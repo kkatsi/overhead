@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import type { IssState } from '../orbit/types'
-import { cardContent, type CardInput } from './guidance'
+import { cardContent, directions, howHigh, type CardInput } from './guidance'
 
 const MINUTE = 60_000
 const HOUR = 60 * MINUTE
@@ -212,4 +212,61 @@ test.each([
 test('distances follow the locale', () => {
   const { headline } = cardContent(BELOW, 'en-US')
   expect(headline).toBe("It's over Chile, 7,220 mi beneath your feet.")
+})
+
+test.each([
+  [0, 'north', 'N'],
+  [45, 'north-east', 'NE'],
+  [90, 'east', 'E'],
+  [135, 'south-east', 'SE'],
+  [180, 'south', 'S'],
+  [225, 'south-west', 'SW'],
+  [270, 'west', 'W'],
+  [315, 'north-west', 'NW'],
+])('directions at %s° point %s', (azDeg, word, short) => {
+  const direction = `${short} · ${azDeg}°`
+  expect(directions(azDeg, 34)).toEqual({
+    headline: `Face ${word} and look a third of the way up.`,
+    direction,
+    angle: '34° up',
+  })
+  expect(directions(azDeg, -61)).toEqual({
+    headline: `It's below the horizon, to the ${word}.`,
+    direction,
+    angle: '61° down',
+  })
+})
+
+test.each([
+  [22.4, 'N · 22°'],
+  [22.5, 'NE · 23°'],
+  [48, 'NE · 48°'],
+  [337.4, 'NW · 337°'],
+  [337.5, 'N · 338°'],
+  [359.4, 'N · 359°'],
+  [359.6, 'N · 0°'],
+  [360, 'N · 0°'],
+])('an azimuth of %s reads "%s"', (azDeg, direction) => {
+  expect(directions(azDeg, 34).direction).toBe(direction)
+})
+
+test.each([
+  [0, 'just above the horizon'],
+  [9.9, 'just above the horizon'],
+  [10, 'a quarter of the way up'],
+  [26.9, 'a quarter of the way up'],
+  [27, 'a third of the way up'],
+  [37.9, 'a third of the way up'],
+  [38, 'halfway up'],
+  [52.9, 'halfway up'],
+  [53, 'two thirds of the way up'],
+  [74.9, 'two thirds of the way up'],
+])('an elevation of %s is %s', (elDeg, words) => {
+  expect(howHigh(elDeg)).toBe(words)
+  expect(directions(48, elDeg).headline).toBe(`Face north-east and look ${words}.`)
+})
+
+test.each([75, 90])('an elevation of %s needs no compass point', (elDeg) => {
+  expect(howHigh(elDeg)).toBe('almost straight up')
+  expect(directions(48, elDeg).headline).toBe('Look almost straight up.')
 })
