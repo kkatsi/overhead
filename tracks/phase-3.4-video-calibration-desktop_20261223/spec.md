@@ -28,7 +28,7 @@ Proved in headless Chrome with a fake camera, a faked orbit, location and clock,
 
 6. **AC-6** At 390 × 844, the open sheet on the night side matches board `Video`, apart from sample values and the
    Decisions. The day side has the same layout.
-7. **AC-7** The sheet opens with the video button and closes with its close button, Escape, and a tap outside it. While it is
+7. **AC-7** The sheet opens with the video button and closes with its close button, Escape, a tap outside it, and a drag (AC-25). While it is
    open, the focus stays inside it. After it closes, the focus is on the video button, also when that button did not have the
    focus before (Safari does not focus a tapped button). If the calibration hint takes over at that moment, the focus is on Close.
 8. **AC-8** The camera keeps running behind the sheet and after it closes. The phone does not vibrate on lock while it is open.
@@ -66,8 +66,10 @@ Proved by hand before merge:
 Added during `/verify-track`:
 
 23. **AC-23** (`npm test`) `findStream` gives the id of the live ISS stream, null when none is live, and throws on a page it can't read.
-24. **AC-24** (headless Chrome) Nothing is requested from YouTube before the tap. After it, the stream plays in the frame. With `live.json`
-    missing, without an id, or with an invalid one, there is no play button.
+24. **AC-24** (headless Chrome) Nothing is requested from YouTube before the tap on LIVE. After it, the stream plays in the frame. With `live.json`
+    missing, without an id, or with an invalid one, there is no player.
+25. **AC-25** (headless Chrome) The sheet follows a drag on its top, never above its place. A long pull or a flick closes it and gives the focus
+    back to the LIVE button. A short pull or a tap on the handle leaves it open.
 
 ## Finding: NASA's video, checked 2026-12-23
 
@@ -130,14 +132,16 @@ tokens. New colours become tokens in `src/ui/tokens.css`. `qrcode-generator` is 
 - "Open NASA live" opens a new tab with `rel="noreferrer"`.
 - When the page is visible again after another tab, the camera view starts its video again if it was paused. Whether an iPhone needs this
   is unknown until AC-19.
-- **Inline player:** with a known stream, the drawn frame has a "Play NASA live" button. The tap puts YouTube's player in the frame, from
-  `youtube-nocookie.com`, muted, because a phone refuses to start sound on its own. The badge goes, and the focus moves into the player.
-  Closing the sheet removes the player.
-- Nothing is loaded from NASA or YouTube before a tap.
+- **Inline player:** with a known stream, YouTube's player takes the place of the drawing as soon as the sheet opens, from
+  `youtube-nocookie.com`. It starts by itself, muted, where the browser allows it. Otherwise one tap on YouTube's own play button starts
+  it: a tap on a button of the app can't count for a player from another site. Closing the sheet removes the player.
+- Nothing is loaded from YouTube before the tap on LIVE, and nothing from NASA before "Open NASA live".
+- **Handle:** the top of the sheet, down to its title, can be dragged down. It closes after 120 px, or after a quick flick. Otherwise it slides
+  back. With reduced motion it moves without the slide.
 - **Current id:** `scripts/live-video.mjs` reads NASA's channel page and writes `live.json` into the site. It prefers "Live High-Definition
   Views", which looks at Earth, over the other station stream. The deploy workflow runs it before every build and every 6 hours, and
   deploys on a schedule only when the id has changed. When the page can't be read, the deployed id stays.
-- Without a stream, or without a valid `live.json`, the sheet shows the drawing and the link, without a play button.
+- Without a stream, or without a valid `live.json`, the sheet shows the drawing and the link, without a player.
 
 **Calibration hint**
 - `showCalibrate` in `src/state/view.ts` already decides what is poor: above 20°, never for an unknown accuracy.
@@ -176,7 +180,7 @@ tokens. New colours become tokens in `src/ui/tokens.css`. `qrcode-generator` is 
 - Whether NASA's camera is on, or shows a blank screen, is unknown to the app. When NASA restarts the stream, the player can show YouTube's
   own error for up to 6 hours.
 - GitHub stops scheduled workflows in a public repo after 60 days without activity. They can be turned on again in the Actions tab.
-- YouTube sees the visitor's IP address once they tap play.
+- YouTube sees the visitor's IP address once they tap LIVE.
 
 ## Out of scope
 
@@ -193,7 +197,7 @@ None: the repo has no `e2e/` folder.
 Answered by Kostas on 2026-12-23: "go with recommendations on all open questions". No question is open. The rules for the hint
 beside the sheet, the focus, the return from another tab and the failed download were added in `/fix-review` pass 1, not by Kostas.
 
-1. **The sheet plays NASA's stream inline, after a tap.** Changed by Kostas on 2026-12-23, during `/verify-track`; until then the sheet only
+1. **The sheet plays NASA's stream inline, as soon as it opens.** Changed by Kostas on 2026-12-23, during `/verify-track`; until then the sheet only
    linked to NASA. A scheduled job looks up the current id, because it changes every few weeks. The link stays. The
    choice of the stream is not from him.
 2. **Day side:** the badge "DAY SIDE · DRAWING" and "It's on the day side. Its camera can see Earth in daylight."
@@ -205,4 +209,5 @@ beside the sheet, the focus, the return from another tab and the failed download
 6. **The computer page asks for the location on load,** once, without a click.
 7. **During a visible pass,** the next-pass block says "YOU CAN SEE IT NOW" over "For another 3:12", with an empty ring.
 8. **`Loading` says "Your location stays on this device."** for both of its headlines.
-9. **The sheet has no drag handle and can't be dragged closed.** Close, Escape and a tap outside are enough.
+9. **The sheet has the board's handle and can be dragged closed.** Changed by Kostas on 2026-12-23, during `/verify-track`: without it the sheet
+   looked odd above the camera. Close, Escape and a tap outside still work. The distances are not from him.

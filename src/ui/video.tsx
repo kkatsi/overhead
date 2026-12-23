@@ -1,8 +1,13 @@
 import type { SatRec } from 'satellite.js'
-import { createSignal, flush, onSettled, Show } from 'solid-js'
+import { createSignal, onSettled, Show } from 'solid-js'
 import { nightSide } from '../orbit/passes'
 import { videoContent, type VideoContent } from './guidance'
-import { LeaveIcon, PlayIcon } from './icons'
+import { LeaveIcon } from './icons'
+
+const CLOSE_AFTER_PX = 120
+/** A quick flick closes the sheet sooner. */
+const FLICK_PX = 24
+const FLICK_PX_PER_MS = 0.5
 
 /** Written by scripts/live-video.mjs, because the id changes every few weeks. Null without a stream. */
 async function loadStreamId(): Promise<string | null> {
@@ -16,21 +21,41 @@ async function loadStreamId(): Promise<string | null> {
 }
 
 function playerUrl(streamId: string): string {
-  // Muted, because a phone refuses to start a video with sound on its own.
+  // Muted, because browsers refuse to start a video with sound on their own.
   return `https://www.youtube-nocookie.com/embed/${streamId}?autoplay=1&mute=1&playsinline=1&rel=0`
 }
 
 export function VideoSheet(props: { satrec: SatRec; clock: () => Date; onClose: () => void }) {
   let dialog!: HTMLDialogElement
-  let player: HTMLIFrameElement | undefined
   const [content, setContent] = createSignal<VideoContent | null>(null)
   const [streamId, setStreamId] = createSignal<string | null>(null)
-  const [playing, setPlaying] = createSignal(false)
 
-  function play() {
-    setPlaying(true)
-    flush()
-    player?.focus()
+  let grabbed: { y: number; time: number } | null = null
+
+  function grab(event: PointerEvent & { currentTarget: HTMLElement; target: Element }) {
+    if (event.target.closest('button')) return
+    grabbed = { y: event.clientY, time: event.timeStamp }
+    event.currentTarget.setPointerCapture(event.pointerId)
+    dialog.classList.add('dragging')
+  }
+
+  function drag(event: PointerEvent) {
+    if (grabbed) dialog.style.translate = `0 ${Math.max(0, event.clientY - grabbed.y)}px`
+  }
+
+  async function release(event: PointerEvent) {
+    if (!grabbed) return
+    const distance = event.clientY - grabbed.y
+    const speed = distance / (event.timeStamp - grabbed.time)
+    grabbed = null
+    dialog.classList.remove('dragging')
+    const closes =
+      event.type === 'pointerup' &&
+      (distance > CLOSE_AFTER_PX || (distance > FLICK_PX && speed > FLICK_PX_PER_MS))
+    dialog.style.translate = closes ? '0 100%' : ''
+    if (!closes) return
+    await Promise.allSettled(dialog.getAnimations().map((slide) => slide.finished))
+    dialog.close()
   }
 
   onSettled(() => {
@@ -57,39 +82,38 @@ export function VideoSheet(props: { satrec: SatRec; clock: () => Date; onClose: 
       }}
     >
       <div class="sheet-content">
-        <div class="sheet-bar">
-          <div>
-            <p class="sheet-label">WHAT IT SEES</p>
-            <h2 id="sheet-title">From the ISS</h2>
+        <div
+          class="sheet-grip"
+          onPointerDown={grab}
+          onPointerMove={drag}
+          onPointerUp={release}
+          onPointerCancel={release}
+        >
+          <div class="sheet-handle" />
+          <div class="sheet-bar">
+            <div>
+              <p class="sheet-label">WHAT IT SEES</p>
+              <h2 id="sheet-title">From the ISS</h2>
+            </div>
+            <button
+              class="icon-button glass"
+              type="button"
+              aria-label="Close video"
+              onClick={() => dialog.close()}
+            >
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 18 18">
+                <path d="M3 3l12 12M15 3L3 15" />
+              </svg>
+            </button>
           </div>
-          <button
-            class="icon-button glass"
-            type="button"
-            aria-label="Close video"
-            onClick={() => dialog.close()}
-          >
-            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 18 18">
-              <path d="M3 3l12 12M15 3L3 15" />
-            </svg>
-          </button>
         </div>
         <Show when={content()}>
           {(current) => (
             <>
               <div class={['sheet-frame', { night: current().countdown !== null }]}>
                 <Show
-                  when={playing() && streamId()}
-                  fallback={
-                    <>
-                      <span class="sheet-badge">{current().badge}</span>
-                      <Show when={streamId()}>
-                        <button class="play button" type="button" onClick={play}>
-                          <PlayIcon />
-                          Play NASA live
-                        </button>
-                      </Show>
-                    </>
-                  }
+                  when={streamId()}
+                  fallback={<span class="sheet-badge">{current().badge}</span>}
                 >
                   {(id) => (
                     <iframe
@@ -97,7 +121,6 @@ export function VideoSheet(props: { satrec: SatRec; clock: () => Date; onClose: 
                       title="Live video from the ISS, by NASA"
                       allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
                       referrerpolicy="strict-origin-when-cross-origin"
-                      ref={player}
                     />
                   )}
                 </Show>

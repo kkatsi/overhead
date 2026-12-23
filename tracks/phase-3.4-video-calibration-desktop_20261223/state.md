@@ -14,6 +14,7 @@ base: main (cut at 2d27021)
 - 2026-12-23, Kostas, during /verify-track: "open nasa live i dont like that icon , let me give you an svg. Also i want the youtube live stream to play inline is that possible?" and "also the sheet coming up when clicking the comera icon , icon is not clear what it does and what it opens"
 - 2026-12-23, Kostas, during /verify-track, by choosing options: video id "Scheduled GitHub Action (Recommended)"; player start "Tap to play in the sheet (Recommended)"; button "Play icon with the word LIVE (Recommended)"
 - 2026-12-23, Kostas, during /verify-track: "maybe we need LIVE (and the red dot) instead of the play button?"
+- 2026-12-23, Kostas, during /verify-track: "I needed to click play nasa live, then youtube loaded then i had to click again the youtube play button to start 2 actions. Can we make it one? Should we? Also the bottom sheet needs an eyebrow for someone to slide it down right? Cause now it looks weird above the open camera", and, by choosing an option: "Load it when the sheet opens (Recommended)"
 
 ## Log
 - 2026-12-23 — accepted from roadmap:3.4
