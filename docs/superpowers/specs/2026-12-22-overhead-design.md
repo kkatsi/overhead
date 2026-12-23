@@ -117,7 +117,8 @@ follow the arrow, and a ring locks onto the real spot in the sky where the ISS i
     pixels (CSS SVG-filter refraction is Chromium-only, so not used).
   - Build order: lens comes after the pinned icon is accurate and smooth.
   - Fallback: solid dark panels and a plain ring when WebGL is unavailable, the browser reports
-    reduced transparency, or the lens drops frames.
+    reduced transparency, or the lens drops frames (under 45 fps for 2 s). The lens then returns only when the
+    camera view is opened again. An iPhone in Low Power Mode may show the plain ring.
 - One editorial sentence per state for voice ("It's above Greece. Look up.").
 - Screens designed in Claude Design before code, one board each:
   1. Start  2. Searching (edge arrow)  3. Locked (bright icon, plus dimmed "can't see it" variant)

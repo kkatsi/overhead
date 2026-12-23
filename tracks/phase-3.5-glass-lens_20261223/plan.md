@@ -24,7 +24,7 @@ answer, location and clock, and synthetic orientation events. The fake camera pl
 
 ## Phase 3: Documents
 
-- [ ] **3.1** Update the documents with the answers and corrections from `spec.md`. Plan: Task 15. Product spec: the lens fallback. Roadmap: row 3.5 is marked `✅ *Done {date} (track phase-3.5-glass-lens_20261223)*`, and its "Done when" says that two fallbacks are proved in headless Chrome: reduced transparency, which Safari doesn't support, and slow frames, except where the iPhone's Low Power Mode shows them (AC-11). Files: `docs/superpowers/plans/2026-12-22-overhead.md`, `docs/superpowers/specs/2026-12-22-overhead-design.md`, `prd/README.md`. Proof: `git diff origin/main -- docs prd` changes only those places; `npm test`, `npm run typecheck` and `npm run build` exit 0 · blocked-by: 2.3 · AFK
+- [x] **3.1** Update the documents with the answers and corrections from `spec.md`. Plan: Task 15. Product spec: the lens fallback. Roadmap: row 3.5 is marked `✅ *Done {date} (track phase-3.5-glass-lens_20261223)*`, and its "Done when" says that two fallbacks are proved in headless Chrome: reduced transparency, which Safari doesn't support, and slow frames, except where the iPhone's Low Power Mode shows them (AC-11). Files: `docs/superpowers/plans/2026-12-22-overhead.md`, `docs/superpowers/specs/2026-12-22-overhead-design.md`, `prd/README.md`. Proof: `git diff origin/main -- docs prd` changes only those places; `npm test`, `npm run typecheck` and `npm run build` exit 0 · blocked-by: 2.3 · AFK
 
 ## Ship and after
 
