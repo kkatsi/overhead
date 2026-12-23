@@ -1,8 +1,9 @@
 track: phase-3.3-cards-and-fallbacks_20261223
 source: roadmap:3.3
 summary: Cards and fallbacks: status chip, card per mode, landscape, loading, no orbit data, no pass, never rises, camera / motion / location fallbacks
-stage: implemented
-next: /ship-track phase-3.3-cards-and-fallbacks_20261223
+stage: shipped
+next: /verify-track phase-3.3-cards-and-fallbacks_20261223
+pr: https://github.com/kkatsi/overhead/pull/11
 branch: ai/phase-3.3-cards-and-fallbacks_20261223
 worktree: .worktrees/ai/phase-3.3-cards-and-fallbacks_20261223
 base: main (cut at c4a07b5)
@@ -24,3 +25,4 @@ base: main (cut at c4a07b5)
 - 2026-12-23 — phase 4 done (4.1). The documents changed as listed in the plan
 - 2026-12-23 — self-review of the full diff: 1 fixed, 3 recorded. Fixed: with `?target`, or any wrong call, `visibleUntil` searched for days or forever and froze the page; it now returns at once when the ISS is not visible. Recorded: `turnAndTilt` repeats a one-line angle formula that `src/ar/check.ts` keeps private; without a camera the chip always reads NO CAMERA, so LOCKED shows only by the ring, callout and vibration; the main JS file grew from about 77 kB to 92 kB (38 kB compressed)
 - 2026-12-23 — not checked: real phones, Safari, the real safe areas of a phone with a notch, a screen reader, and the cost of the pass prediction on a phone. Landscape was tested at a screen angle of 0, as in 3.2
+- 2026-12-23 — shipped: draft PR https://github.com/kkatsi/overhead/pull/11. Code review: spec PASS, standards PASS after 2 blockers (diagram text under 12 px on narrow iPhones, fixed in b1564b1; a prop on `Card` that only hid one part, fixed in 7805b3d). For /verify-track: desktop Chrome 159 now has `DeviceOrientationEvent.requestPermission`, so check whether Android Chrome asks for motion or can show `NO MOTION`; AC-17 assumes it never does
