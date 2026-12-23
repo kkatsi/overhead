@@ -200,7 +200,7 @@ export function Camera(props: AppContext & { onClose: () => void }) {
       <Show when={onScreen()}>
         {(current) => (
           <div
-            class="icon"
+            class={['icon', { below: current().view.mode === 'below' }]}
             style={{
               transform: `translate(${current().projection.x}px, ${current().projection.y}px) translate(-50%, -50%)`,
             }}

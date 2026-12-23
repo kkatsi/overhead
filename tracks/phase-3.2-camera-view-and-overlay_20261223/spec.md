@@ -92,7 +92,8 @@ Rules:
   bars need no extra code. Before the first pose, only the camera and the aim mark show.
 - **Camera image:** `object-fit: cover`, centred. `focalPx` assumes the 65° field of view covers the long side of the
   screen, which holds while the picture is cropped on its short side only. That is why `requestAll` asks for a 4:3
-  picture (Decision 5). The `<video>` needs `autoplay`, `muted` and `playsinline`, as in `debug.html`.
+  picture (Decision 5). The `<video>` needs `autoplay`, `muted` and `playsinline`, as in `debug.html`, and is made with
+  `document.createElement`: an iPhone does not draw the camera in a video that Solid copies from a template.
 - **`?target`** replaces `azDeg` and `elDeg` of the ISS state and nothing else, so the rings, lock and arrow behave as
   usual. The trail and the callout are hidden, because they describe the ISS. Orbit and location are still needed.
 - **Arrow box** (centre of the 64 px arrow): portrait x from 46 to w − 46 and y from 150 to 0.63 h; landscape x from 92 to
@@ -107,7 +108,8 @@ Rules:
   boards' inset: 50 px from the right screen edge in portrait, 36 px from the chip's left edge in landscape. The chip and
   the line may cross the dashed ring, which is up to 150 px, and are drawn on top of it.
 - New colours become tokens in `src/ui/tokens.css`.
-- The ring is plain: the glass lens behind it is 3.5. The faint line on the boards for the path already flown is left
+- The ring is plain: the glass lens behind it is 3.5. Below the horizon it is filled with the dark starry disc of board
+  `Below`, because the light icon washes out over a bright floor (added in `/verify-track`). The faint line on the boards for the path already flown is left
   out, because the source asks for the next 60 s only.
 - The icon carries the accessible names on the boards. The rest of the overlay is decorative and hidden from screen
   readers. Spoken guidance comes with the cards (3.3).
