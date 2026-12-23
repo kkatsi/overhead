@@ -1,8 +1,8 @@
 track: phase-3.4-video-calibration-desktop_20261223
 source: roadmap:3.4
 summary: Video, calibration, desktop: video button and live video sheet, calibration hint, desktop readout and QR code
-stage: spec-approved
-next: /implement-track phase-3.4-video-calibration-desktop_20261223
+stage: implemented
+next: /ship-track phase-3.4-video-calibration-desktop_20261223
 branch: ai/phase-3.4-video-calibration-desktop_20261223
 worktree: .worktrees/ai/phase-3.4-video-calibration-desktop_20261223
 base: main (cut at 2d27021)
@@ -16,3 +16,9 @@ base: main (cut at 2d27021)
 - 2026-12-23 — /review-specs pass 1 at 29334f0: FAIL, 1 blockers, 3 corrections, 1 applied
 - 2026-12-23 — /fix-review pass 1: fixed B1 and C1 to C3, and the recorded R2 and R5; deferred none of the Blockers or Corrections. Kostas accepted all nine recommendations; recorded as Decisions 1 to 9 in `spec.md`. U1 got a mechanism in 1.3, but only the iPhone can prove it (AC-19). Left as recorded: the rest of R1, R3, R4, R6 and R7
 - 2026-12-23 — /review-specs pass 2 at ad03252: PASS, 0 blockers, 0 corrections, 2 applied
+- 2026-12-23 — phase 1 done (1.1 to 1.3). 1.1 and 1.2 ran in subagents, 1.3 in the main session, because it needed the boards. Headless Chrome: AC-6 to AC-8 and AC-18 hold, night turns to day in the open sheet, and the button and sheet parts of AC-9 hold at 8 sizes, in 6 modes and 8 directions, with and without a camera (7032 checks, run again after 3.3, none fails). Found and fixed on the way: the drawn frame started again under its top border, and the clouds of the day drawing floated in space. The day drawing shows more of Earth than the night one, which is the board's
+- 2026-12-23 — phase 2 done (2.1, 2.2). AC-10, AC-11, the last sentence of AC-7 and the calibration part of AC-9 hold (159 checks). Deviation: 2.2 also needed `src/ui/overlay.ts`, for when the card fits. The 2 s count on through a pause of the page, so the hint can show on the first frame after a return from another tab
+- 2026-12-23 — phase 3 done (3.1 to 3.3). AC-12 to AC-18 hold (88 checks, and 7 for the live values through the end of a pass). The QR code was decoded from a screenshot with Apple's Vision. `qrcode-generator` is only in the `desktop` file (23 kB), which phones do not load. Deviations: 3.3 also needed `src/orbit/iss.ts` (`ANYWHERE` moved there from `src/main.tsx`) and `src/ui/camera.tsx` (`computeSky` no longer asks for grants). `hasCompass` uses `startOrientation`, which already ignores events without a direction
+- 2026-12-23 — phase 4 done (4.1). The documents changed as listed in the plan. `design-taste-frontend` is for company sites, so only its basics and its `copy-lint.mjs` (0 findings) were used
+- 2026-12-23 — self-review of the full diff: 1 fixed, 3 recorded. Fixed: Solid's `Dynamic` added 13 kB to the file that phones load, so a plain variable holds the desktop view. Recorded: the main JS file grew from 92 kB to 101 kB (41 kB compressed); `calibrateFits` is proved only by measured boxes in the browser; when the location prompt is ignored, the page keeps showing place and speed for as long as it is open
+- 2026-12-23 — not checked: real phones, Safari, a screen reader, and whether the iPhone's camera picture comes back after NASA's page (AC-19, review U1)
