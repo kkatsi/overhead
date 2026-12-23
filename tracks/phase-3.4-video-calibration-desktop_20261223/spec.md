@@ -97,7 +97,7 @@ function askLocation(): Promise<GeolocationPosition | null>
 ```
 
 Reused as they are: `computeSky`, `createForecast`, `cardContent` (for the next pass and the orbit explanation), `directions`,
-`formatSpeed`, `formatCountdown`, `NextPass`, `NoOrbit`, `View.showCalibrate`, `aimPoint`, the `.glass` and `.button` classes, and the
+`formatSpeed`, `formatCountdown`, `NoOrbit`, `View.showCalibrate`, `aimPoint`, the `.glass` and `.button` classes, and the
 tokens. New colours become tokens in `src/ui/tokens.css`. `qrcode-generator` is already installed.
 
 ## Rules
