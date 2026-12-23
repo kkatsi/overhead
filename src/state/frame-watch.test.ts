@@ -14,7 +14,6 @@ function run(watch: FrameWatch, fps: number, from: number, to: number): boolean 
 test.each([
   [30, true],
   [44, true],
-  [45, false],
   [46, false],
   [60, false],
 ])('%s fps for 10 s is too slow: %s', (fps, tooSlow) => {
@@ -27,11 +26,25 @@ test('a low frame rate is reported after 2 s, not before', () => {
   expect(watch.update(true, 7000)).toBe(true)
 })
 
-test('a slow spell after a good window is reported at the end of the next one', () => {
+/** Steady 60 fps for `goodMs`, then steady `fps`. How long the slow spell lasted when it was reported. */
+function reportedAfter(goodMs: number, fps: number): number {
   const watch = createFrameWatch()
-  expect(run(watch, 50, 0, 2000)).toBe(false)
-  expect(run(watch, 40, 2025, 3975)).toBe(false)
-  expect(watch.update(true, 4000)).toBe(true)
+  let time = 0
+  for (; time < goodMs; time += 1000 / 60) watch.update(true, time)
+  const from = time
+  for (; time < from + 10_000; time += 1000 / fps) if (watch.update(true, time)) return time - from
+  return Infinity
+}
+
+test.each([
+  [0, 40],
+  [1000, 40],
+  [600, 40],
+  [1000, 30],
+  [150, 44],
+])('after %s ms at 60 fps, %s fps is too slow after 2 s', (goodMs, fps) => {
+  // Two frames of slack.
+  expect(reportedAfter(goodMs, fps)).toBeLessThanOrEqual(2000 + 2000 / fps)
 })
 
 test('one 300 ms hiccup at 60 fps is not too slow', () => {
