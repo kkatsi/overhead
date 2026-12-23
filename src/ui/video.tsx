@@ -1,12 +1,36 @@
 import type { SatRec } from 'satellite.js'
-import { createSignal, onSettled, Show } from 'solid-js'
+import { createSignal, flush, onSettled, Show } from 'solid-js'
 import { nightSide } from '../orbit/passes'
 import { videoContent, type VideoContent } from './guidance'
 
-/** Links to NASA's page: the ids of its video streams change within weeks, so an embed would break. */
+/** Written by scripts/live-video.mjs, because the id changes every few weeks. Null without a stream. */
+async function loadStreamId(): Promise<string | null> {
+  try {
+    const url = `${import.meta.env.BASE_URL}live.json`
+    const { videoId } = await (await fetch(url, { cache: 'no-cache' })).json()
+    return /^[\w-]{11}$/.test(videoId) ? videoId : null
+  } catch {
+    return null
+  }
+}
+
+function playerUrl(streamId: string): string {
+  // Muted, because a phone refuses to start a video with sound on its own.
+  return `https://www.youtube-nocookie.com/embed/${streamId}?autoplay=1&mute=1&playsinline=1&rel=0`
+}
+
 export function VideoSheet(props: { satrec: SatRec; clock: () => Date; onClose: () => void }) {
   let dialog!: HTMLDialogElement
+  let player: HTMLIFrameElement | undefined
   const [content, setContent] = createSignal<VideoContent | null>(null)
+  const [streamId, setStreamId] = createSignal<string | null>(null)
+  const [playing, setPlaying] = createSignal(false)
+
+  function play() {
+    setPlaying(true)
+    flush()
+    player?.focus()
+  }
 
   onSettled(() => {
     const update = () => {
@@ -15,6 +39,7 @@ export function VideoSheet(props: { satrec: SatRec; clock: () => Date; onClose: 
     }
     update()
     dialog.showModal()
+    loadStreamId().then(setStreamId)
     const timer = setInterval(update, 1000)
     return () => clearInterval(timer)
   })
@@ -51,7 +76,30 @@ export function VideoSheet(props: { satrec: SatRec; clock: () => Date; onClose: 
           {(current) => (
             <>
               <div class={['sheet-frame', { night: current().countdown !== null }]}>
-                <span>{current().badge}</span>
+                <Show
+                  when={playing() && streamId()}
+                  fallback={
+                    <>
+                      <span class="sheet-badge">{current().badge}</span>
+                      <Show when={streamId()}>
+                        <button class="play button" type="button" onClick={play}>
+                          <PlayIcon />
+                          Play NASA live
+                        </button>
+                      </Show>
+                    </>
+                  }
+                >
+                  {(id) => (
+                    <iframe
+                      src={playerUrl(id())}
+                      title="Live video from the ISS, by NASA"
+                      allow="autoplay; encrypted-media; fullscreen; picture-in-picture"
+                      referrerpolicy="strict-origin-when-cross-origin"
+                      ref={player}
+                    />
+                  )}
+                </Show>
               </div>
               <div class="sheet-side">
                 <Show when={current().countdown}>
@@ -92,5 +140,13 @@ export function VideoSheet(props: { satrec: SatRec; clock: () => Date; onClose: 
         </a>
       </div>
     </dialog>
+  )
+}
+
+export function PlayIcon() {
+  return (
+    <svg class="play-icon" aria-hidden="true" width="10" height="12" viewBox="0 0 10 12">
+      <path d="M1 1l8 5-8 5z" />
+    </svg>
   )
 }

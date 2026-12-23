@@ -84,9 +84,9 @@ follow the arrow, and a ring locks onto the real spot in the sky where the ISS i
 - **Where it is:** place-name line ("over the South Atlantic", "above Egypt") from an offline
   country + ocean outline dataset (~100–150 KB), looked up on device.
 - **Live video (bonus, one tap):** official NASA feed only. The sheet says whether the ISS is on
-  the day or the night side, and on the night side when daylight returns (computed). It links to NASA's live
-  page and embeds nothing: on 2026-12-23 the video ids of NASA's streams were under three weeks old, so an
-  embed would break without notice.
+  the day or the night side, and on the night side when daylight returns (computed). NASA's stream plays
+  in the sheet after a tap, and a link opens NASA's live page. The stream's video id changes every few weeks,
+  so a scheduled GitHub Action looks it up.
 - **Desktop:** QR code "open on your phone" + live readout (place line, azimuth/elevation from viewer,
   next-pass countdown).
 - **Permissions:** one "Find the ISS" button triggers camera, location and motion (iOS needs the tap).

@@ -56,12 +56,18 @@ Proved in headless Chrome with a fake camera, a faked orbit, location and clock,
 
 Proved by hand before merge:
 
-19. **AC-19** On the iPhone and the Android phone, the sheet matches its board, "Open NASA live" opens NASA's page, and the camera
-    still shows a picture after coming back.
+19. **AC-19** On the iPhone and the Android phone, the sheet matches its board apart from the Decisions, the stream plays inline, "Open NASA
+    live" opens NASA's page, and the camera still shows a picture after both.
 20. **AC-20** On the iPhone, a disturbed compass (near a magnet or metal) shows the hint, and a figure 8 or "Skip for now" removes it. On
     Android the hint never shows, because Android reports no accuracy.
 21. **AC-21** On Kostas's computer the page matches its board, and a phone's camera opens the site from the QR code.
 22. **AC-22** The pull request records the video decision, with the finding below.
+
+Added during `/verify-track`:
+
+23. **AC-23** (`npm test`) `findStream` gives the id of the live ISS stream, null when none is live, and throws on a page it can't read.
+24. **AC-24** (headless Chrome) Nothing is requested from YouTube before the tap. After it, the stream plays in the frame. With `live.json`
+    missing, without an id, or with an invalid one, there is no play button.
 
 ## Finding: NASA's video, checked 2026-12-23
 
@@ -73,7 +79,8 @@ Proved by hand before merge:
   `curl`, not tried in a browser. It also could not say which of the two streams to show.
 - `https://www.nasa.gov/live` redirects to `https://www.nasa.gov/live/`, which answers 200.
 
-By the plan's own test ("a stable embed"), this is the link version. See Decision 1.
+By the plan's own test ("a stable embed"), this was the link version. Kostas asked for an inline player during `/verify-track`. In a browser,
+both ids played inline, and both channel addresses said "This video is unavailable". See Decision 1.
 
 ## Interfaces
 
@@ -106,7 +113,8 @@ tokens. New colours become tokens in `src/ui/tokens.css`. `qrcode-generator` is 
 ## Rules
 
 **Video button**
-- Board place: 48 px round, at the right, level with Close and mirroring its margins. Label: "Live video from the ISS".
+- At the right, level with Close and mirroring its margins: a glass pill, 72 × 48 px, with a play icon and the word LIVE. The board's round
+  camera icon did not say what it opens (Kostas, `/verify-track`). Label: "Live video from the ISS".
 - The chip stays 8 px clear of it, and wraps when it has to.
 - In landscape, a tall card reaches up to where the button sits. The button then moves to 8 px left of the card, and the chip stays
   8 px left of the button. This extends the existing `--status-room`.
@@ -122,7 +130,14 @@ tokens. New colours become tokens in `src/ui/tokens.css`. `qrcode-generator` is 
 - "Open NASA live" opens a new tab with `rel="noreferrer"`.
 - When the page is visible again after another tab, the camera view starts its video again if it was paused. Whether an iPhone needs this
   is unknown until AC-19.
-- Nothing is loaded from NASA or YouTube before that tap.
+- **Inline player:** with a known stream, the drawn frame has a "Play NASA live" button. The tap puts YouTube's player in the frame, from
+  `youtube-nocookie.com`, muted, because a phone refuses to start sound on its own. The badge goes, and the focus moves into the player.
+  Closing the sheet removes the player.
+- Nothing is loaded from NASA or YouTube before a tap.
+- **Current id:** `scripts/live-video.mjs` reads NASA's channel page and writes `live.json` into the site. It prefers "Live High-Definition
+  Views", which looks at Earth, over the other station stream. The deploy workflow runs it before every build and every 6 hours, and
+  deploys on a schedule only when the id has changed. When the page can't be read, the deployed id stays.
+- Without a stream, or without a valid `live.json`, the sheet shows the drawing and the link, without a play button.
 
 **Calibration hint**
 - `showCalibrate` in `src/state/view.ts` already decides what is poor: above 20°, never for an unknown accuracy.
@@ -158,11 +173,13 @@ tokens. New colours become tokens in `src/ui/tokens.css`. `qrcode-generator` is 
 
 - A tablet or phone with a mouse, whose browser gives no orientation event before a permission, is taken for a computer.
 - A computer with a compass (some Windows tablets) shows Start.
-- Whether NASA's camera is on, or shows a blank screen, is unknown to the app.
+- Whether NASA's camera is on, or shows a blank screen, is unknown to the app. When NASA restarts the stream, the player can show YouTube's
+  own error for up to 6 hours.
+- GitHub stops scheduled workflows in a public repo after 60 days without activity. They can be turned on again in the Actions tab.
+- YouTube sees the visitor's IP address once they tap play.
 
 ## Out of scope
 
-- An embedded player (Decision 1).
 - The glass lens (3.5). Installing, offline use and the README (3.6).
 - Component tests for the UI: decided against in 3.3.
 - A correction for true north.
@@ -176,8 +193,9 @@ None: the repo has no `e2e/` folder.
 Answered by Kostas on 2026-12-23: "go with recommendations on all open questions". No question is open. The rules for the hint
 beside the sheet, the focus, the return from another tab and the failed download were added in `/fix-review` pass 1, not by Kostas.
 
-1. **The sheet links to NASA's page; nothing is embedded.** Both video ids are under three weeks old, so an embed would break without
-   notice. It would also bring YouTube's own code into an app that promises no tracking.
+1. **The sheet plays NASA's stream inline, after a tap.** Changed by Kostas on 2026-12-23, during `/verify-track`; until then the sheet only
+   linked to NASA. A scheduled job looks up the current id, because it changes every few weeks. The link stays. The
+   choice of the stream is not from him.
 2. **Day side:** the badge "DAY SIDE · DRAWING" and "It's on the day side. Its camera can see Earth in daylight."
 3. **Time in shadow:** "The ISS spends up to 36 minutes of every 92-minute orbit in Earth's shadow. Its camera sees very little then."
    The board says "about 35", but over 60 days of the test orbit the nights last 12 to 36 minutes.

@@ -28,3 +28,6 @@ dist-ssr
 # Skyfield reference values (scripts/fixtures.py)
 .venv
 *.bsp
+
+# Written by scripts/live-video.mjs before each build
+public/live.json

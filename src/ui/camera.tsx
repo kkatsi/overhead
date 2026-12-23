@@ -18,7 +18,7 @@ import { formatDistance, formatSpeed } from './format'
 import { cardContent } from './guidance'
 import { IssIcon } from './iss-icon'
 import { calibrateFits, calloutPlace, cardFits, edgePoint, trailPoints, type Target } from './overlay'
-import { VideoSheet } from './video'
+import { PlayIcon, VideoSheet } from './video'
 
 export type AppContext = {
   satrec: SatRec
@@ -194,9 +194,18 @@ export function Camera(props: AppContext & { onClose: () => void }) {
     return `${size().w - card.left + 8}px`
   }
 
+  /** Another tab, or the player in the sheet, may have paused the camera. */
+  function resumeCamera() {
+    if (!props.grants.camera || !video.paused || document.visibilityState !== 'visible') return
+    video.play().catch(() => {
+      // Closing the view stops the playback before it starts.
+    })
+  }
+
   function closeSheet() {
     setSheetOpen(false)
     flush()
+    resumeCamera()
     // The dialog gives the focus back by itself, but Safari never focused the tapped button.
     const target = videoButton.isConnected ? videoButton : close
     target.focus()
@@ -251,20 +260,11 @@ export function Camera(props: AppContext & { onClose: () => void }) {
   onSettled(() => {
     close.focus()
     const { camera } = props.grants
-    const play = () => {
-      video.play().catch(() => {
-        // Closing the view stops the playback before it starts.
-      })
-    }
     if (camera) {
       video.srcObject = camera
-      play()
+      resumeCamera()
     }
-    /** A phone may pause the camera while another tab is open. */
-    function resume() {
-      if (camera && video.paused && document.visibilityState === 'visible') play()
-    }
-    document.addEventListener('visibilitychange', resume)
+    document.addEventListener('visibilitychange', resumeCamera)
 
     const forecast = createForecast(props.satrec, props.obs)
     let heading: Heading | null = null
@@ -306,7 +306,7 @@ export function Camera(props: AppContext & { onClose: () => void }) {
     return () => {
       cancelAnimationFrame(request)
       stopOrientation()
-      document.removeEventListener('visibilitychange', resume)
+      document.removeEventListener('visibilitychange', resumeCamera)
       camera?.getTracks().forEach((track) => track.stop())
     }
   })
@@ -443,17 +443,15 @@ export function Camera(props: AppContext & { onClose: () => void }) {
       </button>
       <Show when={!calibrating()}>
         <button
-          class="video-button icon-button glass"
+          class="video-button glass"
           type="button"
           aria-label="Live video from the ISS"
           aria-haspopup="dialog"
           ref={videoButton}
           onClick={() => setSheetOpen(true)}
         >
-          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20">
-            <rect x="2" y="5" width="11" height="10" rx="2" />
-            <path d="M13 9l5-3v8l-5-3z" />
-          </svg>
+          <PlayIcon />
+          LIVE
         </button>
       </Show>
       <Show when={sheetOpen()}>
