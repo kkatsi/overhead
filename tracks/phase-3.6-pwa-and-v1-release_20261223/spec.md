@@ -52,7 +52,7 @@ Proved on `https://kkatsi.github.io/overhead/` after merge, before the tag:
   `index.html`, whose script names no longer exist.
 - **`kkatsi.github.io` is one address for all of Kostas's project pages.** They share cache storage, so this app may only delete caches that start with `overhead-`.
 - **Builds are repeatable:** two builds with different `live.json` files gave the same bytes elsewhere. The scheduled deploys therefore don't make phones download the app again.
-- **Only the Latin fonts are needed.** `places.json` is plain ASCII. All fonts are about 630 KB, the three Latin `.woff2` files 61 KB. The whole offline copy is about 355 KB before icons.
+- **Only the Latin fonts are needed.** `places.json` is plain ASCII. All fonts are about 596 KB, the three Latin `.woff2` files 61 KB. The whole offline copy is about 355 KB before icons.
 - **An iPhone keeps the installed app's storage apart from Safari's,** according to [WebKit bug 181849](https://bugs.webkit.org/show_bug.cgi?id=181849), from 2018 and read as a search summary. So
   AC-14 opens the app from its icon once while online.
 - Before this track, `npm test` passes 411 tests, and the main JS file is 106.00 kB.
