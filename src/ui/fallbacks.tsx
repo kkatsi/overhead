@@ -158,7 +158,13 @@ function Diagram(props: { azDeg: number; elDeg: number }) {
     `${up() ? 'above' : 'below'} the horizon`
 
   return (
-    <svg class="diagram" role="img" aria-label={label()} viewBox="0 0 342 170">
+    <svg
+      class="diagram"
+      role="img"
+      aria-label={label()}
+      viewBox="0 0 342 170"
+      preserveAspectRatio="xMidYMid slice"
+    >
       <line class="horizon" x1="0" y1={horizon()} x2="342" y2={horizon()} />
       <path class="dome" d={`M40 ${horizon()}A131 131 0 0 ${up() ? 1 : 0} 302 ${horizon()}`} />
       <line class="sight" x1="171" y1={horizon()} x2={at(119.5).x} y2={at(119.5).y} />

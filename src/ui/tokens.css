@@ -378,9 +378,11 @@ button {
   font-size: var(--font-value);
 }
 
+/* On a narrow screen the ends of the horizon are cut off, so that the text keeps its size. */
 .diagram {
   width: 100%;
   max-width: 342px;
+  height: 170px;
   fill: none;
 }
 
