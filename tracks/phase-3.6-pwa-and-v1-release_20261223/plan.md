@@ -29,7 +29,7 @@ interception. "Network off" means that the server is stopped too. Stop only the 
 
 ## Phase 4: Documents
 
-- [ ] **4.1** Set the version to 1.0.0, and update the documents with the answers and corrections from `spec.md`. Plan: Tasks 14 (phones do store the desktop view) and 16, and Review Focus 5. Product spec: the service worker line. Row 3.6 of the roadmap is not marked done yet. Files: `package.json`, `package-lock.json`, `docs/superpowers/plans/2026-12-22-overhead.md`, `docs/superpowers/specs/2026-12-22-overhead-design.md`. Proof: `git diff origin/main -- docs/superpowers` changes only those places; `npm ci`, `npm test`, `npm run typecheck` and `npm run build` exit 0 · blocked-by: 2.2 · AFK
+- [x] **4.1** Set the version to 1.0.0, and update the documents with the answers and corrections from `spec.md`. Plan: Tasks 14 (phones do store the desktop view) and 16, and Review Focus 5. Product spec: the service worker line. Row 3.6 of the roadmap is not marked done yet. Files: `package.json`, `package-lock.json`, `docs/superpowers/plans/2026-12-22-overhead.md`, `docs/superpowers/specs/2026-12-22-overhead-design.md`. Proof: `git diff origin/main -- docs/superpowers` changes only those places; `npm ci`, `npm test`, `npm run typecheck` and `npm run build` exit 0 · blocked-by: 2.2 · AFK
 
 ## Ship and after
 

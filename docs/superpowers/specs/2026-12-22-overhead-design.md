@@ -138,7 +138,8 @@ follow the arrow, and a ring locks onto the real spot in the sky where the ISS i
   (`https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=TLE`, verified
   `access-control-allow-origin: *`), cached on device ~12 h to respect CelesTrak's limits.
   Fallback if ever blocked: daily GitHub Action commits the TLE into the repo.
-- Installable PWA: manifest + minimal service worker caching app files only.
+- Installable PWA: manifest + minimal service worker caching app files only. After one visit the app opens offline, and a new version
+  takes over at the next opening.
 - No analytics. All computation on device.
 - Deploy: GitHub Actions to GitHub Pages at `kkatsi.github.io/overhead`.
 - Repo: `kkatsi/overhead` (name verified free), public from the first commit, MIT.
