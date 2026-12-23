@@ -4,9 +4,10 @@ import '@fontsource/unbounded/500.css'
 import { render } from '@solidjs/web'
 import { twoline2satrec, type SatRec } from 'satellite.js'
 import { createSignal, flush, Match, Switch } from 'solid-js'
-import { grantedLocation, requestAll, type Grants } from './device/permissions'
+import { hasCompass } from './device/orientation'
+import { askLocation, grantedLocation, requestAll, type Grants } from './device/permissions'
 import { getTle } from './device/tle'
-import { issState } from './orbit/iss'
+import { ANYWHERE, issState } from './orbit/iss'
 import { placeName, type Places } from './orbit/places'
 import { isSkyDark } from './orbit/sun'
 import type { Observer } from './orbit/types'
@@ -15,9 +16,6 @@ import { Loading, NoLocation, NoMotion, NoOrbit } from './ui/fallbacks'
 import { parsePreview, parseTarget } from './ui/overlay'
 import { Start, type StartState } from './ui/start'
 import './ui/tokens.css'
-
-/** The point under the ISS is the same for every observer. */
-const ANYWHERE: Observer = { latDeg: 0, lonDeg: 0, heightKm: 0 }
 
 const preview = parsePreview(window.location.hash, new Date())
 const clockShift = preview.at ? preview.at.getTime() - Date.now() : 0
@@ -33,6 +31,11 @@ const [state, setState] = createSignal(currentState())
 const [screen, setScreen] = createSignal<
   'start' | 'locating' | 'orbiting' | 'noLocation' | 'noMotion' | 'camera'
 >('start')
+/** Until it is clear whether this is a computer. */
+const [checking, setChecking] = createSignal(window.matchMedia('(pointer: fine)').matches)
+/** Undefined on a phone, which never downloads it. */
+let Desktop: typeof import('./ui/desktop').Desktop | undefined
+const [onDesktop, setOnDesktop] = createSignal(false)
 const [found, setFound] = createSignal<Omit<AppContext, 'places'> | null>(null)
 
 function show(next: ReturnType<typeof screen>) {
@@ -100,6 +103,10 @@ function currentState(): StartState | null {
   }
 }
 
+function known() {
+  return { satrec: typeof orbit === 'string' ? null : orbit, obs: observer }
+}
+
 function clock(): Date {
   return new Date(Date.now() + clockShift)
 }
@@ -138,8 +145,21 @@ async function loadPlaces() {
   refresh()
 }
 
-async function loadLocation() {
-  const location = await grantedLocation()
+async function chooseView() {
+  if (checking() && !(await hasCompass())) {
+    try {
+      Desktop = (await import('./ui/desktop')).Desktop
+    } catch {
+      // Start works on a computer too.
+    }
+  }
+  setOnDesktop(Desktop !== undefined)
+  setChecking(false)
+  loadLocation(Desktop ? askLocation : grantedLocation)
+}
+
+async function loadLocation(request: typeof grantedLocation) {
+  const location = await request()
   if (!location) return
   observer = toObserver(location)
   refresh()
@@ -169,6 +189,22 @@ render(
       <Match when={screen() === 'locating' || screen() === 'orbiting'}>
         <Loading waitingFor={screen() === 'orbiting' ? 'orbit' : 'location'} />
       </Match>
+      <Match when={checking() && state()}>
+        <div class="screen" />
+      </Match>
+      <Match when={onDesktop() && state()}>
+        {(current) => {
+          const View = Desktop!
+          return (
+            <View
+              now={current().now}
+              place={current().place}
+              known={known()}
+              focused={away}
+            />
+          )
+        }}
+      </Match>
       <Match when={state()}>
         {(current) => <Start state={current()} focused={away} onFind={onFind} />}
       </Match>
@@ -177,7 +213,7 @@ render(
   document.querySelector('main')!,
 )
 loadPlaces()
-loadLocation()
+chooseView()
 setInterval(() => {
   if (screen() === 'start') refresh()
 }, 1000)

@@ -12,6 +12,9 @@ import {
 } from 'satellite.js'
 import type { IssState, Observer } from './types'
 
+/** For what is the same for every observer: the speed, and the point under the ISS. */
+export const ANYWHERE: Observer = { latDeg: 0, lonDeg: 0, heightKm: 0 }
+
 export function toGeodetic({ latDeg, lonDeg, heightKm }: Observer): GeodeticLocation {
   return {
     latitude: degreesToRadians(latDeg),

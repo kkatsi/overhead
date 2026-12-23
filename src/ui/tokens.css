@@ -114,6 +114,8 @@
   --font-value-tight: 13px;
   --font-note: 13px;
   --font-sentence: 16px;
+  --font-desktop: min(52px, 8vw);
+  --font-readout: 20px;
 }
 
 * {
@@ -410,6 +412,160 @@ button {
   font-size: var(--font-value);
 }
 
+.desktop {
+  position: relative;
+  min-height: 100dvh;
+  overflow: clip;
+  background: var(--sky-night);
+}
+
+.desktop-orbit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--orbit-line);
+}
+
+.desktop-orbit ellipse {
+  stroke-dasharray: 3 8;
+}
+
+.desktop-orbit .dot {
+  fill: var(--text);
+  stroke: none;
+}
+
+.desktop-orbit .ring {
+  stroke: var(--accent);
+  stroke-width: 1.5px;
+}
+
+.desktop-page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 72px;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 48px 40px;
+}
+
+.desktop-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.desktop-bar .wordmark {
+  font-size: var(--font-note);
+}
+
+.desktop-bar a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  min-height: var(--tap-min);
+  color: var(--muted);
+  font-size: var(--font-small);
+  text-decoration: none;
+}
+
+.desktop-bar a:hover {
+  color: var(--text);
+}
+
+.desktop-columns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 48px;
+}
+
+.desktop-readout {
+  flex: 999 1 min(560px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  min-width: 0;
+}
+
+.desktop h1 {
+  max-width: 680px;
+  font-size: var(--font-desktop);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+
+/* Focused only by script, to tell where the new screen starts. */
+.desktop h1:focus {
+  outline: none;
+}
+
+.desktop .readouts {
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 24px;
+  max-width: 640px;
+}
+
+.desktop .readouts dd {
+  margin-top: 8px;
+  font-size: var(--font-readout);
+}
+
+.desktop .next-pass {
+  gap: 16px;
+  padding-top: 0;
+  border-top: none;
+}
+
+.desktop .next-pass svg {
+  width: 52px;
+  height: 52px;
+}
+
+.desktop .next-pass dd {
+  font-size: var(--font-value-large);
+}
+
+.desktop-scan {
+  flex: 1 1 300px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  max-width: 340px;
+  padding: 28px;
+  border-radius: var(--radius-card);
+  color: var(--muted);
+  font-size: var(--font-small);
+  font-weight: 300;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.desktop-scan .desktop-scan-title {
+  color: var(--text);
+  font-size: var(--font-sentence);
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.desktop-scan .desktop-site {
+  font-weight: 400;
+}
+
+.qr {
+  border-radius: var(--radius-chip);
+  background: var(--text);
+  fill: var(--navy);
+  shape-rendering: crispEdges;
+}
+
 /* On a narrow screen the ends of the horizon are cut off, so that the text keeps its size. */
 .diagram {
   width: 100%;
@@ -666,7 +822,7 @@ button {
   white-space: normal;
 }
 
-.camera .wordmark {
+.wordmark {
   font-size: var(--font-small);
   font-weight: 500;
   letter-spacing: 0.22em;
