@@ -33,6 +33,9 @@
     drop-shadow(0 0 10px rgba(255, 255, 255, 0.6));
   --card-rule: rgba(255, 255, 255, 0.12);
   --countdown-track: rgba(255, 255, 255, 0.18);
+  --ring-idle: rgba(255, 255, 255, 0.25);
+  --link: #ff6a3d;
+  --link-hover: #ff8a63;
   --button-glow: 0 10px 30px rgba(255, 77, 31, 0.35);
 
   --sky-night:
@@ -72,9 +75,11 @@
   --font-button: 16px;
   --font-body: 14px;
   --font-small: 12px;
+  --font-screen: 26px;
   --font-card: 22px;
   --font-value: 15px;
   --font-card-tight: 18px;
+  --font-value-large: 18px;
   --font-value-tight: 13px;
   --font-note: 13px;
 }
@@ -213,22 +218,197 @@ button {
   text-align: start;
 }
 
-.start button {
+.button {
   height: var(--button-height);
-  margin-top: 8px;
   border: 1px solid var(--outline);
   border-radius: var(--radius-round);
-  background: var(--button);
-  box-shadow: var(--button-glow);
   color: var(--on-button);
   font-size: var(--font-button);
   font-weight: 500;
   cursor: pointer;
 }
 
-/* The empty line stays in the page, ready to be announced, without taking a gap. */
-.start #notice:empty {
-  margin-top: -20px;
+.button:not(.glass) {
+  background: var(--button);
+  box-shadow: var(--button-glow);
+}
+
+.start .button {
+  margin-top: 8px;
+}
+
+.screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  overflow: clip;
+  padding-top: max(24px, env(safe-area-inset-top) + 17px);
+  padding-right: max(24px, env(safe-area-inset-right), 50% - 240px);
+  padding-bottom: 32px;
+  padding-left: max(24px, env(safe-area-inset-left), 50% - 240px);
+  background: var(--sky-night);
+}
+
+.screen h1 {
+  font-size: var(--font-screen);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+/* Focused only by script, to tell where the new screen starts. */
+.screen h1:focus {
+  outline: none;
+}
+
+.screen p {
+  color: var(--muted);
+  font-size: var(--font-note);
+  font-weight: 300;
+  line-height: 1.6;
+}
+
+.screen .button {
+  font-size: var(--font-body);
+}
+
+.screen .button.glass {
+  margin: 0 -8px;
+  font-size: var(--font-note);
+  font-weight: 400;
+}
+
+.screen-chip {
+  align-self: center;
+  padding: 8px 12px;
+  border-radius: var(--radius-chip);
+  font-size: var(--font-small);
+  letter-spacing: 0.06em;
+  text-align: center;
+}
+
+.screen-text {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: auto;
+  padding-top: 24px;
+}
+
+.screen-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: auto -8px 0;
+  padding: 22px;
+  border-radius: var(--radius-card);
+}
+
+.screen-card h1 {
+  font-size: var(--font-card);
+}
+
+.loading-rings {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--ring-idle);
+  stroke-width: 1.5px;
+}
+
+.loading-rings .uncertainty {
+  stroke: var(--accent);
+  stroke-width: 2px;
+  stroke-dasharray: 2 10;
+  opacity: 0.85;
+}
+
+.pin {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.8px;
+}
+
+.pin .dashes {
+  stroke: var(--ring-idle);
+  stroke-width: 1px;
+  stroke-dasharray: 3 6;
+}
+
+.help {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 12px;
+}
+
+.help p {
+  grid-column: 1 / -1;
+  font-size: var(--font-small);
+  font-weight: 400;
+  text-align: center;
+}
+
+.help a {
+  display: grid;
+  place-items: center;
+  min-height: var(--tap-min);
+  color: var(--link);
+  font-size: var(--font-small);
+}
+
+.help a:hover {
+  color: var(--link-hover);
+}
+
+.directions {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  margin-top: 56px;
+}
+
+.directions dd {
+  font-size: var(--font-value-large);
+}
+
+.directions .next-pass dd {
+  font-size: var(--font-value);
+}
+
+.diagram {
+  width: 100%;
+  max-width: 342px;
+  fill: none;
+}
+
+.diagram .horizon {
+  stroke: var(--outline);
+}
+
+.diagram .dome {
+  stroke: var(--countdown-track);
+  stroke-dasharray: 3 6;
+}
+
+.diagram .sight {
+  stroke: var(--accent);
+  stroke-width: 1.5px;
+}
+
+.diagram .angle {
+  stroke: var(--leader-night);
+}
+
+.diagram .iss {
+  fill: var(--text);
+}
+
+.diagram text {
+  fill: var(--muted);
+  font-size: var(--font-small);
 }
 
 .camera {

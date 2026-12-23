@@ -40,7 +40,7 @@ const FITS = [
 ]
 
 /** What is known without a compass. */
-function computeSky({ satrec, obs, clock, debugTarget }: AppContext) {
+export function computeSky({ satrec, obs, clock, debugTarget }: AppContext) {
   const now = clock()
   const iss = { ...issState(satrec, obs, now), ...debugTarget }
   const skyDark = isSkyDark(obs, now)
