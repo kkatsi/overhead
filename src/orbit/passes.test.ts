@@ -97,3 +97,8 @@ test.each([
   expect(conditions(obs, end - 1000)).toEqual(visible)
   expect(conditions(obs, end)).toEqual({ ...visible, ...ended })
 })
+
+test('visibleUntil is now when the ISS is not visible, also where it never is', () => {
+  expect(visibleUntil(satrec, HERAKLION, FROM)).toEqual(FROM)
+  expect(visibleUntil(satrec, LONGYEARBYEN, FROM)).toEqual(FROM)
+})

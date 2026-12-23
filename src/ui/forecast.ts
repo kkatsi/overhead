@@ -35,7 +35,6 @@ export function createForecast(
       prediction = {
         pass: nextVisiblePass(satrec, obs, now),
         rise: nextRise(satrec, obs, now),
-        // It never returns if the ISS is never visible.
         visibleUntil: mode === 'visible' ? visibleUntil(satrec, obs, now) : null,
       }
       predictedAt = time

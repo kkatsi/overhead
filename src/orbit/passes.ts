@@ -72,9 +72,11 @@ export function nextVisiblePass(
   }
 }
 
-/** When the ISS stops being visible, down to the horizon. It must be visible at `from`. */
+/** When the ISS stops being visible, down to the horizon. `from` when it already is not. */
 export function visibleUntil(satrec: SatRec, obs: Observer, from: Date): Date {
   const visible = (time: number) => isVisible(satrec, obs, new Date(time), 0)
+  // The search has no end where the ISS is never visible.
+  if (!visible(from.getTime())) return from
   return new Date(nextChange(visible, from.getTime(), SUNLIGHT_STEP))
 }
 
