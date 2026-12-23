@@ -3,7 +3,7 @@ import '@fontsource/unbounded/400.css'
 import '@fontsource/unbounded/500.css'
 import { render } from '@solidjs/web'
 import { twoline2satrec, type SatRec } from 'satellite.js'
-import { createSignal, Show } from 'solid-js'
+import { createSignal, flush, Show } from 'solid-js'
 import { grantedLocation, requestAll, type Grants } from './device/permissions'
 import { getTle } from './device/tle'
 import { issState } from './orbit/iss'
@@ -23,14 +23,14 @@ const NO_MOTION =
   'We need motion access to point you to the ISS. Close this tab, open the page again and choose Allow.'
 
 let orbit: SatRec | 'loading' | 'failed' = 'loading'
-let places: Places | null = null
 let observer: Observer | null = null
 let notice: string | null = null
 /** From the tap until Start can be used again. */
 let finding = false
 
+const [places, setPlaces] = createSignal<Places | null>(null)
 const [state, setState] = createSignal(currentState())
-const [camera, setCamera] = createSignal<AppContext | null>(null)
+const [camera, setCamera] = createSignal<Omit<AppContext, 'places'> | null>(null)
 
 async function onFind() {
   if (finding || currentState().orbit === 'failed') return
@@ -85,13 +85,14 @@ function refresh() {
 }
 
 function locate(now: Date): Pick<StartState, 'orbit' | 'distanceKm' | 'place'> {
+  const map = places()
   if (typeof orbit === 'string') return { orbit, distanceKm: null, place: null }
   try {
     const { latDeg, lonDeg, rangeKm } = issState(orbit, observer ?? ANYWHERE, now)
     return {
       orbit: 'ready',
       distanceKm: observer && rangeKm,
-      place: places && placeName(latDeg, lonDeg, places),
+      place: map && placeName(latDeg, lonDeg, map),
     }
   } catch {
     return { orbit: 'failed', distanceKm: null, place: null }
@@ -119,7 +120,9 @@ function tleStorage(): Pick<Storage, 'getItem' | 'setItem'> {
 
 async function loadPlaces() {
   try {
-    places = await (await fetch(`${import.meta.env.BASE_URL}places.json`)).json()
+    const map: Places = await (await fetch(`${import.meta.env.BASE_URL}places.json`)).json()
+    setPlaces(map)
+    flush()
   } catch {
     // Without the map, the headline doesn't name a place.
   }
@@ -145,7 +148,7 @@ const orbitLoaded = loadOrbit()
 render(
   () => (
     <Show when={camera()} fallback={<Start state={state()} onFind={onFind} />}>
-      {(context) => <Camera {...context()} onClose={onClose} />}
+      {(context) => <Camera {...context()} places={places()} onClose={onClose} />}
     </Show>
   ),
   document.querySelector('main')!,

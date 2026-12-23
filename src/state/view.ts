@@ -32,6 +32,16 @@ function ringRadius(accuracyDeg: number | null, w: number, h: number): number {
   return Math.min(MAX_RING_PX, Math.max(MIN_RING_PX, radius))
 }
 
+export function modeOf(
+  iss: IssState,
+  skyDark: boolean,
+  sunlit: boolean,
+): Pick<View, 'mode' | 'notVisibleReason'> {
+  const below = iss.elDeg < 0
+  const notVisibleReason = below ? null : !skyDark ? 'daylight' : !sunlit ? 'shadow' : null
+  return { mode: below ? 'below' : notVisibleReason ? 'notVisible' : 'visible', notVisibleReason }
+}
+
 export function deriveView(
   iss: IssState,
   skyDark: boolean,
@@ -41,12 +51,9 @@ export function deriveView(
   w: number,
   h: number,
 ): View {
-  const below = iss.elDeg < 0
-  const notVisibleReason = below ? null : !skyDark ? 'daylight' : !sunlit ? 'shadow' : null
   const aim = aimPoint(w, h)
   return {
-    mode: below ? 'below' : notVisibleReason ? 'notVisible' : 'visible',
-    notVisibleReason,
+    ...modeOf(iss, skyDark, sunlit),
     locked:
       projection.onScreen &&
       Math.hypot(projection.x - aim.x, projection.y - aim.y) <= LENS_RADIUS_PX,

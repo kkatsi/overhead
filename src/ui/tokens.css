@@ -31,6 +31,8 @@
   --iss-glow-night: drop-shadow(0 0 2px rgba(255, 255, 255, 0.6));
   --iss-glow-day: drop-shadow(0 0 3px rgba(255, 255, 255, 0.95))
     drop-shadow(0 0 10px rgba(255, 255, 255, 0.6));
+  --card-rule: rgba(255, 255, 255, 0.12);
+  --countdown-track: rgba(255, 255, 255, 0.18);
   --button-glow: 0 10px 30px rgba(255, 77, 31, 0.35);
 
   --sky-night:
@@ -70,6 +72,9 @@
   --font-button: 16px;
   --font-body: 14px;
   --font-small: 12px;
+  --font-card: 22px;
+  --font-value: 15px;
+  --font-note: 13px;
 }
 
 * {
@@ -398,6 +403,116 @@ button {
   fill: var(--navy);
   stroke: var(--iss-outline);
   stroke-width: 0.8px;
+}
+
+.camera .status-bar {
+  position: absolute;
+  top: max(20px, env(safe-area-inset-top) + 9px);
+  left: 0;
+  right: 0;
+  display: grid;
+  /* Centred, but never closer than 8 px to Close or 16 px to the edge. */
+  grid-template-columns:
+    minmax(max(76px, env(safe-area-inset-left) + 69px), 1fr) minmax(0, auto)
+    minmax(max(16px, env(safe-area-inset-right)), 1fr);
+  align-items: center;
+  min-height: var(--icon-button-size);
+  pointer-events: none;
+}
+
+.camera .status-bar > * {
+  grid-column: 2;
+}
+
+.camera .status-bar .chip {
+  position: static;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  white-space: normal;
+}
+
+.camera .wordmark {
+  font-size: var(--font-small);
+  font-weight: 500;
+  letter-spacing: 0.22em;
+}
+
+.accent {
+  color: var(--accent);
+}
+
+.spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.card {
+  position: absolute;
+  right: 16px;
+  bottom: 32px;
+  left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 22px;
+  border-radius: var(--radius-card);
+}
+
+.card-headline {
+  font-size: var(--font-card);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.readouts {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  gap: 12px;
+}
+
+dt {
+  color: var(--muted);
+  font-size: var(--font-small);
+  letter-spacing: 0.06em;
+}
+
+dd {
+  margin-top: 6px;
+  font-size: var(--font-value);
+}
+
+.card-note {
+  color: var(--muted);
+  font-size: var(--font-note);
+  font-weight: 300;
+  line-height: 1.6;
+}
+
+.next-pass {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-top: 16px;
+  border-top: 1px solid var(--card-rule);
+}
+
+.next-pass svg {
+  flex: none;
+  fill: none;
+  stroke: var(--countdown-track);
+  stroke-width: 3px;
+}
+
+/* Starts at the top. */
+.next-pass .share {
+  stroke: var(--accent);
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: center;
 }
 
 /* On the boards, 56 px down with a 47 px status bar, and 60 px in beside a 47 px notch. */

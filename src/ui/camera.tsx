@@ -1,14 +1,19 @@
 import type { SatRec } from 'satellite.js'
-import { createSignal, onSettled, Show } from 'solid-js'
+import { createMemo, createSignal, onSettled, Show } from 'solid-js'
 import { enuFromAzEl } from '../ar/pose'
 import { project } from '../ar/project'
+import { turnAndTilt } from '../ar/turn'
 import { startOrientation, type Heading } from '../device/orientation'
 import type { Grants } from '../device/permissions'
 import { issState } from '../orbit/iss'
+import type { Places } from '../orbit/places'
 import { isIssSunlit, isSkyDark } from '../orbit/sun'
 import type { Observer } from '../orbit/types'
-import { aimPoint, deriveView, LENS_RADIUS_PX, type View } from '../state/view'
+import { aimPoint, deriveView, LENS_RADIUS_PX, modeOf, type View } from '../state/view'
+import { Card } from './card'
+import { createForecast, type Forecast } from './forecast'
 import { formatDistance, formatSpeed } from './format'
+import { cardContent } from './guidance'
 import { IssIcon } from './iss-icon'
 import { edgePoint, trailPoints, type Target } from './overlay'
 
@@ -16,6 +21,8 @@ export type AppContext = {
   satrec: SatRec
   obs: Observer
   grants: Grants
+  /** Null until the map has loaded. */
+  places: Places | null
   /** Pins the icon to a fixed point instead of the ISS, to check accuracy. */
   debugTarget: Target | null
 }
@@ -24,30 +31,32 @@ type Point = { x: number; y: number }
 
 const REARM_MS = 1000
 
+/** What is known without a compass. */
+function computeSky({ satrec, obs, debugTarget }: AppContext) {
+  const now = new Date()
+  const iss = { ...issState(satrec, obs, now), ...debugTarget }
+  const skyDark = isSkyDark(obs, now)
+  const sunlit = isIssSunlit(iss.eciKm, now)
+  return { now, iss, skyDark, sunlit, ...modeOf(iss, skyDark, sunlit) }
+}
+
+type Sky = ReturnType<typeof computeSky>
+
 function computeFrame(
   { satrec, obs, debugTarget }: AppContext,
+  { now, iss, skyDark, sunlit }: Sky,
   { pose, accuracyDeg }: Heading,
   w: number,
   h: number,
 ) {
-  const now = new Date()
-  const iss = { ...issState(satrec, obs, now), ...debugTarget }
   const projection = project(enuFromAzEl(iss.azDeg, iss.elDeg), pose, w, h)
-  const view = deriveView(
-    iss,
-    isSkyDark(obs, now),
-    isIssSunlit(iss.eciKm, now),
-    projection,
-    accuracyDeg,
-    w,
-    h,
-  )
+  const view = deriveView(iss, skyDark, sunlit, projection, accuracyDeg, w, h)
   const trail = debugTarget
     ? []
     : trailPoints(satrec, obs, pose, now, w, h).filter(
         ({ x, y }) => Math.hypot(x - projection.x, y - projection.y) > LENS_RADIUS_PX,
       )
-  return { iss, projection, view, trail }
+  return { iss, projection, view, trail, turn: turnAndTilt(iss, pose) }
 }
 
 function iconLabel({ mode, notVisibleReason }: View): string {
@@ -92,8 +101,10 @@ function createVideo(): HTMLVideoElement {
 
 export function Camera(props: AppContext & { onClose: () => void }) {
   let root!: HTMLDivElement
+  let close!: HTMLButtonElement
   const video = createVideo()
   const [size, setSize] = createSignal({ w: innerWidth, h: innerHeight })
+  const [sky, setSky] = createSignal<(Sky & Forecast) | null>(null)
   /** Null until the phone reports where it points. */
   const [frame, setFrame] = createSignal<ReturnType<typeof computeFrame> | null>(null)
 
@@ -123,9 +134,24 @@ export function Camera(props: AppContext & { onClose: () => void }) {
       detail: below ? 'through the Earth' : formatSpeed(speedKmS, locale),
     }
   }
-  const day = () => frame()?.view.notVisibleReason === 'daylight'
+  const day = () => sky()?.notVisibleReason === 'daylight'
+  const card = createMemo(() => {
+    const current = sky()
+    if (!current || props.debugTarget) return null
+    const turn = offScreen() ? frame()!.turn : null
+    return cardContent({ ...current, turn, landscape: size().w > size().h }, navigator.language)
+  })
+  const spoken = createMemo(() => card()?.spoken)
+  const status = createMemo(() => {
+    const mode = sky()?.mode
+    if (offScreen()) return null
+    if (mode === 'below') return { mark: '↓', text: 'BELOW THE HORIZON' }
+    if (mode === 'notVisible') return { mark: '○', text: 'NOT VISIBLE' }
+    return frame()?.view.locked ? { mark: '●', text: 'LOCKED' } : null
+  })
 
   onSettled(() => {
+    close.focus()
     const { camera } = props.grants
     if (camera) {
       video.srcObject = camera
@@ -134,6 +160,7 @@ export function Camera(props: AppContext & { onClose: () => void }) {
       })
     }
 
+    const forecast = createForecast(props.satrec, props.obs)
     let heading: Heading | null = null
     const stopOrientation = startOrientation((latest) => {
       heading = latest
@@ -154,8 +181,10 @@ export function Camera(props: AppContext & { onClose: () => void }) {
       request = requestAnimationFrame(draw)
       const { clientWidth: w, clientHeight: h } = root
       setSize({ w, h })
+      const current = computeSky(props)
+      setSky({ ...current, ...forecast(current.now, current.iss, current.mode, props.places) })
       if (!heading) return
-      const next = computeFrame(props, heading, w, h)
+      const next = computeFrame(props, current, heading, w, h)
       setFrame(next)
       pulseOnLock(next.view.locked, time)
     })
@@ -243,7 +272,27 @@ export function Camera(props: AppContext & { onClose: () => void }) {
           </div>
         )}
       </Show>
-      <button class="close glass" type="button" aria-label="Close" onClick={() => props.onClose()}>
+      <Show when={card()}>{(content) => <Card content={content()} />}</Show>
+      <p class="spoken" role="status">{spoken()}</p>
+      <div class="status-bar">
+        <Show when={status()} fallback={<span class="wordmark">OVERHEAD</span>}>
+          {(current) => (
+            <span class="chip glass">
+              <span class={{ accent: current().text === 'LOCKED' }} aria-hidden="true">
+                {current().mark}
+              </span>{' '}
+              {current().text}
+            </span>
+          )}
+        </Show>
+      </div>
+      <button
+        class="close glass"
+        type="button"
+        aria-label="Close"
+        ref={close}
+        onClick={() => props.onClose()}
+      >
         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18">
           <path d="M3 3l12 12M15 3L3 15" />
         </svg>
