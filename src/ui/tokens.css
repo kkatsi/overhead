@@ -24,6 +24,11 @@
     radial-gradient(circle, #1d2a52 0%, #121a33 70%, #0d1328 100%);
   --below-disc-shadow:
     inset 0 2px 6px rgba(255, 255, 255, 0.35), inset 0 -10px 24px rgba(0, 0, 0, 0.45);
+  --lens-shadow: 0 0 26px rgba(255, 77, 31, 0.45), 0 14px 30px rgba(0, 0, 0, 0.35);
+  --lens-shade:
+    inset 0 3px 8px rgba(255, 255, 255, 0.55), inset 0 -14px 28px rgba(0, 0, 0, 0.35),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+  --lens-day: rgba(255, 255, 255, 0.22);
   --iss-wing-night: rgba(120, 145, 220, 0.45);
   --iss-wing-day: #16224d;
   --iss-seam: rgba(255, 255, 255, 0.8);
@@ -89,6 +94,8 @@
   --glass-tint-sheet: rgba(18, 23, 40, 0.82);
   --glass-border: rgba(255, 255, 255, 0.16);
   --glass-filter: blur(18px) saturate(160%);
+  --glass-solid: rgb(22, 28, 48);
+  --glass-solid-sheet: rgb(18, 23, 40);
   --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 12px 32px rgba(0, 0, 0, 0.35);
 
   --sheet-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 -12px 40px rgba(0, 0, 0, 0.45);
@@ -609,6 +616,12 @@ button {
   background: var(--navy);
 }
 
+.camera.lensless {
+  --glass-tint: var(--glass-solid);
+  --glass-tint-sheet: var(--glass-solid-sheet);
+  --glass-filter: none;
+}
+
 .camera.drawn {
   background: var(--sky-night);
 }
@@ -627,6 +640,36 @@ button {
 
 .camera .overlay {
   fill: none;
+}
+
+.camera .lens {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 140px;
+  height: 140px;
+  overflow: clip;
+  border-radius: var(--radius-round);
+  box-shadow: var(--lens-shadow);
+}
+
+.camera .lens canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Above the picture, where the shadow of the lens itself would be hidden. */
+.camera .lens::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: var(--lens-shade);
+}
+
+.camera.day .lens::after {
+  background: var(--lens-day);
 }
 
 .camera .aim {
@@ -1048,6 +1091,14 @@ dd {
 
 .sheet.dragging {
   transition: none;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-tint: var(--glass-solid);
+    --glass-tint-sheet: var(--glass-solid-sheet);
+    --glass-filter: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

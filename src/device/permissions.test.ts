@@ -30,7 +30,7 @@ afterEach(() => vi.unstubAllGlobals())
 test('grants everything, with the rear camera and a 10 s location timeout', async () => {
   expect(await requestAll()).toEqual({ camera: stream, location: position, motion: true })
   expect(getUserMedia).toHaveBeenCalledWith({
-    video: { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1440 } },
+    video: { facingMode: 'environment', width: { ideal: 1440 }, height: { ideal: 1080 } },
   })
   expect(getCurrentPosition.mock.calls[0][2]).toEqual({ timeout: 10_000 })
 })
@@ -115,7 +115,7 @@ test('a missing geolocation API gives null', async () => {
   expect(await askLocation()).toBeNull()
 })
 
-const SIZE = { width: { ideal: 1920 }, height: { ideal: 1440 } }
+const SIZE = { width: { ideal: 1440 }, height: { ideal: 1080 } }
 const REAR = { video: { facingMode: 'environment', ...SIZE } }
 
 function cameraStream(label: string) {

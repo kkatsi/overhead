@@ -33,8 +33,11 @@ async function attempt<T, F>(request: () => Promise<T>, refused: F): Promise<T |
   }
 }
 
-/** 4:3, because the projection assumes the picture's long side is never cropped. */
-const SIZE = { width: { ideal: 1920 }, height: { ideal: 1440 } }
+/**
+ * 4:3, because the projection assumes the picture's long side is never cropped. At 1920 × 1440 an
+ * iPhone sends HDR, and Safari gives the lens its raw values, which look too light.
+ */
+const SIZE = { width: { ideal: 1440 }, height: { ideal: 1080 } }
 
 async function requestCamera(): Promise<MediaStream> {
   const openRear = () =>
