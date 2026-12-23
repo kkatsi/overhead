@@ -16,6 +16,7 @@ import { formatDistance, formatSpeed } from './format'
 import { cardContent } from './guidance'
 import { IssIcon } from './iss-icon'
 import { calloutPlace, cardFits, edgePoint, trailPoints, type Target } from './overlay'
+import { VideoSheet } from './video'
 
 export type AppContext = {
   satrec: SatRec
@@ -98,6 +99,7 @@ function createVideo(): HTMLVideoElement {
 export function Camera(props: AppContext & { onClose: () => void }) {
   let root!: HTMLDivElement
   let close!: HTMLButtonElement
+  let videoButton!: HTMLButtonElement
   let cardBox: HTMLDivElement | undefined
   const video = createVideo()
   const [size, setSize] = createSignal({ w: innerWidth, h: innerHeight })
@@ -107,6 +109,7 @@ export function Camera(props: AppContext & { onClose: () => void }) {
   const [corner, setCorner] = createSignal<{ left: number; top: number } | null>(null)
   /** Null until the phone reports where it points. */
   const [frame, setFrame] = createSignal<ReturnType<typeof computeFrame> | null>(null)
+  const [sheetOpen, setSheetOpen] = createSignal(false)
 
   const aim = () => aimPoint(size().w, size().h)
   const onScreen = () => {
@@ -157,11 +160,18 @@ export function Camera(props: AppContext & { onClose: () => void }) {
     return frame()?.view.locked ? { mark: '●', text: 'LOCKED' } : null
   })
 
-  /** In landscape, a tall card reaches up beside the status, which then moves left. */
-  const statusRoom = () => {
+  /** In landscape, a tall card reaches up beside the status and the video button, which then move left. */
+  const cardRoom = () => {
     const card = corner()
     if (!card || size().w <= size().h || card.top > close.offsetTop + close.offsetHeight + 8) return
     return `${size().w - card.left + 8}px`
+  }
+
+  function closeSheet() {
+    setSheetOpen(false)
+    flush()
+    // The dialog gives the focus back by itself, but Safari never focused the tapped button.
+    videoButton.focus()
   }
 
   let measured = ''
@@ -183,12 +193,20 @@ export function Camera(props: AppContext & { onClose: () => void }) {
   onSettled(() => {
     close.focus()
     const { camera } = props.grants
-    if (camera) {
-      video.srcObject = camera
+    const play = () => {
       video.play().catch(() => {
         // Closing the view stops the playback before it starts.
       })
     }
+    if (camera) {
+      video.srcObject = camera
+      play()
+    }
+    /** A phone may pause the camera while another tab is open. */
+    function resume() {
+      if (camera && video.paused && document.visibilityState === 'visible') play()
+    }
+    document.addEventListener('visibilitychange', resume)
 
     const forecast = createForecast(props.satrec, props.obs)
     let heading: Heading | null = null
@@ -203,7 +221,7 @@ export function Camera(props: AppContext & { onClose: () => void }) {
         unlockedAt ??= time
         return
       }
-      if (unlockedAt !== null && time - unlockedAt >= REARM_MS) navigator.vibrate?.(30)
+      if (unlockedAt !== null && time - unlockedAt >= REARM_MS && !sheetOpen()) navigator.vibrate?.(30)
       unlockedAt = null
     }
 
@@ -228,12 +246,17 @@ export function Camera(props: AppContext & { onClose: () => void }) {
     return () => {
       cancelAnimationFrame(request)
       stopOrientation()
+      document.removeEventListener('visibilitychange', resume)
       camera?.getTracks().forEach((track) => track.stop())
     }
   })
 
   return (
-    <div class={['camera', { day: day(), drawn: drawn() }]} ref={root}>
+    <div
+      class={['camera', { day: day(), drawn: drawn() }]}
+      style={{ '--card-room': cardRoom() }}
+      ref={root}
+    >
       {video}
       <svg class="overlay" aria-hidden="true">
         <Show when={!frame()?.view.locked}>
@@ -318,7 +341,7 @@ export function Camera(props: AppContext & { onClose: () => void }) {
         )}
       </Show>
       <p class="spoken" role="status">{spoken()}</p>
-      <div class="status-bar" style={{ '--status-room': statusRoom() }}>
+      <div class="status-bar">
         <Show when={status()} fallback={<span class="wordmark">OVERHEAD</span>}>
           {(current) => (
             <span class="chip glass">
@@ -335,7 +358,7 @@ export function Camera(props: AppContext & { onClose: () => void }) {
         </Show>
       </div>
       <button
-        class="close glass"
+        class="close icon-button glass"
         type="button"
         aria-label="Close"
         ref={close}
@@ -345,6 +368,22 @@ export function Camera(props: AppContext & { onClose: () => void }) {
           <path d="M3 3l12 12M15 3L3 15" />
         </svg>
       </button>
+      <button
+        class="video-button icon-button glass"
+        type="button"
+        aria-label="Live video from the ISS"
+        aria-haspopup="dialog"
+        ref={videoButton}
+        onClick={() => setSheetOpen(true)}
+      >
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20">
+          <rect x="2" y="5" width="11" height="10" rx="2" />
+          <path d="M13 9l5-3v8l-5-3z" />
+        </svg>
+      </button>
+      <Show when={sheetOpen()}>
+        <VideoSheet satrec={props.satrec} clock={props.clock} onClose={closeSheet} />
+      </Show>
     </div>
   )
 }

@@ -56,11 +56,42 @@
     rgba(9, 12, 22, 0.91) 380px
   );
 
+  --video-night:
+    radial-gradient(1.5px 1.5px at 22% 70%, #ffcf7a 60%, transparent),
+    radial-gradient(1px 1px at 26% 74%, #ffcf7a 60%, transparent),
+    radial-gradient(1.5px 1.5px at 58% 78%, #ffcf7a 60%, transparent),
+    radial-gradient(1px 1px at 62% 82%, #ffd98f 60%, transparent),
+    radial-gradient(1px 1px at 74% 72%, #ffcf7a 60%, transparent),
+    radial-gradient(
+      140% 90% at 50% 150%,
+      #0d1a2e 0%,
+      #0a1424 55%,
+      #1b3d6b 58%,
+      rgba(27, 61, 107, 0) 62%
+    );
+  --video-day:
+    radial-gradient(20% 3% at 30% 80%, rgba(255, 255, 255, 0.75), transparent),
+    radial-gradient(14% 2.5% at 44% 86%, rgba(255, 255, 255, 0.6), transparent),
+    radial-gradient(22% 3% at 66% 77%, rgba(255, 255, 255, 0.7), transparent),
+    radial-gradient(16% 3% at 80% 92%, rgba(255, 255, 255, 0.6), transparent),
+    radial-gradient(
+      140% 150% at 50% 150%,
+      #1b4f8a 0%,
+      #2464a8 48%,
+      #5b9bd3 56%,
+      #cfe6fa 58%,
+      rgba(91, 155, 211, 0) 62%
+    );
+  --video-space: #03050a;
+  --badge-tint: rgba(0, 0, 0, 0.55);
+
   --glass-tint: rgba(22, 28, 48, 0.78);
   --glass-tint-sheet: rgba(18, 23, 40, 0.82);
   --glass-border: rgba(255, 255, 255, 0.16);
   --glass-filter: blur(18px) saturate(160%);
   --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 12px 32px rgba(0, 0, 0, 0.35);
+
+  --sheet-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 -12px 40px rgba(0, 0, 0, 0.45);
 
   --radius-card: 28px;
   --radius-chip: 16px;
@@ -82,6 +113,7 @@
   --font-value-large: 18px;
   --font-value-tight: 13px;
   --font-note: 13px;
+  --font-sentence: 16px;
 }
 
 * {
@@ -599,10 +631,13 @@ button {
   left: 0;
   right: 0;
   display: grid;
-  /* Centred, but never closer than 8 px to Close or 16 px to the edge. */
+  /* Centred, but never closer than 8 px to the buttons. */
   grid-template-columns:
     minmax(max(76px, env(safe-area-inset-left) + 69px), 1fr) minmax(0, auto)
-    minmax(max(16px, env(safe-area-inset-right), var(--status-room, 0px)), 1fr);
+    minmax(
+      max(76px, env(safe-area-inset-right) + 69px, var(--card-room, 0px) + 56px),
+      1fr
+    );
   align-items: center;
   min-height: var(--icon-button-size);
   pointer-events: none;
@@ -741,7 +776,8 @@ dd {
 }
 
 /* Starts at the top. */
-.next-pass .share {
+.next-pass .share,
+.countdown .share {
   stroke: var(--accent);
   stroke-linecap: round;
   transform: rotate(-90deg);
@@ -749,10 +785,22 @@ dd {
 }
 
 /* On the boards, 56 px down with a 47 px status bar, and 60 px in beside a 47 px notch. */
-.camera .close {
+.camera .close,
+.camera .video-button {
   position: absolute;
   top: max(20px, env(safe-area-inset-top) + 9px);
+}
+
+.camera .close {
   left: max(20px, env(safe-area-inset-left) + 13px);
+}
+
+.camera .video-button {
+  right: max(20px, env(safe-area-inset-right) + 13px, var(--card-room, 0px));
+}
+
+.icon-button {
+  flex: none;
   display: grid;
   place-items: center;
   width: var(--icon-button-size);
@@ -762,9 +810,124 @@ dd {
   cursor: pointer;
 }
 
-.camera .close svg {
+.icon-button svg {
   fill: none;
   stroke: currentColor;
   stroke-width: 1.6px;
   stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sheet {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: 480px;
+  height: 640px;
+  max-height: 100dvh;
+  margin: 0 auto;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--glass-tint-sheet);
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  box-shadow: var(--sheet-shadow);
+  color: var(--text);
+}
+
+.sheet::backdrop {
+  background: none;
+}
+
+.sheet-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-height: 100%;
+  padding: 24px 20px max(32px, env(safe-area-inset-bottom));
+}
+
+.sheet-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.sheet-label {
+  color: var(--muted);
+  font-size: var(--font-small);
+  letter-spacing: 0.06em;
+}
+
+.sheet h2 {
+  margin-top: 6px;
+  font-size: var(--font-card);
+  font-weight: 500;
+}
+
+.sheet-frame {
+  flex: none;
+  aspect-ratio: 16 / 10;
+  padding: 12px;
+  border: 1px solid var(--card-rule);
+  border-radius: var(--radius-chip);
+  background-color: var(--video-space);
+  background-image: var(--video-day);
+  /* Otherwise the drawing starts again under the border. */
+  background-origin: border-box;
+}
+
+.sheet-frame.night {
+  background-image: var(--video-night);
+}
+
+.sheet-frame span {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: var(--radius-chip);
+  background: var(--badge-tint);
+  font-size: var(--font-small);
+  letter-spacing: 0.06em;
+}
+
+.sheet-side {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: var(--font-sentence);
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.countdown {
+  flex: none;
+  fill: none;
+  stroke: var(--countdown-track);
+  stroke-width: 3px;
+}
+
+.countdown text {
+  fill: var(--text);
+  stroke: none;
+  font-size: var(--font-small);
+  font-weight: 400;
+}
+
+.sheet-note {
+  color: var(--muted);
+  font-size: var(--font-small);
+  font-weight: 300;
+  line-height: 1.6;
+}
+
+.sheet .button {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: auto;
+  font-size: var(--font-note);
+  font-weight: 400;
+  text-decoration: none;
 }
