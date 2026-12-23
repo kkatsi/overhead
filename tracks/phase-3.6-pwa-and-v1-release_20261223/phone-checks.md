@@ -28,4 +28,4 @@ So the failure did not repeat. Its cause is not proved: a wrong compass directio
 
 ## Glass lens on the Android phone, with `?target=0,10`
 
-Open.
+2026-12-23, Kostas: "lens looks right on android". He was asked to look at the size, an unbroken straight edge and the colours. No screenshot.
