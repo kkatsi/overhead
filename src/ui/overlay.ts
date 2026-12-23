@@ -14,6 +14,7 @@ const CALLOUT = { width: 158, height: 57 }
 const PREVIEW_REACH_MS = 30 * 86_400_000
 
 type Corner = { left: number; top: number }
+type Size = { w: number; h: number }
 
 export type Target = { azDeg: number; elDeg: number }
 
@@ -104,4 +105,22 @@ export function cardFits(card: Corner, w: number, h: number, withCallout: boolea
 /** May cover the lower part of the ring, but not the dot at the aim point. */
 export function calibrateFits(card: Corner, w: number, h: number): boolean {
   return card.top >= (w <= h ? aimPoint(w, h).y + 12 : 12)
+}
+
+/** Where a screen point lies in the camera picture (0 to 1), and how far one CSS px reaches there. */
+export function lensUv(
+  point: { x: number; y: number },
+  video: Size,
+  screen: Size,
+): { u: number; v: number; du: number; dv: number } {
+  // The video element uses object-fit: cover, centred.
+  const scale = Math.max(screen.w / video.w, screen.h / video.h)
+  const du = 1 / (video.w * scale)
+  const dv = 1 / (video.h * scale)
+  return {
+    u: 0.5 + (point.x - screen.w / 2) * du,
+    v: 0.5 + (point.y - screen.h / 2) * dv,
+    du,
+    dv,
+  }
 }
