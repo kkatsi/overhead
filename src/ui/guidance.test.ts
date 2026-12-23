@@ -41,6 +41,7 @@ const VISIBLE: CardInput = {
   visibleUntil: after(3 * MINUTE + 12_000),
   turn: null,
   landscape: false,
+  camera: true,
 }
 const DAYLIGHT: CardInput = {
   ...VISIBLE,
@@ -91,6 +92,7 @@ test.each([
     readouts: [{ label: 'TURN', value: '48° →' }, { label: 'TILT', value: '34° ↑' }, DISTANCE],
     next: null,
     note: null,
+    cameraNote: null,
     spoken: headline,
   })
 })
@@ -111,6 +113,7 @@ test.each([
     ],
     next: null,
     note: null,
+    cameraNote: null,
     spoken: headline,
   })
 })
@@ -153,6 +156,7 @@ test.each([
     readouts: [DISTANCE, { label: 'ANGLE', value: '34° up' }, VISIBLE_FOR],
     next: null,
     note: null,
+    cameraNote: null,
     spoken: `${headline} Look up.`,
   })
 })
@@ -167,7 +171,14 @@ test.each([
   ['shadow', SHADOW, "It's over Libya, in Earth's shadow."],
   ['shadow, no place', { ...SHADOW, place: null }, "It's up, in Earth's shadow."],
 ])('not visible: %s', (_case, input, headline) => {
-  const content = { headline, accent: null, readouts: HIGH, note: null, spoken: headline }
+  const content = {
+    headline,
+    accent: null,
+    readouts: HIGH,
+    note: null,
+    cameraNote: null,
+    spoken: headline,
+  }
   expect(card(input)).toEqual({ ...content, next: NEXT })
   expect(card({ ...input, landscape: true })).toEqual({ ...content, next: NEXT })
   expect(card({ ...input, pass: null })).toEqual({ ...content, next: NO_NEXT })
@@ -177,7 +188,14 @@ test.each([
   ['Chile', "It's over Chile, 11,620 km beneath your feet.", "It's over Chile, below the horizon."],
   [null, "It's 11,620 km beneath your feet.", "It's below the horizon."],
 ])('below, over %s', (place, headline, spoken) => {
-  const content = { headline, accent: null, readouts: RISES, note: null, spoken }
+  const content = {
+    headline,
+    accent: null,
+    readouts: RISES,
+    note: null,
+    cameraNote: null,
+    spoken,
+  }
   expect(card({ ...BELOW, place })).toEqual({ ...content, next: NEXT })
   expect(card({ ...BELOW, place, pass: null })).toEqual({ ...content, next: NO_NEXT })
 })
@@ -197,6 +215,7 @@ test.each([
     ],
     next: null,
     note: "Its orbit doesn't come far enough north or south. You can still find it below the horizon.",
+    cameraNote: null,
     spoken: headline,
   })
 })
@@ -269,4 +288,37 @@ test.each([
 test.each([75, 90])('an elevation of %s needs no compass point', (elDeg) => {
   expect(howHigh(elDeg)).toBe('almost straight up')
   expect(directions(48, elDeg).headline).toBe('Look almost straight up.')
+})
+
+const CAMERA_NOTE = "The camera is off, so you're seeing a drawn sky. The arrow still works."
+
+test.each([
+  ['Greece', 34, "It's above Greece, a third of the way up."],
+  [null, 34, "It's in your sky, a third of the way up."],
+  ['Greece', 80, "It's above Greece, almost straight up."],
+])('without a camera, a visible ISS over %s at %s° has only a sentence and the note', (place, elDeg, headline) => {
+  const content = cardContent({ ...VISIBLE, place, iss: issAt(706, elDeg), camera: false }, 'en-GB')
+  expect(content).toEqual({
+    headline,
+    accent: null,
+    readouts: [],
+    next: null,
+    note: null,
+    cameraNote: CAMERA_NOTE,
+    spoken: headline,
+  })
+})
+
+test.each([
+  ['daylight', DAYLIGHT],
+  ['shadow', SHADOW],
+  ['below', BELOW],
+  ['never rises', { ...BELOW, rise: null }],
+  ['searching', { ...VISIBLE, turn: { turnDeg: 48, tiltDeg: 34 } }],
+])('without a camera, the card for %s only gains the note', (_case, input) => {
+  expect(cardContent({ ...input, camera: false }, 'en-GB')).toEqual({
+    ...cardContent(input, 'en-GB'),
+    cameraNote: CAMERA_NOTE,
+  })
+  expect(cardContent(input, 'en-GB').cameraNote).toBeNull()
 })

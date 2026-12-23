@@ -94,6 +94,9 @@ export function calloutPlace(w: number, h: number): Corner & { dot: { x: number;
 export function cardFits(card: Corner, w: number, h: number, withCallout: boolean): boolean {
   const aim = aimPoint(w, h)
   const callout = calloutPlace(w, h)
-  if (w <= h) return card.top >= (withCallout ? callout.top + CALLOUT.height : aim.y + LOCKED_REACH_PX)
-  return card.top >= 12 && card.left >= (withCallout ? callout.left + CALLOUT.width : aim.x + LOCKED_REACH_PX)
+  if (w <= h) {
+    return card.top >= (withCallout ? callout.top + CALLOUT.height : aim.y + LOCKED_REACH_PX)
+  }
+  const clear = withCallout ? callout.left + CALLOUT.width : aim.x + LOCKED_REACH_PX
+  return card.top >= 12 && card.left >= clear
 }

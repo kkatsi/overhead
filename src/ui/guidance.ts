@@ -5,6 +5,7 @@ import { formatCountdown, formatDistance, formatWait, formatWhen } from './forma
 
 const SEARCHED_MS = 10 * 86_400_000
 const MIN_SPOKEN_DEG = 5
+const CAMERA_NOTE = "The camera is off, so you're seeing a drawn sky. The arrow still works."
 const COMPASS = [
   ['north', 'N'],
   ['north-east', 'NE'],
@@ -28,6 +29,7 @@ export type CardInput = {
   /** Null while the ISS is on screen, and before the first compass reading. */
   turn: { turnDeg: number; tiltDeg: number } | null
   landscape: boolean
+  camera: boolean
 }
 
 export type Readout = { label: string; value: string }
@@ -40,11 +42,17 @@ export type CardContent = {
   /** `share` is the part of the ring that is filled. */
   next: { value: string; share: number | null } | null
   note: string | null
+  cameraNote: string | null
   /** The headline without live numbers, for screen readers. */
   spoken: string
 }
 
 export function cardContent(input: CardInput, locale: string): CardContent {
+  const content = modeContent(input, locale)
+  return input.camera ? content : { ...content, cameraNote: CAMERA_NOTE }
+}
+
+function modeContent(input: CardInput, locale: string): CardContent {
   const { mode, notVisibleReason, iss, now, place, pass, rise, visibleUntil, turn, landscape } = input
   const distance = formatDistance(iss.rangeKm, locale)
   const distanceReadout = { label: 'DISTANCE', value: distance }
@@ -64,7 +72,9 @@ export function cardContent(input: CardInput, locale: string): CardContent {
   }
 
   if (mode === 'visible') {
-    const headline = place ? `It's above ${place}.` : "It's in your sky."
+    const where = place ? `It's above ${place}` : "It's in your sky"
+    if (!input.camera) return plainCard(`${where}, ${howHigh(iss.elDeg)}.`, [])
+    const headline = `${where}.`
     const accent = 'Look up.'
     const readouts = landscape ? [distanceReadout] : [distanceReadout, angleReadout]
     if (visibleUntil) {
@@ -125,7 +135,7 @@ export function howHigh(elDeg: number): string {
 }
 
 function plainCard(headline: string, readouts: Readout[]): CardContent {
-  return { headline, accent: null, readouts, next: null, note: null, spoken: headline }
+  return { headline, accent: null, readouts, next: null, note: null, cameraNote: null, spoken: headline }
 }
 
 function degrees(deg: number): string {

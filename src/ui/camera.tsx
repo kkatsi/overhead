@@ -34,9 +34,10 @@ const REARM_MS = 1000
 
 /** From the boards' card to the smallest one. */
 const FITS = [
-  { tight: false, callout: true },
-  { tight: true, callout: true },
-  { tight: true, callout: false },
+  { tight: false, callout: true, cameraNote: true },
+  { tight: true, callout: true, cameraNote: true },
+  { tight: true, callout: false, cameraNote: true },
+  { tight: true, callout: false, cameraNote: false },
 ]
 
 /** What is known without a compass. */
@@ -134,15 +135,21 @@ export function Camera(props: AppContext & { onClose: () => void }) {
       detail: below ? 'through the Earth' : formatSpeed(speedKmS, locale),
     }
   }
-  const day = () => sky()?.notVisibleReason === 'daylight'
+  const drawn = () => !props.grants.camera
+  /** The drawn sky is always the night one. */
+  const day = () => !drawn() && sky()?.notVisibleReason === 'daylight'
   const card = createMemo(() => {
     const current = sky()
     if (!current || props.debugTarget) return null
     const turn = offScreen() ? frame()!.turn : null
-    return cardContent({ ...current, turn, landscape: size().w > size().h }, navigator.language)
+    return cardContent(
+      { ...current, turn, landscape: size().w > size().h, camera: !drawn() },
+      navigator.language,
+    )
   })
   const spoken = createMemo(() => card()?.spoken)
   const status = createMemo(() => {
+    if (drawn()) return { mark: null, text: 'NO CAMERA · DRAWN SKY' }
     const mode = sky()?.mode
     if (offScreen()) return null
     if (mode === 'below') return { mark: '↓', text: 'BELOW THE HORIZON' }
@@ -226,7 +233,7 @@ export function Camera(props: AppContext & { onClose: () => void }) {
   })
 
   return (
-    <div class={['camera', { day: day() }]} ref={root}>
+    <div class={['camera', { day: day(), drawn: drawn() }]} ref={root}>
       {video}
       <svg class="overlay" aria-hidden="true">
         <Show when={!frame()?.view.locked}>
@@ -301,15 +308,28 @@ export function Camera(props: AppContext & { onClose: () => void }) {
           </div>
         )}
       </Show>
-      <Show when={card()}>{(content) => <Card content={content()} tight={fit().tight} ref={(box) => (cardBox = box)} />}</Show>
+      <Show when={card()}>
+        {(content) => (
+          <Card
+            content={content()}
+            tight={fit().tight}
+            cameraNote={fit().cameraNote}
+            ref={(box) => (cardBox = box)}
+          />
+        )}
+      </Show>
       <p class="spoken" role="status">{spoken()}</p>
       <div class="status-bar" style={{ '--status-room': statusRoom() }}>
         <Show when={status()} fallback={<span class="wordmark">OVERHEAD</span>}>
           {(current) => (
             <span class="chip glass">
-              <span class={{ accent: current().text === 'LOCKED' }} aria-hidden="true">
-                {current().mark}
-              </span>{' '}
+              <Show when={current().mark}>
+                {(mark) => (
+                  <span class={{ accent: current().text === 'LOCKED' }} aria-hidden="true">
+                    {mark()}{' '}
+                  </span>
+                )}
+              </Show>
               {current().text}
             </span>
           )}

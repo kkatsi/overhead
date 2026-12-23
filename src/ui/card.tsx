@@ -4,6 +4,7 @@ import type { CardContent } from './guidance'
 export function Card(props: {
   content: CardContent
   tight: boolean
+  cameraNote: boolean
   ref: (box: HTMLDivElement) => void
 }) {
   return (
@@ -19,18 +20,25 @@ export function Card(props: {
           )}
         </Show>
       </p>
-      <dl class="readouts" style={{ '--columns': props.content.readouts.length }}>
-        <For each={props.content.readouts} keyed={false}>
-          {(readout) => (
-            <div>
-              <dt>{readout().label}</dt>
-              <dd>{readout().value}</dd>
-            </div>
-          )}
-        </For>
-      </dl>
+      <Show when={props.content.readouts.length}>
+        {(columns) => (
+          <dl class="readouts" style={{ '--columns': columns() }}>
+            <For each={props.content.readouts} keyed={false}>
+              {(readout) => (
+                <div>
+                  <dt>{readout().label}</dt>
+                  <dd>{readout().value}</dd>
+                </div>
+              )}
+            </For>
+          </dl>
+        )}
+      </Show>
       <Show when={props.content.next}>{(next) => <NextPass next={next()} />}</Show>
       <Show when={props.content.note}>{(note) => <p class="card-note">{note()}</p>}</Show>
+      <Show when={props.cameraNote && props.content.cameraNote}>
+        {(note) => <p class="card-note camera-note">{note()}</p>}
+      </Show>
     </div>
   )
 }

@@ -418,6 +418,10 @@ button {
   background: var(--navy);
 }
 
+.camera.drawn {
+  background: var(--sky-night);
+}
+
 .camera video,
 .camera .overlay {
   position: absolute;
@@ -675,6 +679,12 @@ dd {
   line-height: 1.6;
 }
 
+/* Closer to the text above it than the parts of the card are to each other. */
+.camera-note {
+  margin-top: -6px;
+  font-size: var(--font-small);
+}
+
 .next-pass {
   display: flex;
   align-items: center;
@@ -712,6 +722,10 @@ dd {
 
 .card.tight .card-headline {
   font-size: var(--font-card-tight);
+}
+
+.card.tight .camera-note {
+  margin-top: 0;
 }
 
 .card.tight .next-pass {

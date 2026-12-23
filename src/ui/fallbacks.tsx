@@ -97,8 +97,9 @@ export function NoMotion(props: AppContext & { onRetry: () => void }) {
   function look(forecast: ReturnType<typeof createForecast>) {
     const sky = computeSky(props)
     const { azDeg, elDeg } = sky.iss
+    const known = forecast(sky.now, sky.iss, sky.mode, props.places)
     const { next, note } = cardContent(
-      { ...sky, ...forecast(sky.now, sky.iss, sky.mode, props.places), turn: null, landscape: false },
+      { ...sky, ...known, turn: null, landscape: false, camera: true },
       navigator.language,
     )
     return { azDeg, elDeg, next, note, ...directions(azDeg, elDeg) }
