@@ -47,7 +47,7 @@ export function NoOrbit(props: { onRetry: () => void }) {
     <Screen chip="NO ORBIT DATA">
       <div class="screen-text">
         <Headline>Can't get the ISS orbit right now.</Headline>
-        <p>Check your connection.</p>
+        <p>Check your connection. After one successful visit, the app also works offline.</p>
         <button class="button" type="button" onClick={() => props.onRetry()}>
           Try again
         </button>

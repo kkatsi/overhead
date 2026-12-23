@@ -33,7 +33,7 @@ const [screen, setScreen] = createSignal<
 >('start')
 /** Until it is clear whether this is a computer. */
 const [checking, setChecking] = createSignal(window.matchMedia('(pointer: fine)').matches)
-/** Undefined on a phone, which never downloads it. */
+/** Undefined on a phone, which never runs it. */
 let Desktop: typeof import('./ui/desktop').Desktop | undefined
 const [onDesktop, setOnDesktop] = createSignal(false)
 const [found, setFound] = createSignal<Omit<AppContext, 'places'> | null>(null)
@@ -218,3 +218,7 @@ chooseView()
 setInterval(() => {
   if (screen() === 'start') refresh()
 }, 1000)
+if (import.meta.env.PROD) {
+  // Without it, the app only needs a connection to open.
+  navigator.serviceWorker?.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => {})
+}
