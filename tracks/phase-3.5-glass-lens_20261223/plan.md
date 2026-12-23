@@ -1,7 +1,6 @@
 # Plan: 3.5 Glass lens
 
-Paths are relative to the worktree root. Rules, optics and interfaces: `spec.md`. Tasks 2.1 to 2.3 assume the recommended answers to its
-Open questions.
+Paths are relative to the worktree root. Rules, optics and interfaces: `spec.md`. No question is open.
 
 Tasks with a test file start with the failing test. Before 1.2 and 2.2, load the `design-taste-frontend` skill, read the shared
 `../tasks/lessons.md` that `CLAUDE.md` points to (relative to the main checkout, not to this worktree), and read `node_modules/solid-js/CHEATSHEET.md`. The approved boards win over the skill's
@@ -21,15 +20,15 @@ answer, location and clock, and synthetic orientation events. The fake camera pl
 
 - [ ] **2.1** `createFrameWatch`, test first. Files: `src/state/frame-watch.ts` (new), `src/state/frame-watch.test.ts` (new). Proof: `npm test -- src/state/frame-watch.test.ts` passes (AC-2) · blocked-by: none · AFK
 - [ ] **2.2** Turn the lens off for `?nolens`, reduced transparency, a lost context and slow frames, without counting frames while the video sheet is open. Files: `src/ui/lens.ts`, `src/ui/camera.tsx`, `src/main.tsx`. Proof: in headless Chrome, AC-6 holds case by case: the media feature is emulated, the context is lost with `WEBGL_lose_context`, and the script slows the frames. Slow frames behind the open sheet leave the lens on; `npm test` and `npm run typecheck` exit 0 · blocked-by: 1.2, 2.1 · AFK
-- [ ] **2.3** Solid dark panels without blur for reduced transparency. Files: `src/ui/tokens.css`. Proof: in headless Chrome with the media feature emulated, AC-7 holds by computed styles for the card, chip, buttons, video sheet and calibration card, and nothing changes without it; AC-9 holds over all states; `npm run build` exits 0 · blocked-by: 1.2 · AFK
+- [ ] **2.3** Solid dark panels without blur in every fallback case: a mark on the root element of `Camera`, and the media query for reduced transparency on all screens. Files: `src/ui/camera.tsx`, `src/ui/tokens.css`. Proof: in headless Chrome, AC-7 holds case by case, by computed styles for the card, chip, buttons, video sheet and calibration card, and nothing changes while the lens works; AC-9 holds over all states of 1.2, 2.2 and this task; `npm test`, `npm run typecheck` and `npm run build` exit 0 · blocked-by: 2.2 · AFK
 
 ## Phase 3: Documents
 
-- [ ] **3.1** Update the documents with the answers and corrections from `spec.md`. Plan: Task 15. Product spec: the lens fallback. Roadmap: row 3.5 is marked `✅ *Done {date} (track phase-3.5-glass-lens_20261223)*`, and its "Done when" says that reduced transparency is proved in Chrome, because Safari doesn't support it. Files: `docs/superpowers/plans/2026-12-22-overhead.md`, `docs/superpowers/specs/2026-12-22-overhead-design.md`, `prd/README.md`. Proof: `git diff origin/main -- docs prd` changes only those places; `npm test`, `npm run typecheck` and `npm run build` exit 0 · blocked-by: 2.2, 2.3 · AFK
+- [ ] **3.1** Update the documents with the answers and corrections from `spec.md`. Plan: Task 15. Product spec: the lens fallback. Roadmap: row 3.5 is marked `✅ *Done {date} (track phase-3.5-glass-lens_20261223)*`, and its "Done when" says that two fallbacks are proved in headless Chrome: reduced transparency, which Safari doesn't support, and slow frames, which only the iPhone's Low Power Mode may show on a phone (AC-11). Files: `docs/superpowers/plans/2026-12-22-overhead.md`, `docs/superpowers/specs/2026-12-22-overhead-design.md`, `prd/README.md`. Proof: `git diff origin/main -- docs prd` changes only those places; `npm test`, `npm run typecheck` and `npm run build` exit 0 · blocked-by: 2.3 · AFK
 
 ## Ship and after
 
 - `/ship-track` pushes the branch and opens the pull request, with the JS size before and after.
-- `/verify-track`: Kostas checks AC-10 and AC-11 on both phones, and tunes the bend at the rim (Open question 3). The iPhone's Low Power Mode should
-  show the slow-frame fallback after 2 s.
+- `/verify-track`: Kostas checks AC-10 and AC-11 on both phones, and tunes the bend at the rim (Decision 3). Also
+  look for a transparency setting on the Android phone, and try it if there is one.
 - After merge, the camera view on `https://kkatsi.github.io/overhead/` shows the lens.

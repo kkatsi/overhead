@@ -26,7 +26,8 @@ Proved in headless Chrome with a grid picture as the fake camera, a faked orbit,
 5. **AC-5** There is no lens below the horizon, without a camera, while the ISS is off screen, or while the calibration hint shows. The view then looks as it does now.
 6. **AC-6** The plain ring shows, without an error, in each of these cases: `?nolens`, reduced transparency, no WebGL, a lost WebGL context, and under
    45 fps for 2 s. After a lost context or slow frames it stays plain until the camera view is opened again.
-7. **AC-7** With reduced transparency, the glass panels are solid dark and have no blur (Open question 1).
+7. **AC-7** In every case of AC-6, the glass panels of the camera view are solid dark and have no blur, also in the video sheet and the calibration
+   card. With reduced transparency, so are the panels on every other screen. While the lens works, no panel changes.
 8. **AC-8** Opening and closing the camera view 20 times leaves no WebGL context behind: the lens still draws, and Chrome logs no
    "Too many active WebGL contexts" warning.
 9. **AC-9** No uncaught error and no Solid warning on the dev server in any state above. `npm test`, `npm run typecheck` and
@@ -36,7 +37,9 @@ Proved by hand before merge, on the iPhone and the Android phone:
 
 10. **AC-10** With `?target=0,10`, a straight edge that passes through the ring's centre, such as a door frame, stays straight and unbroken through the lens, in
     portrait and landscape. The lens does not lag or shake against the ring, and its colours match the picture around it.
-11. **AC-11** The lens stays on for a minute of normal use with Low Power Mode off, and `?nolens` shows the plain ring.
+11. **AC-11** On both phones, the lens stays on for a minute of normal use with power saving off, and `?nolens` shows the plain ring and solid panels.
+    On the iPhone in Low Power Mode, both also appear after about 2 s. If the lens stays on there, Safari no longer limits the frame rate: then the pull
+    request says that slow frames are proved in Chrome only, and nothing else changes.
 
 ## Findings, 2026-12-23
 
@@ -77,7 +80,7 @@ of `.icon.below`.
 - For a point at distance `d` from the centre (0 to 1 at the rim), the lens shows the picture from distance
   `d × mix(1/1.3, 1, smoothstep(0.7, 1, d))`, in the same direction. So the middle is magnified 1.3× evenly, and at the rim the picture
   meets its surroundings without a step.
-- 1.3 is from the source. 0.7 and the rim are starting values (Open question 3).
+- 1.3 is from the source. 0.7 and the rim are starting values (Decision 3).
 - `lensUv` uses the element's size and the video's `videoWidth` and `videoHeight`, read every frame, because both change when the phone turns.
 - Beyond the edge of the picture, its last pixels repeat.
 
@@ -93,6 +96,9 @@ of `.icon.below`.
 **Fallback**
 - `?nolens`, reduced transparency and missing WebGL are read once, when the camera view opens.
 - Frames count only while the lens is drawn and the video sheet is closed: NASA's player may slow the page, and that is not the lens's fault.
+- Whenever the plain ring replaces a lens that could not be used, `Camera` marks its root element, and that mark makes its panels solid. Reduced transparency
+  does the same through its media query, on every screen. Both set the same glass tokens.
+- Without a camera there is no lens to replace, so the panels stay glass, unless reduced transparency is on.
 - Any pause in counting starts a new 2 s window. So does a gap of more than 500 ms between two frames, because the page was hidden.
 
 ## Corrections to the source plan
@@ -107,6 +113,8 @@ of `.icon.below`.
 
 - The browser hands WebGL its newest camera frame, which can be one frame ahead of or behind the one on screen. During a fast turn, the lens may differ slightly from its surroundings.
 - Headless Chrome draws WebGL on the processor. It proves the geometry and the fallback, not the speed. Only the phones prove that (AC-11).
+- Slow frames on the Android phone, and reduced transparency on both phones, are proved in headless Chrome only. No way to slow the Android down on purpose is
+  planned, and it is unknown whether an Android setting makes Chrome report reduced transparency.
 
 ## Out of scope
 
@@ -119,14 +127,13 @@ of `.icon.below`.
 
 None: the repo has no `e2e/` folder.
 
-## Open questions
+## Decisions
 
-All are for Kostas.
+Answered by Kostas on 2026-12-23, during `/fix-review` pass 1, by choosing options. No question is open.
 
-1. **Should reduced transparency also make the panels solid?** The roadmap row names only the lens. The product spec asks for "solid dark panels and a plain ring".
-   **Recommended: yes.** It is a few lines of CSS, and a plain ring beside blurred panels would only half respect the setting. AC-7 depends on this.
-2. **Is it fine that an iPhone in Low Power Mode shows the plain ring?** **Recommended: yes.** The page can't tell a saving phone from a slow one, and less work suits a
-   phone that saves power. The alternative is to compare against the frame rate without the lens, which needs more code and more tuning.
-3. **How strong should the bend at the rim be?** The source gives no value. **Recommended: start with "Optics", then tune it on the phones during `/verify-track`.** The
-   picture then meets its surroundings at the rim, which also makes a misaligned lens easy to see. A stronger bend looks more like glass, but breaks lines at the rim.
-4. **After slow frames, may the lens come back by itself?** **Recommended: no, only when the camera view is opened again.** Otherwise it could blink on and off.
+1. **Solid dark panels in all three fallback cases,** as the product spec says: "Fallback: solid dark panels and a plain ring when WebGL
+   is unavailable, the browser reports reduced transparency, or the lens drops frames." A lost context and `?nolens` count as WebGL being unavailable
+   (not from Kostas).
+2. **An iPhone in Low Power Mode may show the plain ring.** The page can't tell a saving phone from a slow one.
+3. **The bend at the rim starts as in "Optics",** where the picture meets its surroundings without a step. Kostas tunes it on the phones during `/verify-track`.
+4. **After slow frames the lens does not come back by itself,** only when the camera view is opened again.
