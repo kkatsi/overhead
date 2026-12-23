@@ -50,6 +50,9 @@ Proved by hand before merge, on the iPhone and the Android phone:
 - **Safari caps animation at 30 fps in Low Power Mode,** on purpose
   ([WebKit bug 215745](https://bugs.webkit.org/show_bug.cgi?id=215745), from 2020; not checked on a current iPhone). The 45 fps rule then removes the lens after
   2 s, however fast the lens is. That is also an easy way to see the fallback on the iPhone.
+- **The camera size decides whether an iPhone sends HDR.** Added during `/verify-track`, measured on Kostas's iPhone. At 1920 × 1440, the size of 3.2, the
+  picture is HDR (HLG, BT.2020). Safari shows it correctly in the video, but gives WebGL the raw values, so the lens was too light: 88 of 255 against 48
+  around it in a screenshot. At 1440 × 1080 and five other sizes the picture is not HDR. So the app now asks for 1440 × 1080, which is also 4:3.
 - Before this track, `npm test` passes 389 tests, and the main JS file is 102.64 kB (41.66 kB compressed).
 
 ## Interfaces
