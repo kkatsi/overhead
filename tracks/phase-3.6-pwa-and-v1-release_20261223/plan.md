@@ -17,7 +17,7 @@ interception. "Network off" means that the server is stopped too. Stop only the 
 ## Phase 2: The app can be installed
 
 - [x] **2.1** Draw the icon as SVG and render the PNG files from it with headless Chrome. Files: `design/icon.svg` (new), `public/icons/icon-192.png`, `public/icons/icon-512.png`, `public/icons/maskable-512.png`, `public/icons/apple-touch-icon.png` (all new). Proof: `file public/icons/*` shows the right sizes; a preview picture outside the repo shows each at home screen size, with the round crop and the rounded square · blocked-by: none · AFK
-- [ ] **2.2** Manifest and page head. Files: `public/manifest.webmanifest` (new), `index.html`. Proof: in headless Chrome, AC-7 holds, and AC-1 and AC-3 still hold with the manifest and icons in the list; `npm test` and `npm run build` exit 0 · blocked-by: 1.2, 2.1 · AFK
+- [x] **2.2** Manifest and page head. Files: `public/manifest.webmanifest` (new), `index.html`. Proof: in headless Chrome, AC-7 holds, and AC-1 and AC-3 still hold with the manifest and icons in the list; `npm test` and `npm run build` exit 0 · blocked-by: 1.2, 2.1 · AFK
 - [ ] **2.3** Kostas approves the icon from the preview of 2.1, or says what to change. After a change, `npm run build` runs again. Files: those of 2.1, and `tracks/phase-3.6-pwa-and-v1-release_20261223/state.md`. Proof: his words in `state.md` (AC-11) · blocked-by: 2.1 · HITL
 
 ## Phase 3: Phone checks and README
