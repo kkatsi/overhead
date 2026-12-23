@@ -27,7 +27,7 @@ Proved in headless Chrome with a grid picture as the fake camera, a faked orbit,
 6. **AC-6** The plain ring shows, without an error, in each of these cases: `?nolens`, reduced transparency, no WebGL, a lost WebGL context, and under
    45 fps for 2 s. After a lost context or slow frames it stays plain until the camera view is opened again.
 7. **AC-7** In every case of AC-6, the glass panels of the camera view are solid dark and have no blur, also in the video sheet and the calibration
-   card. With reduced transparency, so are the panels on every other screen. While the lens works, no panel changes.
+   card. With reduced transparency, so are the panels on every other screen. While the lens works, or waits for the first camera picture, no panel changes.
 8. **AC-8** Opening and closing the camera view 20 times leaves no WebGL context behind: the lens still draws, and Chrome logs no
    "Too many active WebGL contexts" warning.
 9. **AC-9** No uncaught error and no Solid warning on the dev server in any state above. `npm test`, `npm run typecheck` and
@@ -38,8 +38,8 @@ Proved by hand before merge, on the iPhone and the Android phone:
 10. **AC-10** With `?target=0,10`, a straight edge that passes through the ring's centre, such as a door frame, stays straight and unbroken through the lens, in
     portrait and landscape. The lens does not lag or shake against the ring, and its colours match the picture around it.
 11. **AC-11** On both phones, the lens stays on for a minute of normal use with power saving off, and `?nolens` shows the plain ring and solid panels.
-    On the iPhone in Low Power Mode, both also appear after about 2 s. If the lens stays on there, Safari no longer limits the frame rate: then the pull
-    request says that slow frames are proved in Chrome only, and nothing else changes.
+    On the iPhone in Low Power Mode, both also appear after about 2 s. If the lens stays on there, the frame rate is measured on the iPhone through Safari's remote
+    inspector. Below 45 fps, this criterion fails. At 45 fps or more, the pull request says that slow frames are proved in Chrome only.
 
 ## Findings, 2026-12-23
 
@@ -64,7 +64,7 @@ function lensUv(point: { x: number; y: number }, video: Size, screen: Size): { u
 function createFrameWatch(): { update(counting: boolean, time: number): boolean }
 
 // src/ui/lens.ts (new), with its shader in src/ui/lens.frag (new, imported with `?raw`)
-/** Null when WebGL is unavailable. `draw` returns false when there is nothing to show: no picture yet, or a lost context. */
+/** Null when WebGL is unavailable. `draw` returns false while there is no camera picture yet. It does not report a lost context: `Camera` listens for that. */
 function createLens(video: HTMLVideoElement, canvas: HTMLCanvasElement):
   { draw(x: number, y: number, w: number, h: number): boolean; dispose(): void } | null
 
@@ -96,6 +96,9 @@ of `.icon.below`.
 **Fallback**
 - `?nolens`, reduced transparency and missing WebGL are read once, when the camera view opens.
 - Frames count only while the lens is drawn and the video sheet is closed: NASA's player may slow the page, and that is not the lens's fault.
+- Waiting for the first camera picture is not a fallback: the ring is plain until then, the panels stay glass, and the lens appears with the picture.
+- `Camera` listens for `webglcontextlost` on its canvas. That event ends the lens until the view is opened again. Closing the view frees the
+  context on purpose, so the listener is removed first.
 - Whenever the plain ring replaces a lens that could not be used, `Camera` marks its root element, and that mark makes its panels solid. Reduced transparency
   does the same through its media query, on every screen. Both set the same glass tokens.
 - Without a camera there is no lens to replace, so the panels stay glass, unless reduced transparency is on.
