@@ -47,6 +47,13 @@ export type CardContent = {
   spoken: string
 }
 
+export type VideoContent = {
+  badge: string
+  sentence: string
+  /** `share` is the part of the night that has passed. */
+  countdown: { minutes: number; share: number } | null
+}
+
 export function cardContent(input: CardInput, locale: string): CardContent {
   const content = modeContent(input, locale)
   return input.camera ? content : { ...content, cameraNote: CAMERA_NOTE }
@@ -132,6 +139,28 @@ export function howHigh(elDeg: number): string {
   if (elDeg < 53) return 'halfway up'
   if (elDeg < 75) return 'two thirds of the way up'
   return 'almost straight up'
+}
+
+/** `night` is null on the day side. */
+export function videoContent(night: { start: Date; end: Date } | null, now: Date): VideoContent {
+  if (!night) {
+    return {
+      badge: 'DAY SIDE · DRAWING',
+      sentence: "It's on the day side. Its camera can see Earth in daylight.",
+      countdown: null,
+    }
+  }
+  const start = night.start.getTime()
+  const end = night.end.getTime()
+  const minutes = Math.max(1, Math.ceil((end - now.getTime()) / 60_000))
+  return {
+    badge: 'NIGHT SIDE · DRAWING',
+    sentence: `It's on the night side. Daylight returns in ${minutes} ${minutes === 1 ? 'minute' : 'minutes'}.`,
+    countdown: {
+      minutes,
+      share: Math.min(1, Math.max(0, (now.getTime() - start) / (end - start))),
+    },
+  }
 }
 
 function plainCard(headline: string, readouts: Readout[]): CardContent {

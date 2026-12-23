@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import type { IssState } from '../orbit/types'
-import { cardContent, directions, howHigh, type CardInput } from './guidance'
+import { cardContent, directions, howHigh, videoContent, type CardInput } from './guidance'
 
 const MINUTE = 60_000
 const HOUR = 60 * MINUTE
@@ -321,4 +321,28 @@ test.each([
     cameraNote: CAMERA_NOTE,
   })
   expect(cardContent(input, 'en-GB').cameraNote).toBeNull()
+})
+
+test.each([
+  ['before the start', -MINUTE, 37, 0, '37 minutes'],
+  ['at the start', 0, 36, 0, '36 minutes'],
+  ['in the middle', 18 * MINUTE, 18, 0.5, '18 minutes'],
+  ['part of a minute later', 18 * MINUTE + 1, 18, 0.5, '18 minutes'],
+  ['with a minute left', 35 * MINUTE, 1, 35 / 36, '1 minute'],
+  ['at the end', 36 * MINUTE, 1, 1, '1 minute'],
+  ['after the end', 38 * MINUTE, 1, 1, '1 minute'],
+])('the video on the night side, %s', (_case, passed, minutes, share, words) => {
+  expect(videoContent({ start: NOW, end: after(36 * MINUTE) }, after(passed))).toEqual({
+    badge: 'NIGHT SIDE · DRAWING',
+    sentence: `It's on the night side. Daylight returns in ${words}.`,
+    countdown: { minutes, share: expect.closeTo(share, 5) },
+  })
+})
+
+test('the video on the day side has no countdown', () => {
+  expect(videoContent(null, NOW)).toEqual({
+    badge: 'DAY SIDE · DRAWING',
+    sentence: "It's on the day side. Its camera can see Earth in daylight.",
+    countdown: null,
+  })
 })
