@@ -94,6 +94,8 @@
   --glass-tint-sheet: rgba(18, 23, 40, 0.82);
   --glass-border: rgba(255, 255, 255, 0.16);
   --glass-filter: blur(18px) saturate(160%);
+  --glass-solid: rgb(22, 28, 48);
+  --glass-solid-sheet: rgb(18, 23, 40);
   --glass-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 12px 32px rgba(0, 0, 0, 0.35);
 
   --sheet-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 -12px 40px rgba(0, 0, 0, 0.45);
@@ -614,6 +616,12 @@ button {
   background: var(--navy);
 }
 
+.camera.lensless {
+  --glass-tint: var(--glass-solid);
+  --glass-tint-sheet: var(--glass-solid-sheet);
+  --glass-filter: none;
+}
+
 .camera.drawn {
   background: var(--sky-night);
 }
@@ -1083,6 +1091,14 @@ dd {
 
 .sheet.dragging {
   transition: none;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass-tint: var(--glass-solid);
+    --glass-tint-sheet: var(--glass-solid-sheet);
+    --glass-filter: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

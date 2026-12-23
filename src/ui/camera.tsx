@@ -129,6 +129,8 @@ export function Camera(props: AppContext & { onClose: () => void }) {
   const [frame, setFrame] = createSignal<ReturnType<typeof computeFrame> | null>(null)
   /** Where the glass lens is drawn. Null while the plain ring shows. */
   const [lensAt, setLensAt] = createSignal<Point | null>(null)
+  /** The camera shows, but the lens can't be used. */
+  const [lensless, setLensless] = createSignal(false)
   const [sheetOpen, setSheetOpen] = createSignal(false)
   const calibrateHint = createCalibrateHint()
   const [hintDue, setHintDue] = createSignal(false)
@@ -276,14 +278,19 @@ export function Camera(props: AppContext & { onClose: () => void }) {
     const wanted = props.lens && !matchMedia('(prefers-reduced-transparency: reduce)').matches
     let lens = camera && wanted ? createLens(video, lensCanvas) : null
     const frameWatch = createFrameWatch()
-    /** For good: a lens that comes and goes would be worse than none. */
-    function dropLens() {
+    setLensless(camera !== null && lens === null)
+    function freeLens() {
       // Freeing the context fires the same event.
-      lensCanvas.removeEventListener('webglcontextlost', dropLens)
+      lensCanvas.removeEventListener('webglcontextlost', giveUpLens)
       lens?.dispose()
       lens = null
     }
-    lensCanvas.addEventListener('webglcontextlost', dropLens)
+    /** For good: a lens that comes and goes would be worse than none. */
+    function giveUpLens() {
+      freeLens()
+      setLensless(true)
+    }
+    lensCanvas.addEventListener('webglcontextlost', giveUpLens)
 
     const forecast = createForecast(props.satrec, props.obs)
     let heading: Heading | null = null
@@ -321,7 +328,7 @@ export function Camera(props: AppContext & { onClose: () => void }) {
       const shown = inSky && lens?.draw(x, y, w, h)
       // A player in the sheet may slow the page, which is not the fault of the lens.
       const tooSlow = frameWatch.update(Boolean(shown) && !sheetOpen(), time)
-      if (tooSlow) dropLens()
+      if (tooSlow && lens) giveUpLens()
       setLensAt(shown && !tooSlow ? { x, y } : null)
       flush()
       showHint(calibrateHint.update(next.view.showCalibrate, time))
@@ -333,14 +340,14 @@ export function Camera(props: AppContext & { onClose: () => void }) {
       cancelAnimationFrame(request)
       stopOrientation()
       document.removeEventListener('visibilitychange', resumeCamera)
-      dropLens()
+      freeLens()
       camera?.getTracks().forEach((track) => track.stop())
     }
   })
 
   return (
     <div
-      class={['camera', { day: day(), drawn: drawn() }]}
+      class={['camera', { day: day(), drawn: drawn(), lensless: lensless() }]}
       style={{ '--card-room': cardRoom() }}
       ref={root}
     >
