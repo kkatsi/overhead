@@ -20,7 +20,7 @@ processes the script started.
 ## Phase 2: The calibration hint
 
 - [x] **2.1** `createCalibrateHint`, test first. Files: `src/state/calibrate.ts` (new), `src/state/calibrate.test.ts`. Proof: `npm test -- src/state/calibrate.test.ts` passes (AC-3) · blocked-by: none · AFK
-- [ ] **2.2** Build `Calibrate` and show it in `Camera`: the ring and dot, the chip, everything else hidden, the announcement, the wait while the sheet is open, the focus on Close when the video button or "Skip for now" goes, and the smaller card on short and landscape screens. Files: `src/ui/calibrate.tsx` (new), `src/ui/camera.tsx`, `src/ui/tokens.css`. Proof: in headless Chrome, AC-10, AC-11, AC-18, the last sentence of AC-7 and the calibration part of AC-9 hold, an event without an accuracy never shows the hint, and a compass that turns poor behind the open sheet shows it only after the sheet closes; `npm test`, `npm run typecheck` and `npm run build` exit 0 · blocked-by: 1.3, 2.1 · AFK
+- [x] **2.2** Build `Calibrate` and show it in `Camera`: the ring and dot, the chip, everything else hidden, the announcement, the wait while the sheet is open, the focus on Close when the video button or "Skip for now" goes, and the smaller card on short and landscape screens. Files: `src/ui/calibrate.tsx` (new), `src/ui/camera.tsx`, `src/ui/tokens.css`. Proof: in headless Chrome, AC-10, AC-11, AC-18, the last sentence of AC-7 and the calibration part of AC-9 hold, an event without an accuracy never shows the hint, and a compass that turns poor behind the open sheet shows it only after the sheet closes; `npm test`, `npm run typecheck` and `npm run build` exit 0 · blocked-by: 1.3, 2.1 · AFK
 
 ## Phase 3: The desktop page
 

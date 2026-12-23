@@ -488,6 +488,18 @@ button {
   opacity: 0.85;
 }
 
+.camera .unsure {
+  stroke: var(--accent);
+  stroke-width: 2px;
+  stroke-dasharray: 2 12;
+  opacity: 0.7;
+}
+
+.camera .unsure .dot {
+  fill: var(--text);
+  stroke: none;
+}
+
 .camera .trail {
   stroke: var(--trail-night);
   stroke-width: 1.2px;
@@ -714,6 +726,25 @@ dd {
   font-size: var(--font-note);
   font-weight: 300;
   line-height: 1.6;
+}
+
+.card .button {
+  flex: none;
+  font-size: var(--font-note);
+  font-weight: 400;
+}
+
+.figure-8 {
+  align-self: center;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2px;
+}
+
+.figure-8 path {
+  stroke: var(--trail-night);
+  stroke-width: 1.5px;
+  stroke-dasharray: 3 6;
 }
 
 /* Closer to the text above it than the parts of the card are to each other. */

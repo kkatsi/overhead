@@ -9,13 +9,15 @@ import { issState } from '../orbit/iss'
 import type { Places } from '../orbit/places'
 import { isIssSunlit, isSkyDark } from '../orbit/sun'
 import type { Observer } from '../orbit/types'
+import { createCalibrateHint } from '../state/calibrate'
 import { aimPoint, deriveView, LENS_RADIUS_PX, modeOf, type View } from '../state/view'
+import { Calibrate, CALIBRATE_SPOKEN } from './calibrate'
 import { CameraNote, Card } from './card'
 import { createForecast, type Forecast } from './forecast'
 import { formatDistance, formatSpeed } from './format'
 import { cardContent } from './guidance'
 import { IssIcon } from './iss-icon'
-import { calloutPlace, cardFits, edgePoint, trailPoints, type Target } from './overlay'
+import { calibrateFits, calloutPlace, cardFits, edgePoint, trailPoints, type Target } from './overlay'
 import { VideoSheet } from './video'
 
 export type AppContext = {
@@ -39,6 +41,12 @@ const FITS = [
   { tight: true, callout: true, cameraNote: true },
   { tight: true, callout: false, cameraNote: true },
   { tight: true, callout: false, cameraNote: false },
+]
+
+const CALIBRATE_FITS = [
+  { figure: true, tight: false },
+  { figure: false, tight: false },
+  { figure: false, tight: true },
 ]
 
 /** What is known without a compass. */
@@ -66,7 +74,7 @@ function computeFrame(
     : trailPoints(satrec, obs, pose, now, w, h).filter(
         ({ x, y }) => Math.hypot(x - projection.x, y - projection.y) > LENS_RADIUS_PX,
       )
-  return { iss, projection, view, trail, turn: turnAndTilt(iss, pose) }
+  return { iss, projection, view, trail, turn: turnAndTilt(iss, pose), accuracyDeg }
 }
 
 function iconLabel({ mode, notVisibleReason }: View): string {
@@ -110,20 +118,28 @@ export function Camera(props: AppContext & { onClose: () => void }) {
   /** Null until the phone reports where it points. */
   const [frame, setFrame] = createSignal<ReturnType<typeof computeFrame> | null>(null)
   const [sheetOpen, setSheetOpen] = createSignal(false)
+  const calibrateHint = createCalibrateHint()
+  const [hintDue, setHintDue] = createSignal(false)
+  const [calibrateFit, setCalibrateFit] = createSignal(CALIBRATE_FITS[0]!)
+
+  /** Hides everything that depends on the compass. */
+  const calibrating = () => hintDue() && !sheetOpen()
 
   const aim = () => aimPoint(size().w, size().h)
+  /** Null too while the compass can't be trusted. */
+  const aimed = () => (calibrating() ? null : frame())
   const onScreen = () => {
-    const current = frame()
+    const current = aimed()
     return current?.projection.onScreen ? current : null
   }
   const offScreen = () => {
-    const current = frame()
+    const current = aimed()
     if (!current || current.projection.onScreen) return null
     const angleDeg = current.projection.edgeAngleDeg
     return { angleDeg, ...edgePoint(angleDeg, size().w, size().h, corner()) }
   }
   const callout = () => {
-    const current = frame()
+    const current = aimed()
     if (!current?.view.locked || props.debugTarget || !fit().callout) return null
     const { left, top, dot } = calloutPlace(size().w, size().h)
     const place = size().w > size().h ? { left: `${left}px` } : { right: '16px' }
@@ -143,15 +159,21 @@ export function Camera(props: AppContext & { onClose: () => void }) {
   const day = () => !drawn() && sky()?.notVisibleReason === 'daylight'
   const card = createMemo(() => {
     const current = sky()
-    if (!current || props.debugTarget) return null
+    if (!current || props.debugTarget || calibrating()) return null
     const turn = offScreen() ? frame()!.turn : null
     return cardContent(
       { ...current, turn, landscape: size().w > size().h, camera: !drawn() },
       navigator.language,
     )
   })
-  const spoken = createMemo(() => card()?.spoken)
+  const spoken = createMemo(() => (calibrating() ? CALIBRATE_SPOKEN : card()?.spoken))
   const status = createMemo(() => {
+    if (calibrating()) {
+      const accuracyDeg = frame()?.accuracyDeg ?? Infinity
+      const text =
+        accuracyDeg === Infinity ? 'COMPASS UNSURE' : `± ${Math.round(accuracyDeg)}° UNSURE`
+      return { mark: null, text }
+    }
     if (drawn()) return { mark: null, text: 'NO CAMERA · DRAWN SKY' }
     const mode = sky()?.mode
     if (offScreen()) return null
@@ -171,22 +193,49 @@ export function Camera(props: AppContext & { onClose: () => void }) {
     setSheetOpen(false)
     flush()
     // The dialog gives the focus back by itself, but Safari never focused the tapped button.
-    videoButton.focus()
+    const target = videoButton.isConnected ? videoButton : close
+    target.focus()
+  }
+
+  /** The hint takes away the video button, and later its own button. */
+  function showHint(due: boolean) {
+    if (due === hintDue()) return
+    const focused = document.activeElement
+    setHintDue(due)
+    flush()
+    if (!focused?.isConnected) close.focus()
+  }
+
+  function skipHint() {
+    calibrateHint.skip()
+    showHint(false)
+  }
+
+  function measureCard(box: HTMLDivElement) {
+    const { offsetLeft: left, offsetTop: top } = box
+    setCorner({ left, top })
+    return { left, top }
   }
 
   let measured = ''
   function fitCard(w: number, h: number) {
-    const content = card()
+    const content = calibrating() ? 'calibrate' : card()
     if (!content || !cardBox) return
     const key = JSON.stringify([w, h, content])
     if (key === measured) return
     measured = key
+    if (calibrating()) {
+      for (const option of CALIBRATE_FITS) {
+        setCalibrateFit(option)
+        flush()
+        if (calibrateFits(measureCard(cardBox), w, h)) return
+      }
+      return
+    }
     for (const option of FITS) {
       setFit(option)
       flush()
-      const { offsetLeft: left, offsetTop: top } = cardBox
-      setCorner({ left, top })
-      if (cardFits({ left, top }, w, h, option.callout && !offScreen())) return
+      if (cardFits(measureCard(cardBox), w, h, option.callout && !offScreen())) return
     }
   }
 
@@ -217,11 +266,12 @@ export function Camera(props: AppContext & { onClose: () => void }) {
     let unlockedAt: number | null = -Infinity
     /** Compass noise at the edge of the lock area must not make the phone buzz over and over. */
     function pulseOnLock(locked: boolean, time: number) {
+      const hidden = sheetOpen() || calibrating()
       if (!locked) {
         unlockedAt ??= time
         return
       }
-      if (unlockedAt !== null && time - unlockedAt >= REARM_MS && !sheetOpen()) navigator.vibrate?.(30)
+      if (unlockedAt !== null && time - unlockedAt >= REARM_MS && !hidden) navigator.vibrate?.(30)
       unlockedAt = null
     }
 
@@ -239,6 +289,7 @@ export function Camera(props: AppContext & { onClose: () => void }) {
       const next = computeFrame(props, current, heading, w, h)
       setFrame(next)
       flush()
+      showHint(calibrateHint.update(next.view.showCalibrate, time))
       fitCard(w, h)
       pulseOnLock(next.view.locked, time)
     })
@@ -259,7 +310,13 @@ export function Camera(props: AppContext & { onClose: () => void }) {
     >
       {video}
       <svg class="overlay" aria-hidden="true">
-        <Show when={!frame()?.view.locked}>
+        <Show when={calibrating()}>
+          <g class="unsure" transform={`translate(${aim().x} ${aim().y})`}>
+            <circle r="150" />
+            <circle class="dot" r="4" />
+          </g>
+        </Show>
+        <Show when={!calibrating() && !frame()?.view.locked}>
           <g class="aim" transform={`translate(${aim().x} ${aim().y})`}>
             <circle r="22" />
             <path d="M0 -30v12M0 18v12M-30 0h12M18 0h12" />
@@ -340,6 +397,9 @@ export function Camera(props: AppContext & { onClose: () => void }) {
           </Card>
         )}
       </Show>
+      <Show when={calibrating()}>
+        <Calibrate {...calibrateFit()} ref={(box) => (cardBox = box)} onSkip={skipHint} />
+      </Show>
       <p class="spoken" role="status">{spoken()}</p>
       <div class="status-bar">
         <Show when={status()} fallback={<span class="wordmark">OVERHEAD</span>}>
@@ -368,19 +428,21 @@ export function Camera(props: AppContext & { onClose: () => void }) {
           <path d="M3 3l12 12M15 3L3 15" />
         </svg>
       </button>
-      <button
-        class="video-button icon-button glass"
-        type="button"
-        aria-label="Live video from the ISS"
-        aria-haspopup="dialog"
-        ref={videoButton}
-        onClick={() => setSheetOpen(true)}
-      >
-        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20">
-          <rect x="2" y="5" width="11" height="10" rx="2" />
-          <path d="M13 9l5-3v8l-5-3z" />
-        </svg>
-      </button>
+      <Show when={!calibrating()}>
+        <button
+          class="video-button icon-button glass"
+          type="button"
+          aria-label="Live video from the ISS"
+          aria-haspopup="dialog"
+          ref={videoButton}
+          onClick={() => setSheetOpen(true)}
+        >
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20">
+            <rect x="2" y="5" width="11" height="10" rx="2" />
+            <path d="M13 9l5-3v8l-5-3z" />
+          </svg>
+        </button>
+      </Show>
       <Show when={sheetOpen()}>
         <VideoSheet satrec={props.satrec} clock={props.clock} onClose={closeSheet} />
       </Show>
