@@ -30,14 +30,14 @@ test('every step accepts its own position', () => {
 })
 
 test.each([
-  ['level, tilted up', 0, { elevationDeg: 20 }],
-  ['up, still level', 1, { elevationDeg: 5 }],
-  ['down, tilted up', 2, { elevationDeg: 30 }],
-  ['portrait, on its side', 0, { screenAngleDeg: 90 }],
-  ['top to the left, upright', 3, { screenAngleDeg: 0 }],
-  ['top to the right, but it is to the left', 6, { screenAngleDeg: 90 }],
-])('a wrong position is explained: %s', (_case, index, change) => {
-  expect(problem(STEPS[index]!, { ...GOOD[index]!, ...change })).toEqual(expect.any(String))
+  ['level, tilted up', 0, { elevationDeg: 20 }, 'Tilt down a little.'],
+  ['up, still level', 1, { elevationDeg: 5 }, 'Tilt up a little.'],
+  ['down, tilted up', 2, { elevationDeg: 30 }, 'Tilt down a little.'],
+  ['portrait, on its side', 0, { screenAngleDeg: 90 }, 'Hold the phone upright.'],
+  ['top to the left, upright', 3, { screenAngleDeg: 0 }, 'Turn the top of the phone to the left. Rotation lock must be off.'],
+  ['top to the right, but it is to the left', 6, { screenAngleDeg: 90 }, 'Turn the top of the phone to the right. Rotation lock must be off.'],
+])('a wrong position is explained: %s', (_case, index, change, text) => {
+  expect(problem(STEPS[index]!, { ...GOOD[index]!, ...change })).toBe(text)
 })
 
 test('a good run passes, also across north', () => {

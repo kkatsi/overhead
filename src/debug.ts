@@ -9,6 +9,7 @@ import {
   type CompassEvent,
 } from './device/orientation'
 import { requestAll } from './device/permissions'
+import './ui/tokens.css'
 
 const DEG = 180 / Math.PI
 

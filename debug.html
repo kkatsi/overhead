@@ -50,15 +50,15 @@
         font: 500 16px Unbounded, sans-serif;
       }
       button:disabled {
-        background: #1b2440;
-        color: #c3c9d6;
+        background: var(--button-off);
+        color: var(--muted);
       }
       #line {
         position: fixed;
         inset: 0 auto;
         width: 2px;
         margin-left: -1px;
-        background: #ff4d1f;
+        background: var(--accent);
       }
       #check {
         position: fixed;
@@ -69,14 +69,14 @@
         width: min(70%, 420px);
         margin: auto;
         padding: 16px;
-        border-radius: 28px;
-        background: #0e1220;
+        border-radius: var(--radius-card);
+        background: var(--navy);
         text-align: center;
       }
       #hint {
         min-height: 2.6em;
-        color: #c3c9d6;
-        font-size: 14px;
+        color: var(--muted);
+        font-size: var(--font-body);
       }
       #results {
         position: fixed;
@@ -84,7 +84,7 @@
         overflow: auto;
         padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) 24px
           max(24px, env(safe-area-inset-left));
-        background: #0e1220;
+        background: var(--navy);
       }
       #results h1 {
         font-size: 20px;
@@ -96,7 +96,7 @@
       }
       #results td {
         padding: 6px 0;
-        font-size: 14px;
+        font-size: var(--font-body);
       }
       #results td + td {
         text-align: end;
