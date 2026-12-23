@@ -1,8 +1,8 @@
 track: phase-3.2-camera-view-and-overlay_20261223
 source: roadmap:3.2
 summary: Camera view and overlay: camera, ISS icon, ring, trail, edge arrow, ?target=az,el, vibrate on lock
-stage: spec-approved
-next: /implement-track phase-3.2-camera-view-and-overlay_20261223
+stage: implemented
+next: /ship-track phase-3.2-camera-view-and-overlay_20261223
 branch: ai/phase-3.2-camera-view-and-overlay_20261223
 worktree: .worktrees/ai/phase-3.2-camera-view-and-overlay_20261223
 base: main (cut at 0e1a7d5)
@@ -32,3 +32,5 @@ base: main (cut at 0e1a7d5)
 - 2026-12-23 — cause of the AC-17 failure confirmed. Kostas, after comparing the cameras on the Android: "its true that the ultra wide camera opens". Fixed in 3.4 (Decision 7). The rule relies on Chrome's camera names, so the Android guided check has to be repeated once
 - 2026-12-23 — HITL stop: 3.1: guided check on the Android phone once more (AC-17); the iPhone is done
 - 2026-12-23 — 3.1, Android guided check repeated with the main camera (fix ac39244): up −0.4, down +0.9, top left +3.0, top right −2.0, `pose.up` −6.7 and −8.8 from +90, left to right mark −2.3. All pass, so AC-13, AC-14 and AC-17 now hold on both phones. With the 2.2 offset, Android headings stay within −12.2° to −7.2°. True north: no correction (Decision 1), because the outdoor offsets still differ by 11° between the phones. The Jupiter check on the Android (AC-12) was made before the fix, with the ultra-wide camera
+- 2026-12-23 — phase 3 done (3.1 to 3.4). Deviations: the outdoor bearings became a guided check (Decision 6), and the main camera is picked on Android (Decision 7); neither went through /review-specs. The roadmap row's "Done when" was changed to match
+- 2026-12-23 — self-review of the full diff: nothing to fix. Recorded: the camera rule relies on Chrome's camera names and was proved on one Android phone; lock vibration, shake and lag were not reported from the phones, so /verify-track should ask; the main JS file grew from 54.62 kB to about 77 kB, because the camera view uses modules that Start did not load

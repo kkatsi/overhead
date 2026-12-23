@@ -78,7 +78,7 @@ function IssIcon(props: { day: boolean; label: string }): JSX.Element   // Camer
 
 // src/ui/camera.tsx (new)
 type AppContext = { satrec: SatRec; obs: Observer; grants: Grants; debugTarget: Target | null }
-function Camera(props: AppContext): JSX.Element
+function Camera(props: AppContext & { onClose: () => void }): JSX.Element
 ```
 
 Reused as they are: `requestAll`, `startOrientation`, `issState`, `isSkyDark`, `isIssSunlit`, `enuFromAzEl`, `project`,
