@@ -1,8 +1,8 @@
 track: phase-3.5-glass-lens_20261223
 source: roadmap:3.5
 summary: Glass lens: WebGL lens, magnify 1.3×, refraction, fallback
-stage: spec-approved
-next: /implement-track phase-3.5-glass-lens_20261223
+stage: implemented
+next: /ship-track phase-3.5-glass-lens_20261223
 branch: ai/phase-3.5-glass-lens_20261223
 worktree: .worktrees/ai/phase-3.5-glass-lens_20261223
 base: main (cut at fc42b87)
@@ -18,3 +18,8 @@ base: main (cut at fc42b87)
 - 2026-12-23 — /fix-review pass 1: fixed B1 to B3 and C1; deferred none of them. Kostas answered all four open questions; recorded as Decisions 1 to 4 in `spec.md`. U1 and U2 can only be settled on the phones: AC-11 says what happens either way for U1, and U2 is a known limit with a check in /verify-track. Left as recorded: R1 and R3
 - 2026-12-23 — /review-specs pass 2 at 5c5dc8d: FAIL, 0 blockers, 2 corrections, 0 applied
 - 2026-12-23 — /fix-review pass 2: fixed C1 and C2 with the answers Kostas gave after pass 2; deferred none. Left as recorded: R1 to R3. U1 and U2 wait for the phones in /verify-track. These fixes get no third review, as Kostas chose ("Fix, then approve")
+- 2026-12-23 — phase 1 done (1.1, 1.2). 1.1 and 2.1 ran in subagents, the rest in the main session. Headless Chrome with a grid as the camera: AC-3 to AC-5, AC-8 and the "no WebGL" part of AC-6 hold. The picture in the lens is at most 0.5 px from where "Optics" puts it, in 12 cases. It was measured by shifting a prediction over the whole lens, not by single grid lines. The landscape checks used a screen angle of 0
+- 2026-12-23 — phase 2 done (2.1 to 2.3). AC-6, AC-7 and AC-9 hold, with slow frames made both by handed-out times and by a really busy page. Deviation: 2.2 did not need `src/ui/lens.ts`. `createFrameWatch` uses windows that follow each other, so slow frames that start in the middle of one are noticed after up to 4 s, not 2 s
+- 2026-12-23 — phase 3 done (3.1). `design-taste-frontend` is for company sites, so only its basics were used; the boards decided the look
+- 2026-12-23 — self-review of the full diff: 1 fixed, 3 recorded. Fixed: at a pixel ratio near 2.143 the canvas kept its default height. Recorded: the main JS file grew from 102.64 kB to 106.04 kB (43.24 kB compressed); the whole camera picture is sent to WebGL on every frame, also when the camera has no new one, which is the first thing to change if a phone is too slow; the headless check script hung once after its last check had passed, and did not in 4 more runs, cause unknown
+- 2026-12-23 — not checked: real phones, Safari, and the speed of the lens (AC-10, AC-11)
