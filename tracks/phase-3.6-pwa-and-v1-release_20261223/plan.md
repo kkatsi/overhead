@@ -12,7 +12,7 @@ interception. "Network off" means that the server is stopped too. Stop only the 
 ## Phase 1: The app opens offline
 
 - [x] **1.1** `offlineFiles` and `cacheName`, test first, then the service worker and the build step. Files: `scripts/build-sw.mjs` (new), `scripts/build-sw.test.mjs` (new), `scripts/sw.js` (new), `package.json`. Proof: `npm test -- scripts/build-sw.test.mjs` passes (AC-1, AC-2); `npm run build` writes `dist/sw.js` with the expected list · blocked-by: none · AFK
-- [ ] **1.2** Register the service worker in production builds, add the offline sentence to `NoOrbit`, and correct the comment that phones never download the desktop view. Files: `src/main.tsx`, `src/ui/fallbacks.tsx`. Proof: in headless Chrome, AC-3 to AC-6, AC-8 and AC-9 hold; `npm test`, `npm run typecheck` and `npm run build` exit 0 · blocked-by: 1.1 · AFK
+- [x] **1.2** Register the service worker in production builds, add the offline sentence to `NoOrbit`, and correct the comment that phones never download the desktop view. Files: `src/main.tsx`, `src/ui/fallbacks.tsx`. Proof: in headless Chrome, AC-3 to AC-6, AC-8 and AC-9 hold; `npm test`, `npm run typecheck` and `npm run build` exit 0 · blocked-by: 1.1 · AFK
 
 ## Phase 2: The app can be installed
 
