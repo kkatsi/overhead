@@ -78,8 +78,21 @@ function leaderPath(icon: Point, dot: Point): string {
   return `M${x} ${y}L${bend.x} ${bend.y}H${dot.x}`
 }
 
+/**
+ * Not written as JSX: Solid copies its elements from a template, and an iPhone plays the camera in
+ * such a copy without ever drawing it.
+ */
+function createVideo(): HTMLVideoElement {
+  const video = document.createElement('video')
+  video.autoplay = true
+  video.muted = true
+  video.playsInline = true
+  return video
+}
+
 export function Camera(props: AppContext & { onClose: () => void }) {
   let root!: HTMLDivElement
+  const video = createVideo()
   const [size, setSize] = createSignal({ w: innerWidth, h: innerHeight })
   /** Null until the phone reports where it points. */
   const [frame, setFrame] = createSignal<ReturnType<typeof computeFrame> | null>(null)
@@ -114,6 +127,13 @@ export function Camera(props: AppContext & { onClose: () => void }) {
 
   onSettled(() => {
     const { camera } = props.grants
+    if (camera) {
+      video.srcObject = camera
+      video.play().catch(() => {
+        // Closing the view stops the playback before it starts.
+      })
+    }
+
     let heading: Heading | null = null
     const stopOrientation = startOrientation((latest) => {
       heading = latest
@@ -149,15 +169,7 @@ export function Camera(props: AppContext & { onClose: () => void }) {
 
   return (
     <div class={['camera', { day: day() }]} ref={root}>
-      <video
-        autoplay
-        muted
-        playsinline
-        aria-hidden="true"
-        ref={(video) => {
-          video.srcObject = props.grants.camera
-        }}
-      />
+      {video}
       <svg class="overlay" aria-hidden="true">
         <Show when={!frame()?.view.locked}>
           <g class="aim" transform={`translate(${aim().x} ${aim().y})`}>
