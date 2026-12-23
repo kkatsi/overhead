@@ -4,7 +4,7 @@ Paths are relative to the worktree root. Rules, optics and interfaces: `spec.md`
 Open questions.
 
 Tasks with a test file start with the failing test. Before 1.2 and 2.2, load the `design-taste-frontend` skill, read the shared
-`tasks/lessons.md` that `CLAUDE.md` points to, and read `node_modules/solid-js/CHEATSHEET.md`. The approved boards win over the skill's
+`../tasks/lessons.md` that `CLAUDE.md` points to (relative to the main checkout, not to this worktree), and read `node_modules/solid-js/CHEATSHEET.md`. The approved boards win over the skill's
 own layout ideas.
 
 Browser checks run the dev server and headless Chrome from a throwaway script outside the repo, with a coarse pointer, a faked CelesTrak
