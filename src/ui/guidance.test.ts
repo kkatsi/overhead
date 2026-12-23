@@ -1,6 +1,14 @@
 import { expect, test } from 'vitest'
 import type { IssState } from '../orbit/types'
-import { cardContent, directions, howHigh, videoContent, type CardInput } from './guidance'
+import {
+  cardContent,
+  desktopContent,
+  directions,
+  howHigh,
+  videoContent,
+  type CardInput,
+  type DesktopInput,
+} from './guidance'
 
 const MINUTE = 60_000
 const HOUR = 60 * MINUTE
@@ -63,8 +71,9 @@ const NEVER_RISES: CardInput = { ...BELOW, iss: issAt(5385, -20), rise: null }
 const SEARCHING: CardInput = { ...VISIBLE, turn: { turnDeg: 48, tiltDeg: 34 } }
 const SEARCHING_DOWN: CardInput = { ...BELOW, turn: { turnDeg: -112, tiltDeg: -61 } }
 
-const NEXT = { value: 'Thu 19:42 · in 2d 7h', share: 55 / 240 }
-const NO_NEXT = { value: 'Not in the next 10 days', share: null }
+const NEXT_LABEL = 'NEXT TIME YOU CAN SEE IT'
+const NEXT = { label: NEXT_LABEL, value: 'Thu 19:42 · in 2d 7h', share: 55 / 240 }
+const NO_NEXT = { label: NEXT_LABEL, value: 'Not in the next 10 days', share: null }
 
 const DISTANCE = { label: 'DISTANCE', value: '706 km' }
 const VISIBLE_FOR = { label: 'VISIBLE', value: '3:12' }
@@ -345,4 +354,68 @@ test('the video on the day side has no countdown', () => {
     sentence: "It's on the day side. Its camera can see Earth in daylight.",
     countdown: null,
   })
+})
+
+const DESKTOP: DesktopInput = {
+  now: NOW,
+  place: 'Chile',
+  iss: { ...issAt(11_620, -41), azDeg: 212 },
+  sky: BELOW,
+}
+const SPEED = { label: 'SPEED', value: '27,600 km/h' }
+const FROM_YOU = [
+  { label: 'FROM YOU', value: 'SW · 212°' },
+  { label: 'ANGLE', value: '41° down' },
+  SPEED,
+]
+
+function desktop(change: Partial<DesktopInput>) {
+  return desktopContent({ ...DESKTOP, ...change }, 'en-GB')
+}
+
+test.each([
+  ['Chile', 'The space station is over Chile.'],
+  [null, 'Where is the space station right now?'],
+])('the desktop page, over %s', (place, headline) => {
+  expect(desktop({ place })).toEqual({ headline, readouts: FROM_YOU, next: NEXT, note: null })
+  expect(desktop({ place, sky: null })).toEqual({
+    headline,
+    readouts: [SPEED],
+    next: null,
+    note: null,
+  })
+})
+
+test.each([
+  ['daylight', DAYLIGHT],
+  ['shadow', SHADOW],
+  ['below', BELOW],
+])('the desktop page in %s shows the next pass, or that there is none', (_case, sky) => {
+  expect(desktop({ sky }).next).toEqual(NEXT)
+  expect(desktop({ sky: { ...sky, pass: null } }).next).toEqual(NO_NEXT)
+})
+
+test('the desktop page during a visible pass counts down to its end', () => {
+  const next = { label: 'YOU CAN SEE IT NOW', value: 'For another 3:12', share: null }
+  expect(desktop({ sky: VISIBLE })).toMatchObject({ readouts: FROM_YOU, next, note: null })
+  expect(desktop({ sky: { ...VISIBLE, visibleUntil: null } }).next).toBeNull()
+})
+
+test('the desktop page where the ISS never rises has only the note', () => {
+  expect(desktop({ sky: NEVER_RISES })).toMatchObject({
+    readouts: FROM_YOU,
+    next: null,
+    note: "Its orbit doesn't come far enough north or south. You can still find it below the horizon.",
+  })
+})
+
+test('the desktop page without an orbit has only a headline', () => {
+  const empty = {
+    headline: 'Where is the space station right now?',
+    readouts: [],
+    next: null,
+    note: null,
+  }
+  expect(desktop({ place: null, iss: null })).toEqual(empty)
+  expect(desktop({ place: null, iss: null, sky: null })).toEqual(empty)
 })
