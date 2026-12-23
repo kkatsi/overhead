@@ -30,7 +30,7 @@ Proved in headless Chrome with a fake camera, a faked orbit, location and clock,
    sample values and the video button (Decision 1).
 7. **AC-7** While the ISS is off screen, the card gives turn, tilt and distance, and they change as the phone moves. When
    it comes on screen, the card changes to the card of its mode.
-8. **AC-8** At 390 × 844, 390 × 664, 375 × 553, 320 × 600, 844 × 390 and 844 × 330, in every mode and with "the Democratic
+8. **AC-8** At 390 × 844, 390 × 664, 375 × 553, 320 × 600, 844 × 390, 844 × 330, 740 × 360 and 667 × 375, in every mode and with "the Democratic
    Republic of the Congo" as the place, with and without a camera: the card is fully on screen and does not cover the Close
    button, the chip, the solid ring while locked, the callout, or the edge arrow and its label. The chip is fully on screen
    and does not cover Close. The arrow and its label are fully on screen, and the arrow is on the target's side of the aim point.
@@ -48,7 +48,7 @@ Proved in headless Chrome with a fake camera, a faked orbit, location and clock,
 14. **AC-14** (`npm test`) `createForecast` runs the pass prediction at most once per minute, plus once when the mode changes, and
     looks up the place name at most once per second.
 15. **AC-15** `Loading`, `NoOrbit`, `NoLocation` and `NoMotion` move the focus to their headline when they appear, the camera view
-    to Close, and Start, when it comes back, to "Find the ISS". The first page load moves no focus. The camera view announces its
+    to Close, and Start, when it comes back, to "Find the ISS". Start's first appearance moves no focus. The camera view announces its
     spoken headline politely when the mode, the place or the direction words change, and not while only numbers change.
 16. **AC-16** No uncaught error and no Solid warning on the dev server, in any state above.
 
@@ -77,7 +77,8 @@ type CardContent = {
   accent: string | null       // the second sentence, only "Look up."
   readouts: Readout[]
   next: { value: string; share: number | null } | null   // share: the part of the ring that is filled
-  note: string | null
+  note: string | null         // the orbit explanation of board `NeverRises`
+  cameraNote: string | null   // "The camera is off, ...", without a camera
   spoken: string              // the headline without live numbers, for screen readers
 }
 function cardContent(input: CardInput, locale: string): CardContent   // the implementer defines CardInput
@@ -89,7 +90,7 @@ function createForecast(satrec: SatRec, obs: Observer): (now: Date, iss: IssStat
 
 // src/ui/overlay.ts: `#at=` and `#from=`; the arrow box now depends on the card
 function parsePreview(hash: string, now: Date): { at: Date | null; from: Observer | null }
-function edgePoint(edgeAngleDeg: number, w: number, h: number, cardTop: number | null): { x: number; y: number }
+function edgePoint(edgeAngleDeg: number, w: number, h: number, card: { left: number; top: number } | null): { x: number; y: number }
 
 // src/ui/card.tsx (new)
 function Card(props: { content: CardContent }): JSX.Element
@@ -118,16 +119,23 @@ Reused as they are: `placeName`, `nextVisiblePass`, `nextRise`, `formatDistance`
 - **Aim point,** portrait: y is the smaller of 0.427 h and h − 406. The lock area moves with it. On the shortest screens the ring
   may pass behind Close and the chip, which stay on top.
 - **When the card doesn't fit,** in this order, by its measured height: the tighter card (18 px headline, smaller gaps, padding and
-  margins), then no callout, then no camera note. The readouts and the next-pass block never go. It fits when it is fully on
+  margins), then no callout, then no camera note. The readouts, the next-pass block and the orbit
+  explanation of `NeverRises` never go. It fits when it is fully on
   screen and, in portrait, starts below the solid ring at its lowest locked place (140 px under the aim point) and below the
-  callout when that shows.
+  callout when that shows. In landscape it also stays clear of the ring at its rightmost locked place (140 px right of the aim
+  point) and of the callout.
+- **Landscape card margin:** 60 px on the right as on the board, less on narrow screens to keep the card 8 px clear of that
+  ring, but never under 16 px or the safe area.
 - **Arrow box,** portrait: its top is the smaller of 150 and the aim point's y − 32, and its bottom is 82 px above the card, which
-  leaves room for the label. Without a card it stays 0.63 h. Landscape stays as it is.
+  leaves room for the label. Without a card it stays 0.63 h. Landscape: its right side is
+  the smaller of 0.55 w and 40 px left of the card. The rest stays as it is.
 - **Chip position** in the camera view: centred on the screen, but at least 8 px right of Close and 16 px from the right edge. Text
   that is too wide wraps to a second line. In landscape it moves left as far as needed to stay 8 px clear of the card. 3.4
   makes room for the video button.
-- **Spoken headline:** a live region out of sight, separate from the visible headline. Below the horizon it says "It's over Chile,
-  below the horizon."; without a place, "It's below the horizon." In the other cases it is the visible headline.
+- **Spoken headline:** a live region out of sight, separate from the visible headline. Only the card of boards
+  `Below` and `NoPass` has a live number in its headline, so only there it differs: "It's over Chile, below the horizon.", or
+  without a place "It's below the horizon." Every other card speaks its visible headline, with the directions of
+  `SearchingDown` included.
 - **Drawn sky:** it is always the night one, and the day trail is the colour of its background. So without a camera the view
   never uses the day colours.
 - **`?target`** hides the card, as it already hides the callout: both describe the ISS.
@@ -143,7 +151,7 @@ Reused as they are: `placeName`, `nextVisiblePass`, `nextRise`, `formatDistance`
   why the first two run once per minute and the last once per second, never per frame.
 - **Close stays** in the camera view, also without a camera. The four full screens have no Close, as on the boards. Their
   chip is centred at the top.
-- **Try again and "Allow motion for the arrow"** run the same code as "Find the ISS", inside the tap, because iOS asks only
+- **"Try again" on `NoLocation` and "Allow motion for the arrow"** run the same code as "Find the ISS", inside the tap, because iOS asks only
   from a tap.
 - **Start** loses its failure text and the message line under the button: `Loading`, `NoOrbit`, `NoLocation` and `NoMotion`
   replace them, so `notice` and the `failed` headline go, with their tests.
@@ -174,6 +182,10 @@ Reused as they are: `placeName`, `nextVisiblePass`, `nextRise`, `formatDistance`
 None: the repo has no `e2e/` folder.
 
 ## Decisions
+
+During fix pass 2, the same day, Kostas chose how to fix the four corrections of review pass 2: the spoken directions, the
+separate camera note, the callout and arrow clear of the card in landscape, and "Try again" on `NoOrbit` (AC-10). The pixel values
+in the landscape rules are not from him.
 
 Answered by Kostas on 2026-12-23, by choosing options during `/fix-review` pass 1. No question is open. The aim point
 formula, the order in Rules "When the card doesn't fit", the arrow box, the chip position, the focus targets and the spoken

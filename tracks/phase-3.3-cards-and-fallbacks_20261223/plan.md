@@ -23,7 +23,7 @@ the script started.
 ## Phase 2: Every mode, on every screen size
 
 - [ ] **2.1** Read `#at` and `#from` with `parsePreview`, test first (missing, malformed, out of range, more than 30 days away), then use them for the clock and the location after the tap, with the real time kept for `getTle`. Files: `src/ui/overlay.ts`, `src/ui/overlay.test.ts`, `src/main.tsx`, `src/ui/camera.tsx`. Proof: `npm test -- src/ui/overlay.test.ts` passes; in headless Chrome, one link per mode gives that mode's card, and without them nothing changes · blocked-by: 1.6 · AFK
-- [ ] **2.2** Make room on short and landscape screens: the aim point and the arrow box, test first, with 375 × 553 and arrows to the right, 2° and 10° above right; the tighter card; the landscape card; the callout left out when it does not fit; the chip position. Files: `src/state/view.ts`, `src/state/view.test.ts`, `src/ui/overlay.ts`, `src/ui/overlay.test.ts`, `src/ui/camera.tsx`, `src/ui/card.tsx`, `src/ui/tokens.css`. Proof: `npm test` passes; in headless Chrome, AC-8 holds with a camera for every size and mode by measured boxes, AC-6 holds in landscape, and at 390 × 844 the aim point has not moved · blocked-by: 2.1 · AFK
+- [ ] **2.2** Make room on short and landscape screens: the aim point and the arrow box, test first, with 375 × 553, 667 × 375 and arrows to the right, 2° and 10° above right; the tighter card; the landscape card and its margin; the callout left out when it does not fit; the chip position. Files: `src/state/view.ts`, `src/state/view.test.ts`, `src/ui/overlay.ts`, `src/ui/overlay.test.ts`, `src/ui/camera.tsx`, `src/ui/card.tsx`, `src/ui/tokens.css`. Proof: `npm test` passes; in headless Chrome, AC-8 holds with a camera for every size and mode by measured boxes, AC-6 holds in landscape, and at 390 × 844 the aim point has not moved · blocked-by: 2.1 · AFK
 
 ## Phase 3: Waiting, no orbit and refused permissions
 
@@ -33,11 +33,11 @@ the script started.
 
 ## Phase 4: Documents
 
-- [ ] **4.1** Update the documents with the corrections and answers from `spec.md`. Plan: Global Constraints (the two-tone headline also shows for a visible ISS that is not locked), Task 10 (aim point), Task 11 (Start without failure text and message line), Task 12 (`edgePoint`), Task 12b, Task 13 (adds the video button and makes room for it beside the chip), Task 16 (the offline sentence on `NoOrbit`). Roadmap: rows 3.4 and 3.6 say the same, and row 3.3 is marked `✅ *Done {date} (track phase-3.3-cards-and-fallbacks_20261223)*`. Files: `docs/superpowers/plans/2026-12-22-overhead.md`, `prd/README.md`. Proof: `git diff origin/main -- docs prd` changes only those places; `npm test`, `npm run typecheck` and `npm run build` exit 0 · blocked-by: 3.3 · AFK
+- [ ] **4.1** Update the documents with the corrections and answers from `spec.md`. Plan: Global Constraints (the two-tone headline also shows for a visible ISS that is not locked), Task 10 (aim point), Task 11 (Start without failure text and message line), Task 12 (`edgePoint`), Task 12b, Task 13 (adds the video button and makes room for it beside the chip), Task 16 (the offline sentence on `NoOrbit`). Roadmap: rows 3.4 and 3.6 say the same, and row 3.3 is marked `✅ *Done {date} (track phase-3.3-cards-and-fallbacks_20261223)*`. Product spec: the next-pass ring empties (Corrections 3). Files: `docs/superpowers/plans/2026-12-22-overhead.md`, `docs/superpowers/specs/2026-12-22-overhead-design.md`, `prd/README.md`. Proof: `git diff origin/main -- docs prd` changes only those places; `npm test`, `npm run typecheck` and `npm run build` exit 0 · blocked-by: 3.3 · AFK
 
 ## Ship and after
 
 - `/ship-track` pushes the branch and opens the pull request, with the component test decision.
-- `/verify-track`: Kostas goes through one `#at`/`#from` link per mode and refuses each permission on both phones (AC-17). Also ask what
+- `/verify-track`: Kostas goes through one `#at`/`#from` link per mode (times end in `Z`; reload the page after changing only the part after `#`) and refuses each permission on both phones (AC-17). Also ask what
   3.2 left unanswered: vibration on the Android, shake or lag, landscape, and whether the Android still shows the camera.
 - After merge, `https://kkatsi.github.io/overhead/` shows the cards.
