@@ -1,8 +1,8 @@
 track: phase-3.4-video-calibration-desktop_20261223
 source: roadmap:3.4
 summary: Video, calibration, desktop: video button and live video sheet, calibration hint, desktop readout and QR code
-stage: shipped
-next: /verify-track phase-3.4-video-calibration-desktop_20261223
+stage: done
+next: —
 pr: https://github.com/kkatsi/overhead/pull/12
 branch: ai/phase-3.4-video-calibration-desktop_20261223
 worktree: .worktrees/ai/phase-3.4-video-calibration-desktop_20261223
@@ -15,6 +15,7 @@ base: main (cut at 2d27021)
 - 2026-12-23, Kostas, during /verify-track, by choosing options: video id "Scheduled GitHub Action (Recommended)"; player start "Tap to play in the sheet (Recommended)"; button "Play icon with the word LIVE (Recommended)"
 - 2026-12-23, Kostas, during /verify-track: "maybe we need LIVE (and the red dot) instead of the play button?"
 - 2026-12-23, Kostas, during /verify-track: "I needed to click play nasa live, then youtube loaded then i had to click again the youtube play button to start 2 actions. Can we make it one? Should we? Also the bottom sheet needs an eyebrow for someone to slide it down right? Cause now it looks weird above the open camera", and, by choosing an option: "Load it when the sheet opens (Recommended)"
+- 2026-12-23, Kostas, at the end of /verify-track: "looking good"
 
 ## Log
 - 2026-12-23 — accepted from roadmap:3.4
@@ -28,3 +29,5 @@ base: main (cut at 2d27021)
 - 2026-12-23 — self-review of the full diff: 1 fixed, 3 recorded. Fixed: Solid's `Dynamic` added 13 kB to the file that phones load, so a plain variable holds the desktop view. Recorded: the main JS file grew from 92 kB to 101 kB (41 kB compressed); `calibrateFits` is proved only by measured boxes in the browser; when the location prompt is ignored, the page keeps showing place and speed for as long as it is open
 - 2026-12-23 — not checked: real phones, Safari, a screen reader, and whether the iPhone's camera picture comes back after NASA's page (AC-19, review U1)
 - 2026-12-23 — shipped: draft PR https://github.com/kkatsi/overhead/pull/12. Code review: spec PASS after 1 blocker (with `?target`, the video button and the edge arrow kept room for a calibration card that was gone, fixed in ef1efcb), standards PASS after 1 blocker (a prop on `Calibrate` that only hid one part, fixed in 476d1aa). Open for Kostas: does "browser APIs only in `src/device` and `src/ui`" also cover `src/main.tsx`, which already used several?
+- 2026-12-23 — /verify-track: 5 issues from Kostas, all fixed: the arrow on "Open NASA live" (his own, also on "Source on GitHub"); the camera icon did not say what it opens (now a red dot and LIVE); the stream should play inline (new `scripts/live-video.mjs`, run by the deploy workflow every 6 hours); two taps to start it (the player now loads with the sheet); no handle on the sheet (now the board's, and it drags). The spec changed: Decisions 1 and 9, AC-7, AC-19, and AC-23 to AC-25. In CI the lookup found the stream; the schedule itself can run only after the merge
+- 2026-12-23 — /verify-track, not answered by Kostas: which phones were tried, whether the camera picture comes back after the player and after NASA's page (AC-19, review U1), the compass hint on the iPhone (AC-20), the computer page and a scan of its QR code (AC-21), and from 3.3 whether Android asks for motion, vibrates on lock and shows the camera picture. No screenshots were supplied
