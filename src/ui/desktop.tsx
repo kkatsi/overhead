@@ -7,6 +7,7 @@ import { computeSky } from './camera'
 import { NextPass } from './card'
 import { createForecast } from './forecast'
 import { desktopContent } from './guidance'
+import { LeaveIcon } from './icons'
 
 const SITE = 'https://kkatsi.github.io/overhead/'
 /** Scanners expect an empty margin this wide. */
@@ -59,7 +60,8 @@ export function Desktop(props: { now: Date; place: string | null; known: Known; 
         <div class="desktop-bar">
           <span class="wordmark">OVERHEAD</span>
           <a href="https://github.com/kkatsi/overhead">
-            Source on GitHub <span aria-hidden="true">↗</span>
+            Source on GitHub
+            <LeaveIcon />
           </a>
         </div>
         <div class="desktop-columns">

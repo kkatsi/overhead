@@ -2,6 +2,7 @@ import type { SatRec } from 'satellite.js'
 import { createSignal, flush, onSettled, Show } from 'solid-js'
 import { nightSide } from '../orbit/passes'
 import { videoContent, type VideoContent } from './guidance'
+import { LeaveIcon, PlayIcon } from './icons'
 
 /** Written by scripts/live-video.mjs, because the id changes every few weeks. Null without a stream. */
 async function loadStreamId(): Promise<string | null> {
@@ -136,17 +137,10 @@ export function VideoSheet(props: { satrec: SatRec; clock: () => Date; onClose: 
           very little then.
         </p>
         <a class="button glass" href="https://www.nasa.gov/live" target="_blank" rel="noreferrer">
-          Open NASA live <span aria-hidden="true">↗</span>
+          Open NASA live
+          <LeaveIcon />
         </a>
       </div>
     </dialog>
-  )
-}
-
-export function PlayIcon() {
-  return (
-    <svg class="play-icon" aria-hidden="true" width="10" height="12" viewBox="0 0 10 12">
-      <path d="M1 1l8 5-8 5z" />
-    </svg>
   )
 }

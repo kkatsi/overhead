@@ -16,9 +16,10 @@ import { CameraNote, Card } from './card'
 import { createForecast, type Forecast } from './forecast'
 import { formatDistance, formatSpeed } from './format'
 import { cardContent } from './guidance'
+import { PlayIcon } from './icons'
 import { IssIcon } from './iss-icon'
 import { calibrateFits, calloutPlace, cardFits, edgePoint, trailPoints, type Target } from './overlay'
-import { PlayIcon, VideoSheet } from './video'
+import { VideoSheet } from './video'
 
 export type AppContext = {
   satrec: SatRec
