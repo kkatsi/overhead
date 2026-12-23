@@ -102,7 +102,7 @@ Reused as they are: `placeName`, `nextVisiblePass`, `nextRise`, `formatDistance`
   `forward` is more than 45° from level, take the direction from `pose.up` when pointing down and from its opposite when
   pointing up. People often start with the phone flat.
 - **Before the first compass reading,** and on a phone that never sends one, the card of the mode shows without a turn or
-  tilt, so the view is never empty. `deriveView` needs a projection, so its mode part becomes a function of its own.
+  tilt, so the view is never empty.
 - **`?target`** hides the card, as it already hides the callout: both describe the ISS.
 - **Chip:** LOCKED while locked on a visible ISS, NOT VISIBLE in daylight and shadow, BELOW THE HORIZON when below. Otherwise the
   word OVERHEAD without glass, as on the `Searching` boards, including while off screen in any mode.
@@ -117,13 +117,12 @@ Reused as they are: `placeName`, `nextVisiblePass`, `nextRise`, `formatDistance`
 - **Start** loses its failure text and the message line under the button: `Loading`, `NoOrbit`, `NoLocation` and `NoMotion`
   replace them, so `notice` and the `failed` headline go, with their tests.
 - Location still never leaves the phone. The two help links open Apple's and Google's pages and carry nothing.
-- Solid 2: read props inside JSX or a function. The API reference is `node_modules/solid-js/CHEATSHEET.md`.
 
 ## Corrections to the source plan
 
 1. **`visibleUntil` is new.** `nextVisiblePass` can't give the VISIBLE time: it starts at 10° and skips windows under 60 s, while
    the card says "visible" from the horizon up. Near the end of a pass it would return the next one, days later.
-2. **The card's text is a pure module** (`src/ui/guidance.ts`), not part of `card.tsx`, so every mode is tested without a browser.
+2. **The card's text is a pure module** (`src/ui/guidance.ts`, new), not part of `card.tsx` (new), so every mode is tested without a browser.
 3. **`src/main.tsx`, `src/ui/start.tsx`, `src/state/view.ts` and the tokens change too.** Task 12b lists only `camera.tsx`.
 
 ## Known limits
