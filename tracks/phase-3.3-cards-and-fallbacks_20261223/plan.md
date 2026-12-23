@@ -22,7 +22,7 @@ the script started.
 
 ## Phase 2: Every mode, on every screen size
 
-- [ ] **2.1** Read `#at` and `#from` with `parsePreview`, test first (missing, malformed, out of range, more than 30 days away), then use them for the clock and the location after the tap, with the real time kept for `getTle`. Files: `src/ui/overlay.ts`, `src/ui/overlay.test.ts`, `src/main.tsx`, `src/ui/camera.tsx`. Proof: `npm test -- src/ui/overlay.test.ts` passes; in headless Chrome, one link per mode gives that mode's card, and without them nothing changes · blocked-by: 1.6 · AFK
+- [x] **2.1** Read `#at` and `#from` with `parsePreview`, test first (missing, malformed, out of range, more than 30 days away), then use them for the clock and the location after the tap, with the real time kept for `getTle`. Files: `src/ui/overlay.ts`, `src/ui/overlay.test.ts`, `src/main.tsx`, `src/ui/camera.tsx`. Proof: `npm test -- src/ui/overlay.test.ts` passes; in headless Chrome, one link per mode gives that mode's card, and without them nothing changes · blocked-by: 1.6 · AFK
 - [ ] **2.2** Make room on short and landscape screens: the aim point and the arrow box, test first, with 375 × 553, 667 × 375 and arrows to the right, 2° and 10° above right; the tighter card; the landscape card and its margin; the callout left out when it does not fit; the chip position. Files: `src/state/view.ts`, `src/state/view.test.ts`, `src/ui/overlay.ts`, `src/ui/overlay.test.ts`, `src/ui/camera.tsx`, `src/ui/card.tsx`, `src/ui/tokens.css`. Proof: `npm test` passes; in headless Chrome, AC-8 holds with a camera for every size and mode by measured boxes, AC-6 holds in landscape, and at 390 × 844 the aim point has not moved · blocked-by: 2.1 · AFK
 
 ## Phase 3: Waiting, no orbit and refused permissions

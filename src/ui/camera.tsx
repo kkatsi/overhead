@@ -21,6 +21,7 @@ export type AppContext = {
   satrec: SatRec
   obs: Observer
   grants: Grants
+  clock: () => Date
   /** Null until the map has loaded. */
   places: Places | null
   /** Pins the icon to a fixed point instead of the ISS, to check accuracy. */
@@ -32,8 +33,8 @@ type Point = { x: number; y: number }
 const REARM_MS = 1000
 
 /** What is known without a compass. */
-function computeSky({ satrec, obs, debugTarget }: AppContext) {
-  const now = new Date()
+function computeSky({ satrec, obs, clock, debugTarget }: AppContext) {
+  const now = clock()
   const iss = { ...issState(satrec, obs, now), ...debugTarget }
   const skyDark = isSkyDark(obs, now)
   const sunlit = isIssSunlit(iss.eciKm, now)

@@ -7,17 +7,30 @@ import { aimPoint } from '../state/view'
 
 const TRAIL_POINTS = 12
 const TRAIL_STEP_MS = 5_000
+const PREVIEW_REACH_MS = 30 * 86_400_000
 
 export type Target = { azDeg: number; elDeg: number }
 
-export function parseTarget(search: string): Target | null {
-  const parts = new URLSearchParams(search).get('target')?.split(',') ?? []
+function parsePair(text: string | null): [number, number] | null {
   // Number('') is 0, so a blank part has to be refused by hand.
-  const [azDeg, elDeg, ...rest] = parts.map((part) => (part.trim() ? Number(part) : NaN))
+  const [a, b, ...rest] = (text ?? '').split(',').map((part) => (part.trim() ? Number(part) : NaN))
+  if (a === undefined || b === undefined || rest.length > 0) return null
+  return Number.isFinite(a) && Number.isFinite(b) ? [a, b] : null
+}
 
-  if (azDeg === undefined || elDeg === undefined || rest.length > 0) return null
-  if (!Number.isFinite(azDeg) || !Number.isFinite(elDeg) || Math.abs(elDeg) > 90) return null
-  return { azDeg, elDeg }
+export function parseTarget(search: string): Target | null {
+  const [azDeg, elDeg] = parsePair(new URLSearchParams(search).get('target')) ?? [NaN, NaN]
+  return Math.abs(elDeg) <= 90 ? { azDeg, elDeg } : null
+}
+
+/** Another time and place to look from. In the hash, because browsers never send it to the server. */
+export function parsePreview(hash: string, now: Date): { at: Date | null; from: Observer | null } {
+  const params = new URLSearchParams(hash.slice(1))
+  const at = new Date(params.get('at') ?? NaN)
+  const inReach = Math.abs(at.getTime() - now.getTime()) <= PREVIEW_REACH_MS
+  const [latDeg, lonDeg] = parsePair(params.get('from')) ?? [NaN, NaN]
+  const onEarth = Math.abs(latDeg) <= 90 && Math.abs(lonDeg) <= 180
+  return { at: inReach ? at : null, from: onEarth ? { latDeg, lonDeg, heightKm: 0 } : null }
 }
 
 /** Where the ISS will be over the next minute, nearest first, without the points off screen. */

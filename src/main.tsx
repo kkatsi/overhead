@@ -11,7 +11,7 @@ import { placeName, type Places } from './orbit/places'
 import { isSkyDark } from './orbit/sun'
 import type { Observer } from './orbit/types'
 import { Camera, type AppContext } from './ui/camera'
-import { parseTarget } from './ui/overlay'
+import { parsePreview, parseTarget } from './ui/overlay'
 import { Start, type StartState } from './ui/start'
 import './ui/tokens.css'
 
@@ -21,6 +21,9 @@ const ANYWHERE: Observer = { latDeg: 0, lonDeg: 0, heightKm: 0 }
 const NO_LOCATION = 'We need your location to place the ISS in your sky.'
 const NO_MOTION =
   'We need motion access to point you to the ISS. Close this tab, open the page again and choose Allow.'
+
+const preview = parsePreview(window.location.hash, new Date())
+const clockShift = preview.at ? preview.at.getTime() - Date.now() : 0
 
 let orbit: SatRec | 'loading' | 'failed' = 'loading'
 let observer: Observer | null = null
@@ -55,6 +58,7 @@ async function onFind() {
     satrec: orbit,
     obs: observer,
     grants,
+    clock,
     debugTarget: parseTarget(window.location.search),
   })
 }
@@ -76,8 +80,12 @@ function say(message: string | null) {
 }
 
 function currentState(): StartState {
-  const now = new Date()
+  const now = clock()
   return { ...locate(now), day: observer !== null && !isSkyDark(observer, now), now, notice }
+}
+
+function clock(): Date {
+  return new Date(Date.now() + clockShift)
 }
 
 function refresh() {
@@ -137,7 +145,7 @@ async function loadLocation() {
 }
 
 function toObserver({ coords }: GeolocationPosition): Observer {
-  return {
+  return preview.from ?? {
     latDeg: coords.latitude,
     lonDeg: coords.longitude,
     heightKm: (coords.altitude ?? 0) / 1000,
