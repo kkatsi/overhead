@@ -2,13 +2,14 @@ track: phase-3.5-glass-lens_20261223
 source: roadmap:3.5
 summary: Glass lens: WebGL lens, magnify 1.3×, refraction, fallback
 stage: accepted
-next: a human decides, pass 2 failed
+next: /fix-review phase-3.5-glass-lens_20261223
 branch: ai/phase-3.5-glass-lens_20261223
 worktree: .worktrees/ai/phase-3.5-glass-lens_20261223
 base: main (cut at fc42b87)
 
 ## Human approvals
 - 2026-12-23, Kostas, during /fix-review pass 1, by choosing options: panels "All three cases (Recommended)"; Low Power Mode "Yes, plain ring (Recommended)"; rim "Smooth, then tune (Recommended)"; lens return "No, only on reopening (Recommended)"
+- 2026-12-23, Kostas, after /review-specs pass 2, by choosing options: C1 "Listen for the loss (Recommended)"; C2 "Measure frame rate first (Recommended)"; next step "Fix, then approve (Recommended)"
 
 ## Log
 - 2026-12-23 — accepted from roadmap:3.5
