@@ -185,3 +185,7 @@ Decision 2 and the rounding in Decision 4 were added in that pass, not by Kostas
    lets each be saved only when the phone is in it, and shows the differences with pass or fail, for one screenshot per
    phone. It works indoors because it compares readings with each other. It cannot show the true compass error: that
    rests on the 2.2 outdoor readings (iPhone +1.0°, Android −10.2°) and the Jupiter check.
+7. **On Android, use the main rear camera.** Added on 2026-12-23, after AC-17 failed on the Android phone and Kostas
+   confirmed that the ultra-wide camera opens. Its view is about 99° on the long side, not 65°. After access is granted,
+   `requestAll` switches to the lowest-numbered back camera when Chrome opened another one. If that fails, it goes back
+   to the first. An iPhone names its cameras differently, so nothing changes there. The 65° constant stays.
