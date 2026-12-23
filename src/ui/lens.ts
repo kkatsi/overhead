@@ -54,7 +54,7 @@ export function createLens(
     draw(x, y, w, h) {
       if (video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA || !video.videoWidth) return false
       const side = Math.round(2 * LENS_RADIUS_PX * devicePixelRatio)
-      if (canvas.width !== side) {
+      if (canvas.width !== side || canvas.height !== side) {
         canvas.width = side
         canvas.height = side
         gl.viewport(0, 0, side, side)
