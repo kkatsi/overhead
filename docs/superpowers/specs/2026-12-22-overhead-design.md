@@ -103,7 +103,7 @@ follow the arrow, and a ring locks onto the real spot in the sky where the ISS i
 - **References** (`design/refs/`): "Interplanetary Travel App" and "Space Tour website" (Dribbble).
   Taken: glowing red ring with dashed ticks → lock ring/lens; dashed orbit lines → ISS trail; target
   marker + leader line + label → ISS callout (`ISS · 408 km · 27,600 km/h`); filling arc ("2/4") →
-  next-pass countdown; round outline buttons → round glass buttons; two-tone headline (last line in
+  next-pass countdown (it empties as the pass gets closer); round outline buttons → round glass buttons; two-tone headline (last line in
   accent) → "It's above Greece. **Look up.**"; small uppercase label over value → info card.
   Left out: planet/astronaut imagery (the camera is the background), nav bars, lists, dense layout.
   Refs use solid dark fills; we keep their outlines with frosted-glass fills.
