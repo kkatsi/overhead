@@ -11,6 +11,7 @@ base: main (cut at 0b481cf)
 - 2026-12-23, Kostas, during /fix-review pass 1, by choosing options: updates "At the next opening (Recommended)"; icon "ISS inside the ring (Recommended)"; status bar "Yes, fill the screen (Recommended)"; fake city "Lisbon (Recommended)"; version "Yes, 1.0.0 (Recommended)"; roadmap "Small second PR, then tag (Recommended)"; next step "One more review (Recommended)"
 - 2026-12-23, Kostas, after /review-specs pass 2: "SPEC APPROVED phase-3.6-pwa-and-v1-release_20261223"
 - 2026-12-23, Kostas, after the guided check on both phones and the lens check on the Android phone: "HITL DONE 3.1"
+- 2026-12-23, Kostas, after being shown the icon preview: "HITL DONE 2.3"
 
 ## Log
 - 2026-12-23 — accepted from roadmap:3.6
@@ -24,3 +25,4 @@ base: main (cut at 0b481cf)
 - 2026-12-23 — HITL stop: 3.1: run the guided check on `debug.html` on the iPhone, then on the Android phone, then look at the lens on the Android phone with `?target=0,10`
 - 2026-12-23 — 3.1 done, results in `phone-checks.md`. On the Android phone, the first guided check failed on one heading (+149.8°, top to the right) and the second passed. Cause not proved, no code changed
 - 2026-12-23 — HITL stop: 3.2: record the lock-on on the iPhone at night, with the steps in `recording.md`, and hand over the video
+- 2026-12-23 — 2.3 done: the icon is approved as drawn in 2.1 (AC-11), no change
