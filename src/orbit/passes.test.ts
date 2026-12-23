@@ -1,8 +1,8 @@
 import { twoline2satrec } from 'satellite.js'
 import { expect, test } from 'vitest'
 import { FIRST_RISE, FIRST_SUNLIGHT, HERAKLION, L1, L2, VISIBLE_WINDOWS } from './fixtures'
-import { issState } from './iss'
-import { nextRise, nextSunlit, nextVisiblePass, visibleUntil, type Pass } from './passes'
+import { issState, propagateAt } from './iss'
+import { nextRise, nextSunlit, nextVisiblePass, nightSide, visibleUntil, type Pass } from './passes'
 import { isIssSunlit, isSkyDark } from './sun'
 import type { Observer } from './types'
 
@@ -101,4 +101,26 @@ test.each([
 test('visibleUntil is now when the ISS is not visible, also where it never is', () => {
   expect(visibleUntil(satrec, HERAKLION, FROM)).toEqual(FROM)
   expect(visibleUntil(satrec, LONGYEARBYEN, FROM)).toEqual(FROM)
+})
+
+test('nightSide gives the whole night around now', () => {
+  const at = new Date('2026-12-22T18:00:00Z')
+  const sunlit = (time: number) => {
+    const date = new Date(time)
+    return isIssSunlit(propagateAt(satrec, date).position, date)
+  }
+  let start = at.getTime()
+  while (!sunlit(start - 1000)) start -= 1000
+  let end = at.getTime()
+  while (!sunlit(end)) end += 1000
+
+  const night = nightSide(satrec, at)
+  expect(Math.abs(Number(night?.start) - start)).toBeLessThanOrEqual(10_000)
+  expect(Math.abs(Number(night?.end) - end)).toBeLessThanOrEqual(10_000)
+})
+
+test('nightSide is null in sunlight, also where the orbit has no night', () => {
+  const noNight = twoline2satrec(L1, `${L2.slice(0, 17)}180.0000${L2.slice(25)}`)
+  expect(nightSide(satrec, FROM)).toBeNull()
+  expect(nightSide(noNight, FROM)).toBeNull()
 })
