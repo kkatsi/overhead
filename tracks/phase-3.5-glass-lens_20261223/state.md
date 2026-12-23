@@ -1,8 +1,9 @@
 track: phase-3.5-glass-lens_20261223
 source: roadmap:3.5
 summary: Glass lens: WebGL lens, magnify 1.3×, refraction, fallback
-stage: implemented
-next: /ship-track phase-3.5-glass-lens_20261223
+stage: shipped
+next: /verify-track phase-3.5-glass-lens_20261223
+pr: https://github.com/kkatsi/overhead/pull/13
 branch: ai/phase-3.5-glass-lens_20261223
 worktree: .worktrees/ai/phase-3.5-glass-lens_20261223
 base: main (cut at fc42b87)
@@ -23,3 +24,4 @@ base: main (cut at fc42b87)
 - 2026-12-23 — phase 3 done (3.1). `design-taste-frontend` is for company sites, so only its basics were used; the boards decided the look
 - 2026-12-23 — self-review of the full diff: 1 fixed, 3 recorded. Fixed: at a pixel ratio near 2.143 the canvas kept its default height. Recorded: the main JS file grew from 102.64 kB to 106.04 kB (43.24 kB compressed); the whole camera picture is sent to WebGL on every frame, also when the camera has no new one, which is the first thing to change if a phone is too slow; the headless check script hung once after its last check had passed, and did not in 4 more runs, cause unknown
 - 2026-12-23 — not checked: real phones, Safari, and the speed of the lens (AC-10, AC-11)
+- 2026-12-23 — shipped: draft PR https://github.com/kkatsi/overhead/pull/13. Code review: spec PASS after 1 blocker (slow frames that followed good ones were noticed after up to 3.9 s; fixed in 75695d9 with a sliding window, so the phase 2 note about 4 s no longer holds), standards PASS. Open for Kostas: the rule uses the average of the last 2 s, so a deep dip of about 1 s (30 fps) also turns the lens off until the view is opened again. AC-11 shows whether that matters. Recorded: when the shader does not link, its WebGL context is not freed on close
