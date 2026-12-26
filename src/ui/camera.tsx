@@ -1,7 +1,4 @@
 import { createMemo, createSignal, flush, onSettled, Show } from 'solid-js'
-import { enuFromAzEl } from '../domain/ar/pose'
-import { project } from '../domain/ar/project'
-import { turnAndTilt } from '../domain/ar/turn'
 import { createCameraVideo } from '../device/camera-video'
 import { createLens } from '../device/lens'
 import { startOrientation, type Heading } from '../device/orientation'
@@ -11,13 +8,17 @@ import { createCalibrateHint } from '../domain/calibrate'
 import { createForecast, type Forecast } from '../domain/forecast'
 import { createFrameWatch } from '../domain/frame-watch'
 import { computeSky, type Sky, type SkyInput } from '../domain/sky'
-import { aimPoint, deriveView, LENS_RADIUS_PX, type View } from '../domain/view'
-import { Calibrate, CALIBRATE_SPOKEN, Figure8 } from './calibrate'
+import { aimPoint, LENS_RADIUS_PX } from '../domain/view'
+import { calloutShape } from '../screens/Camera/callout'
+import { computeFrame, type CameraFrame } from '../screens/Camera/camera-frame'
+import { CALIBRATE, calloutText, issLabel, statusText } from '../screens/Camera/camera-text'
+import { createLockPulse } from '../screens/Camera/lock-pulse'
+import { calibrateFits, cardFits, edgePoint } from '../screens/Camera/overlay-layout'
+import { statusOf } from '../screens/Camera/status'
+import { Calibrate, Figure8 } from './calibrate'
 import { CameraNote, Card } from './card'
-import { formatDistance, formatSpeed } from './format'
 import { cardContent } from './guidance'
 import { IssIcon } from './iss-icon'
-import { calibrateFits, calloutPlace, cardFits, edgePoint, trailPoints } from './overlay'
 import { VideoSheet } from './video'
 
 export type AppContext = SkyInput & {
@@ -29,8 +30,6 @@ export type AppContext = SkyInput & {
 }
 
 type Point = { x: number; y: number }
-
-const REARM_MS = 1000
 
 /** From the boards' card to the smallest one. */
 const FITS = [
@@ -46,38 +45,6 @@ const CALIBRATE_FITS = [
   { figure: false, tight: true },
 ]
 
-function computeFrame(
-  { satrec, obs, debugTarget }: AppContext,
-  { now, iss, skyDark, sunlit }: Sky,
-  { pose, accuracyDeg }: Heading,
-  w: number,
-  h: number,
-) {
-  const projection = project(enuFromAzEl(iss.azDeg, iss.elDeg), pose, w, h)
-  const view = deriveView(iss, skyDark, sunlit, projection, accuracyDeg, w, h)
-  const trail = debugTarget
-    ? []
-    : trailPoints(satrec, obs, pose, now, w, h).filter(
-        ({ x, y }) => Math.hypot(x - projection.x, y - projection.y) > LENS_RADIUS_PX,
-      )
-  return { iss, projection, view, trail, turn: turnAndTilt(iss, pose), accuracyDeg }
-}
-
-function iconLabel({ mode, notVisibleReason }: View): string {
-  const name = 'International Space Station'
-  if (mode === 'below') return `${name}, below the horizon`
-  return notVisibleReason === 'daylight' ? `${name}, not visible` : name
-}
-
-/** From the edge of the ring to the dot, with the last stretch level. */
-function leaderPath(icon: Point, dot: Point): string {
-  const bend = { x: dot.x - 36, y: dot.y }
-  const share = LENS_RADIUS_PX / Math.hypot(bend.x - icon.x, bend.y - icon.y)
-  const x = icon.x + share * (bend.x - icon.x)
-  const y = icon.y + share * (bend.y - icon.y)
-  return `M${x} ${y}L${bend.x} ${bend.y}H${dot.x}`
-}
-
 export function Camera(props: AppContext & { onClose: () => void }) {
   let root!: HTMLDivElement
   let close!: HTMLButtonElement
@@ -91,7 +58,7 @@ export function Camera(props: AppContext & { onClose: () => void }) {
   /** The card's top left corner. Null without a card. */
   const [corner, setCorner] = createSignal<{ left: number; top: number } | null>(null)
   /** Null until the phone reports where it points. */
-  const [frame, setFrame] = createSignal<ReturnType<typeof computeFrame> | null>(null)
+  const [frame, setFrame] = createSignal<CameraFrame | null>(null)
   /** Where the glass lens is drawn. Null while the plain ring shows. */
   const [lensAt, setLensAt] = createSignal<Point | null>(null)
   /** The camera shows, but the lens can't be used. */
@@ -120,17 +87,13 @@ export function Camera(props: AppContext & { onClose: () => void }) {
   const callout = () => {
     const current = aimed()
     if (!current?.view.locked || props.debugTarget || !fit().callout) return null
-    const { left, top, dot } = calloutPlace(size().w, size().h)
-    const place = size().w > size().h ? { left: `${left}px` } : { right: '16px' }
-    const { altKm, rangeKm, speedKmS } = current.iss
-    const locale = navigator.language
-    const below = current.view.mode === 'below'
+    const { side, top, dot, leader } = calloutShape(current.projection, size().w, size().h)
+    const place = 'left' in side ? { left: `${side.left}px` } : { right: `${side.right}px` }
     return {
       chip: { ...place, top: `${top}px` },
       dot,
-      leader: leaderPath(current.projection, dot),
-      distance: below ? formatDistance(rangeKm, locale) : `${formatDistance(altKm, locale)} up`,
-      detail: below ? 'through the Earth' : formatSpeed(speedKmS, locale),
+      leader,
+      ...calloutText(current.iss, current.view, navigator.language),
     }
   }
   const drawn = () => !props.grants.camera
@@ -145,20 +108,17 @@ export function Camera(props: AppContext & { onClose: () => void }) {
       navigator.language,
     )
   })
-  const spoken = createMemo(() => (calibrating() ? CALIBRATE_SPOKEN : card()?.spoken))
+  const spoken = createMemo(() => (calibrating() ? CALIBRATE.spoken : card()?.spoken))
   const status = createMemo(() => {
-    if (calibrating()) {
-      const accuracyDeg = frame()?.accuracyDeg ?? Infinity
-      const text =
-        accuracyDeg === Infinity ? 'COMPASS UNSURE' : `± ${Math.round(accuracyDeg)}° UNSURE`
-      return { mark: null, text }
-    }
-    if (drawn()) return { mark: null, text: 'NO CAMERA · DRAWN SKY' }
-    const mode = sky()?.mode
-    if (offScreen()) return null
-    if (mode === 'below') return { mark: '↓', text: 'BELOW THE HORIZON' }
-    if (mode === 'notVisible') return { mark: '○', text: 'NOT VISIBLE' }
-    return frame()?.view.locked ? { mark: '●', text: 'LOCKED' } : null
+    const code = statusOf({
+      calibrating: calibrating(),
+      accuracyDeg: frame() ? frame()!.accuracyDeg : null,
+      camera: !drawn(),
+      offScreen: offScreen() !== null,
+      mode: sky()?.mode ?? null,
+      locked: frame()?.view.locked ?? false,
+    })
+    return code && { ...statusText(code), accent: code.code === 'locked' }
   })
 
   /** In landscape, a tall card reaches up beside the status and the video button, which then move left. */
@@ -263,18 +223,7 @@ export function Camera(props: AppContext & { onClose: () => void }) {
       heading = latest
     })
 
-    let unlockedAt: number | null = -Infinity
-    /** Compass noise at the edge of the lock area must not make the phone buzz over and over. */
-    function pulseOnLock(locked: boolean, time: number) {
-      const hidden = sheetOpen() || calibrating()
-      if (!locked) {
-        unlockedAt ??= time
-        return
-      }
-      if (unlockedAt !== null && time - unlockedAt >= REARM_MS && !hidden) navigator.vibrate?.(30)
-      unlockedAt = null
-    }
-
+    const lockPulse = createLockPulse()
     let request = requestAnimationFrame(function draw(time) {
       request = requestAnimationFrame(draw)
       const { clientWidth: w, clientHeight: h } = root
@@ -298,7 +247,7 @@ export function Camera(props: AppContext & { onClose: () => void }) {
       flush()
       showHint(calibrateHint.update(next.view.showCalibrate, time))
       fitCard(w, h)
-      pulseOnLock(next.view.locked, time)
+      if (lockPulse.update(next.view.locked, sheetOpen() || calibrating(), time)) navigator.vibrate?.(30)
     })
 
     return () => {
@@ -369,7 +318,7 @@ export function Camera(props: AppContext & { onClose: () => void }) {
               transform: `translate(${current().projection.x}px, ${current().projection.y}px) translate(-50%, -50%)`,
             }}
           >
-            <IssIcon day={day()} label={iconLabel(current().view)} />
+            <IssIcon day={day()} label={issLabel(current().view)} />
           </div>
         )}
       </Show>
@@ -417,7 +366,7 @@ export function Camera(props: AppContext & { onClose: () => void }) {
         )}
       </Show>
       <Show when={calibrating()}>
-        <Calibrate tight={calibrateFit().tight} ref={(box) => (cardBox = box)} onSkip={skipHint}>
+        <Calibrate {...CALIBRATE} tight={calibrateFit().tight} ref={(box) => (cardBox = box)} onSkip={skipHint}>
           <Show when={calibrateFit().figure}>
             <Figure8 />
           </Show>
@@ -430,7 +379,7 @@ export function Camera(props: AppContext & { onClose: () => void }) {
             <span class="chip glass">
               <Show when={current().mark}>
                 {(mark) => (
-                  <span class={{ accent: current().text === 'LOCKED' }} aria-hidden="true">
+                  <span class={{ accent: current().accent }} aria-hidden="true">
                     {mark()}{' '}
                   </span>
                 )}
