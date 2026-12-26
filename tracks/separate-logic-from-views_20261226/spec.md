@@ -29,7 +29,7 @@ src/
     Start/        Start.tsx, useStart.ts, start-text.ts
     Camera/       Camera.tsx and its child views, useCamera.ts and its sub-hooks, VideoSheet.tsx, useVideoSheet.ts, services, camera-text.ts
     Desktop/      Desktop.tsx, useDesktop.ts, qr-code.ts
-    NoMotion/     NoMotion.tsx, useNoMotion.ts, diagram.ts, no-motion-text.ts
+    NoMotion/     NoMotion.tsx, useNoMotion.ts, diagram-shape.ts, no-motion-text.ts
     messages/     Loading.tsx, NoOrbit.tsx, NoLocation.tsx: props in, JSX out, no hook
   domain/         orbit/, ar/, view.ts, calibrate.ts, frame-watch.ts, sky.ts, forecast.ts, lens-uv.ts
   device/         orientation.ts, permissions.ts, tle.ts, lens.ts, lens.frag, live-video.ts, camera-video.ts

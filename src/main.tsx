@@ -4,6 +4,7 @@ import '@fontsource/unbounded/500.css'
 import { render } from '@solidjs/web'
 import { twoline2satrec, type SatRec } from 'satellite.js'
 import { createSignal, flush, Match, Switch } from 'solid-js'
+import { loadingHeadline } from './app/app-text'
 import { hasCompass } from './device/orientation'
 import { askLocation, grantedLocation, requestAll, type Grants } from './device/permissions'
 import { getTle } from './device/tle'
@@ -12,8 +13,11 @@ import { placeName, type Places } from './domain/orbit/places'
 import { isSkyDark } from './domain/orbit/sun'
 import type { Observer } from './domain/orbit/types'
 import { Camera, type AppContext } from './ui/camera'
-import { Loading, NoLocation, NoMotion, NoOrbit } from './ui/fallbacks'
 import { parsePreview, parseTarget } from './ui/overlay'
+import { Loading } from './screens/messages/Loading'
+import { NoLocation } from './screens/messages/NoLocation'
+import { NoOrbit } from './screens/messages/NoOrbit'
+import { NoMotion } from './screens/NoMotion/NoMotion'
 import { Start } from './screens/Start/Start'
 import type { StartState } from './screens/Start/start-text'
 import './ui/tokens.css'
@@ -189,7 +193,7 @@ render(
         <NoLocation onRetry={onFind} />
       </Match>
       <Match when={screen() === 'locating' || screen() === 'orbiting'}>
-        <Loading waitingFor={screen() === 'orbiting' ? 'orbit' : 'location'} />
+        <Loading headline={loadingHeadline(screen() === 'orbiting' ? 'orbit' : 'location')} />
       </Match>
       <Match when={checking() && state()}>
         <div class="screen" />
