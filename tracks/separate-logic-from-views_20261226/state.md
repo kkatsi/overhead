@@ -1,8 +1,8 @@
 track: separate-logic-from-views_20261226
 source: none
 summary: Separate the business logic from the Solid views: views render, hooks orchestrate, services decide, enforced by a linter
-stage: accepted
-next: SPEC APPROVED separate-logic-from-views_20261226
+stage: spec-approved
+next: /implement-track separate-logic-from-views_20261226
 branch: ai/separate-logic-from-views_20261226
 worktree: .worktrees/ai/separate-logic-from-views_20261226
 base: main (cut at 437ce87)
@@ -11,6 +11,7 @@ base: main (cut at 437ce87)
 - 2026-12-26, Kostas, by choosing options before the spec was written: scope "Component pattern (Recommended)"; enforcement "Yes, oxlint in CI (Recommended)"; naming "useCamera.ts (Recommended)". The text of the chosen scope named the folders "app, screens, domain (orbit, AR, view rules), device, ui, with imports in one direction. No modules folder, because the app has one business capability"
 - 2026-12-26, Kostas, after /review-specs pass 1, by choosing options: UI text "Codes, then text files (Recommended)"; view rule "Yes, stricter (Recommended)"; the seven technical findings and the next step "Fix, then one more review (Recommended)". The text of the chosen UI text option: "Rules return codes such as 'locked' or 'compassUnsure'. Separate text files turn codes into words, and only hooks use them. guidance.ts and format.ts stay as they are, as part of that text layer with their tests."
 - 2026-12-26, Kostas, after /review-specs pass 2, by choosing options: the diagram label and the Loading heading "Follow the rule (Recommended)"; next step "Fix, then approve (Recommended)"
+- 2026-12-26, Kostas, after /review-specs pass 2 and its fixes: "merged PR 16, SPEC APPROVED separate-logic-from-views_20261226"
 
 ## Log
 - 2026-12-26 — accepted from an ad-hoc request through /implement-prompt
