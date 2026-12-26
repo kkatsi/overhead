@@ -13,7 +13,8 @@ import { ANYWHERE, issState } from './domain/orbit/iss'
 import { placeName, type Places } from './domain/orbit/places'
 import { isSkyDark } from './domain/orbit/sun'
 import type { Observer } from './domain/orbit/types'
-import { Camera, type AppContext } from './ui/camera'
+import { Camera } from './screens/Camera/Camera'
+import type { CameraProps } from './screens/Camera/useCamera'
 import { Loading } from './screens/messages/Loading'
 import { NoLocation } from './screens/messages/NoLocation'
 import { NoOrbit } from './screens/messages/NoOrbit'
@@ -41,7 +42,7 @@ const [checking, setChecking] = createSignal(window.matchMedia('(pointer: fine)'
 /** Undefined on a phone, which never runs it. */
 let Desktop: typeof import('./screens/Desktop/Desktop').Desktop | undefined
 const [onDesktop, setOnDesktop] = createSignal(false)
-const [found, setFound] = createSignal<Omit<AppContext, 'places'> | null>(null)
+const [found, setFound] = createSignal<Omit<CameraProps, 'places' | 'onClose'> | null>(null)
 
 function show(next: ReturnType<typeof screen>) {
   away = true

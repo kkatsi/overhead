@@ -1,7 +1,7 @@
 import type { JSX } from '@solidjs/web'
 import { For, Show } from 'solid-js'
-import type { CardContent } from './guidance'
-import { NextPass } from './NextPass'
+import type { CardContent } from '../../ui/guidance'
+import { NextPass } from '../../ui/NextPass'
 
 export function Card(props: {
   content: CardContent
