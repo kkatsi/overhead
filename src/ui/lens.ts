@@ -1,6 +1,6 @@
+import { lensUv } from '../domain/lens-uv'
 import { LENS_RADIUS_PX } from '../domain/view'
 import fragmentSource from './lens.frag?raw'
-import { lensUv } from './overlay'
 
 const VERTEX_SOURCE = `
 attribute vec2 corner;

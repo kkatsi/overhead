@@ -1,13 +1,13 @@
 import { twoline2satrec } from 'satellite.js'
 import { beforeEach, expect, test, vi } from 'vitest'
-import { HERAKLION, L1, L2 } from '../domain/orbit/fixtures'
-import { issState } from '../domain/orbit/iss'
-import { nextRise, nextVisiblePass, visibleUntil } from '../domain/orbit/passes'
-import { placeName, type Places } from '../domain/orbit/places'
+import { HERAKLION, L1, L2 } from './orbit/fixtures'
+import { issState } from './orbit/iss'
+import { nextRise, nextVisiblePass, visibleUntil } from './orbit/passes'
+import { placeName, type Places } from './orbit/places'
 import { createForecast } from './forecast'
 
-vi.mock('../domain/orbit/passes', async (importOriginal) => {
-  const real = await importOriginal<typeof import('../domain/orbit/passes')>()
+vi.mock('./orbit/passes', async (importOriginal) => {
+  const real = await importOriginal<typeof import('./orbit/passes')>()
   return {
     ...real,
     nextVisiblePass: vi.fn(real.nextVisiblePass),
@@ -15,8 +15,8 @@ vi.mock('../domain/orbit/passes', async (importOriginal) => {
     visibleUntil: vi.fn(real.visibleUntil),
   }
 })
-vi.mock('../domain/orbit/places', async (importOriginal) => {
-  const real = await importOriginal<typeof import('../domain/orbit/places')>()
+vi.mock('./orbit/places', async (importOriginal) => {
+  const real = await importOriginal<typeof import('./orbit/places')>()
   return { ...real, placeName: vi.fn(real.placeName) }
 })
 

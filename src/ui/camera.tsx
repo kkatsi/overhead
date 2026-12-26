@@ -1,36 +1,28 @@
-import type { SatRec } from 'satellite.js'
 import { createMemo, createSignal, flush, onSettled, Show } from 'solid-js'
 import { enuFromAzEl } from '../domain/ar/pose'
 import { project } from '../domain/ar/project'
 import { turnAndTilt } from '../domain/ar/turn'
 import { startOrientation, type Heading } from '../device/orientation'
 import type { Grants } from '../device/permissions'
-import { issState } from '../domain/orbit/iss'
 import type { Places } from '../domain/orbit/places'
-import { isIssSunlit, isSkyDark } from '../domain/orbit/sun'
-import type { Observer } from '../domain/orbit/types'
 import { createCalibrateHint } from '../domain/calibrate'
+import { createForecast, type Forecast } from '../domain/forecast'
 import { createFrameWatch } from '../domain/frame-watch'
-import { aimPoint, deriveView, LENS_RADIUS_PX, modeOf, type View } from '../domain/view'
+import { computeSky, type Sky, type SkyInput } from '../domain/sky'
+import { aimPoint, deriveView, LENS_RADIUS_PX, type View } from '../domain/view'
 import { Calibrate, CALIBRATE_SPOKEN, Figure8 } from './calibrate'
 import { CameraNote, Card } from './card'
-import { createForecast, type Forecast } from './forecast'
 import { formatDistance, formatSpeed } from './format'
 import { cardContent } from './guidance'
 import { IssIcon } from './iss-icon'
 import { createLens } from './lens'
-import { calibrateFits, calloutPlace, cardFits, edgePoint, trailPoints, type Target } from './overlay'
+import { calibrateFits, calloutPlace, cardFits, edgePoint, trailPoints } from './overlay'
 import { VideoSheet } from './video'
 
-export type AppContext = {
-  satrec: SatRec
-  obs: Observer
+export type AppContext = SkyInput & {
   grants: Grants
-  clock: () => Date
   /** Null until the map has loaded. */
   places: Places | null
-  /** Pins the icon to a fixed point instead of the ISS, to check accuracy. */
-  debugTarget: Target | null
   /** False to try the view without the glass lens. */
   lens: boolean
 }
@@ -52,22 +44,6 @@ const CALIBRATE_FITS = [
   { figure: false, tight: false },
   { figure: false, tight: true },
 ]
-
-/** What is known without a compass. */
-export function computeSky({
-  satrec,
-  obs,
-  clock,
-  debugTarget,
-}: Omit<AppContext, 'grants' | 'places' | 'lens'>) {
-  const now = clock()
-  const iss = { ...issState(satrec, obs, now), ...debugTarget }
-  const skyDark = isSkyDark(obs, now)
-  const sunlit = isIssSunlit(iss.eciKm, now)
-  return { now, iss, skyDark, sunlit, ...modeOf(iss, skyDark, sunlit) }
-}
-
-type Sky = ReturnType<typeof computeSky>
 
 function computeFrame(
   { satrec, obs, debugTarget }: AppContext,

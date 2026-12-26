@@ -1,8 +1,8 @@
 import type { SatRec } from 'satellite.js'
-import { nextRise, nextVisiblePass, visibleUntil, type Pass } from '../domain/orbit/passes'
-import { placeName, type Places } from '../domain/orbit/places'
-import type { IssState, Observer } from '../domain/orbit/types'
-import type { Mode } from '../domain/view'
+import { nextRise, nextVisiblePass, visibleUntil, type Pass } from './orbit/passes'
+import { placeName, type Places } from './orbit/places'
+import type { IssState, Observer } from './orbit/types'
+import type { Mode } from './view'
 
 export type Forecast = {
   place: string | null

@@ -1,11 +1,11 @@
 import qrcode from 'qrcode-generator'
 import type { SatRec } from 'satellite.js'
 import { createMemo, For, onSettled, Show } from 'solid-js'
+import { createForecast } from '../domain/forecast'
 import { ANYWHERE, issState } from '../domain/orbit/iss'
 import type { Observer } from '../domain/orbit/types'
-import { computeSky } from './camera'
+import { computeSky } from '../domain/sky'
 import { NextPass } from './card'
-import { createForecast } from './forecast'
 import { desktopContent } from './guidance'
 import { LeaveIcon } from './icons'
 

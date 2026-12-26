@@ -1,8 +1,9 @@
 import type { JSX } from '@solidjs/web'
 import { createSignal, onSettled, Show } from 'solid-js'
-import { computeSky, type AppContext } from './camera'
+import { createForecast } from '../domain/forecast'
+import type { Places } from '../domain/orbit/places'
+import { computeSky, type SkyInput } from '../domain/sky'
 import { NextPass } from './card'
-import { createForecast } from './forecast'
 import { cardContent, directions } from './guidance'
 
 function Screen(props: { chip: string; children: JSX.Element }) {
@@ -91,7 +92,7 @@ export function NoLocation(props: { onRetry: () => void }) {
   )
 }
 
-export function NoMotion(props: AppContext & { onRetry: () => void }) {
+export function NoMotion(props: SkyInput & { places: Places | null; onRetry: () => void }) {
   const [now, setNow] = createSignal<ReturnType<typeof look> | null>(null)
 
   function look(forecast: ReturnType<typeof createForecast>) {
