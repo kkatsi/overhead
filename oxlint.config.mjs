@@ -106,11 +106,11 @@ const service = [DEVICE, WORDS, HOOK, VIEW]
 const text = [DEVICE, HOOK, VIEW]
 const view = [LOGIC_FILE, FOREIGN_HOOK]
 const inScreen = [APP, OTHER_SCREEN]
+/** What screens share knows no screen. */
+const shared = [folders(['app', 'screens'], 'Shared parts import no screen and no app.', { types: false })]
 
 export default {
   categories: { correctness: 'error' },
-  // Solid assigns a `ref` variable from the JSX, which this rule can't see.
-  rules: { 'no-unassigned-vars': 'off' },
   overrides: [
     {
       files: ['**/src/domain/**'],
@@ -158,6 +158,16 @@ export default {
     {
       files: ['**/src/screens/**/*.tsx'],
       rules: { ...noGlobals, ...imports([...view, ...inScreen, SOLID], [REACTIVE]) },
+    },
+
+    { files: ['**/src/ui/**/*.ts'], rules: { ...noGlobals, ...imports([...text, ...shared, NO_PACKAGE]) } },
+    {
+      files: ['**/src/ui/**/use*.ts'],
+      rules: { 'no-restricted-globals': 'off', ...imports([DEVICE, VIEW, ...shared, SOLID]) },
+    },
+    {
+      files: ['**/src/ui/**/*.tsx'],
+      rules: { ...noGlobals, ...imports([LOGIC_FILE, ...shared, SOLID], [REACTIVE]) },
     },
 
     // Tests may reach for anything.

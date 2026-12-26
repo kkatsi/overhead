@@ -27,7 +27,7 @@ Rules for every task: move with `git mv` where a file survives, change no text a
 ## Phase 4: The app shell
 
 - [x] **4.1** Convert `main.tsx`: `src/app/App.tsx`, `useApp.ts` and its sub-hooks, `start-state.ts` with a test written first (all new). `main.tsx` only mounts, loads CSS and registers the service worker. "Find the ISS" must still call `requestAll` inside the tap, before any `await`, or iOS refuses. Files: those, `src/main.tsx`. Proof: comparison of all states and behaviours; the test covers orbit loading, failed, ready with and without a location and a map, and an orbit that can't be computed · blocked-by: 3.3 · AFK
-- [ ] **4.2** Switch on the folder, view and text rules for `src/ui`, and fix what they find. Files: `.oxlintrc.json`, `fixtures/**`, `src/ui/*`. Proof: `npm run lint` exits 0; the fixtures test covers `src/ui`; the dev server check (AC-10) shows nothing new; a search finds no signal, memo, effect or browser global in any `.tsx` except `main.tsx` · blocked-by: 4.1 · AFK
+- [x] **4.2** Switch on the folder, view and text rules for `src/ui`, and fix what they find. Files: `.oxlintrc.json`, `fixtures/**`, `src/ui/*`. Proof: `npm run lint` exits 0; the fixtures test covers `src/ui`; the dev server check (AC-10) shows nothing new; a search finds no signal, memo, effect or browser global in any `.tsx` except `main.tsx` · blocked-by: 4.1 · AFK
 
 ## Phase 5: Documents
 
