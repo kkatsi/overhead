@@ -8,5 +8,5 @@ export default defineConfig({
   build: { rolldownOptions: { input: ['index.html', 'debug.html'] } },
   // satellite.js bundles a worker with top-level await, which the default format rejects.
   worker: { format: 'es' },
-  test: { include: ['src/**/*.test.ts', 'scripts/**/*.test.mjs'] },
+  test: { include: ['src/**/*.test.ts', 'fixtures/*.test.mjs', 'scripts/**/*.test.mjs'] },
 })
