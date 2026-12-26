@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { startHeadline } from './start'
+import { startClock, startHeadline, startIntro } from './start-text'
 
 test('names the place under the space station', () => {
   const headline = (place: string) =>
@@ -21,4 +21,16 @@ test('gives the distance when there is one, also when the place is known', () =>
     startHeadline({ distanceKm: 1240, place: 'Greece' }, locale)
   expect(headline('en-GB')).toBe('The space station is 1,240 km away.')
   expect(headline('en-US')).toBe('The space station is 771 mi away.')
+})
+
+const NOON = new Date(2026, 11, 26, 12, 5)
+
+test('the clock says LIVE only with an orbit', () => {
+  expect(startClock({ now: NOON, orbit: 'loading' })).toBe('12:05')
+  expect(startClock({ now: NOON, orbit: 'ready' })).toBe('LIVE · 12:05')
+})
+
+test('only by day, the intro warns that you cannot see it', () => {
+  expect(startIntro({ day: true })).toContain("In daylight you can't see it")
+  expect(startIntro({ day: false })).not.toContain('daylight')
 })

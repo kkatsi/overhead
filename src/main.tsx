@@ -14,7 +14,8 @@ import type { Observer } from './domain/orbit/types'
 import { Camera, type AppContext } from './ui/camera'
 import { Loading, NoLocation, NoMotion, NoOrbit } from './ui/fallbacks'
 import { parsePreview, parseTarget } from './ui/overlay'
-import { Start, type StartState } from './ui/start'
+import { Start } from './screens/Start/Start'
+import type { StartState } from './screens/Start/start-text'
 import './ui/tokens.css'
 
 const preview = parsePreview(window.location.hash, new Date())
