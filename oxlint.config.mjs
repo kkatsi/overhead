@@ -149,7 +149,7 @@ export default {
       files: ['**/src/app/**/use*.ts'],
       rules: {
         'no-restricted-globals': 'off',
-        ...imports([packages(['solid-js', 'satellite.js'], 'Only Solid and satellite.js.')]),
+        ...imports([packages(['solid-js', '@solidjs/web', 'satellite.js'], 'Only Solid and satellite.js.')]),
       },
     },
     { files: ['**/src/app/**/*.tsx'], rules: { ...noGlobals, ...imports([...view, SOLID], SHOWN) } },
