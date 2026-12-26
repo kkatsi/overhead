@@ -15,3 +15,4 @@ base: main (cut at 437ce87)
 - 2026-12-26 — accepted from an ad-hoc request through /implement-prompt
 - 2026-12-26 — /review-specs pass 1 at e36b649: FAIL, 3 blockers, 6 corrections, 0 applied
 - 2026-12-26 — /fix-review pass 1: fixed B1 to B3, C1 to C6 and R1 to R5; none deferred. C5 and C6 as answered by Kostas (Decisions 4 and 5). U1 settled: `npm test` on this branch, where `src` equals 437ce87, passes 419 tests. U2 settled: the text of the option he chose is now under Human approvals. The stricter view rule was tried with oxlint 1.78.0 on a scratch file: 7 forbidden imports reported, 6 allowed ones not
+- 2026-12-26 — /review-specs pass 2 at 51ca523: FAIL, 0 blockers, 2 corrections, 2 applied (one of them reported as a blocker)

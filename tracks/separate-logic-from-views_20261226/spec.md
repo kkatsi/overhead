@@ -39,7 +39,7 @@ src/
 | Folder | May import at runtime |
 |---|---|
 | `domain` | `domain`, `satellite.js` |
-| `device` | `domain`, `device` |
+| `device` | `domain`, `device`, `satellite.js` |
 | `ui` | `domain` (not from a view), `ui` |
 | `screens` | `domain`, `device`, `ui`, and its own folder. Never another screen, never `app` |
 | `app` | everything |
