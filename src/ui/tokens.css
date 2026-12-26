@@ -1089,6 +1089,12 @@ dd {
   transition: translate 0.25s ease-out;
 }
 
+@starting-style {
+  .sheet {
+    translate: 0 100%;
+  }
+}
+
 .sheet.dragging {
   transition: none;
 }
