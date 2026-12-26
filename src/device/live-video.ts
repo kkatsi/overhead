@@ -8,3 +8,8 @@ export async function loadStreamId(): Promise<string | null> {
     return null
   }
 }
+
+export function playerUrl(streamId: string): string {
+  // Muted, because browsers refuse to start a video with sound on their own.
+  return `https://www.youtube-nocookie.com/embed/${streamId}?autoplay=1&mute=1&playsinline=1&rel=0`
+}

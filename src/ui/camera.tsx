@@ -15,11 +15,11 @@ import { CALIBRATE, calloutText, issLabel, statusText } from '../screens/Camera/
 import { createLockPulse } from '../screens/Camera/lock-pulse'
 import { calibrateFits, cardFits, edgePoint } from '../screens/Camera/overlay-layout'
 import { statusOf } from '../screens/Camera/status'
+import { VideoSheet } from '../screens/Camera/VideoSheet'
 import { Calibrate, Figure8 } from './calibrate'
 import { CameraNote, Card } from './card'
 import { cardContent } from './guidance'
 import { IssIcon } from './iss-icon'
-import { VideoSheet } from './video'
 
 export type AppContext = SkyInput & {
   grants: Grants
