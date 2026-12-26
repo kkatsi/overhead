@@ -1,30 +1,11 @@
-import type { JSX } from '@solidjs/web'
 import { createSignal, onSettled, Show } from 'solid-js'
 import { createForecast } from '../domain/forecast'
 import type { Places } from '../domain/orbit/places'
 import { computeSky, type SkyInput } from '../domain/sky'
-import { NextPass } from './card'
 import { cardContent, directions } from './guidance'
-
-function Screen(props: { chip: string; children: JSX.Element }) {
-  return (
-    <div class="screen">
-      <span class="screen-chip glass">{props.chip}</span>
-      {props.children}
-    </div>
-  )
-}
-
-/** Takes the focus, so a screen reader starts at what is new. */
-function Headline(props: { children: JSX.Element }) {
-  let headline!: HTMLHeadingElement
-  onSettled(() => headline.focus())
-  return (
-    <h1 tabindex="-1" ref={headline}>
-      {props.children}
-    </h1>
-  )
-}
+import { Headline } from './Headline'
+import { NextPass } from './NextPass'
+import { Screen } from './Screen'
 
 export function Loading(props: { waitingFor: 'location' | 'orbit' }) {
   return (

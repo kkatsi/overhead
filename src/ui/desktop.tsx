@@ -5,9 +5,9 @@ import { createForecast } from '../domain/forecast'
 import { ANYWHERE, issState } from '../domain/orbit/iss'
 import type { Observer } from '../domain/orbit/types'
 import { computeSky } from '../domain/sky'
-import { NextPass } from './card'
 import { desktopContent } from './guidance'
 import { LeaveIcon } from './icons'
+import { NextPass } from './NextPass'
 
 const SITE = 'https://kkatsi.github.io/overhead/'
 /** Scanners expect an empty margin this wide. */
