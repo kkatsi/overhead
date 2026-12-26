@@ -4,7 +4,7 @@ import { enuFromAzEl, poseFromEuler } from '../../domain/ar/pose'
 import { project } from '../../domain/ar/project'
 import { HERAKLION, L1, L2, VISIBLE_WINDOWS } from '../../domain/orbit/fixtures'
 import { issState } from '../../domain/orbit/iss'
-import { cardFits, edgePoint, trailPoints } from './overlay-layout'
+import { cardFits, cardRoom, edgePoint, trailPoints } from './overlay-layout'
 
 const SIZE = 800
 const satrec = twoline2satrec(L1, L2)
@@ -94,4 +94,14 @@ test.each([
   ['taller than the screen', 844, 330, { left: 514, top: -5 }, false, false],
 ])('a card %s at %s × %s fits or not', (_case, w, h, card, withCallout, expected) => {
   expect(cardFits(card, w, h, withCallout)).toBe(expected)
+})
+
+// The close button ends at 64 px.
+test.each([
+  ['a tall card in landscape pushes the bar to its left', { left: 500, top: 40 }, 844, 390, 352],
+  ['a card just within 8 px of the bar still does', { left: 500, top: 72 }, 844, 390, 352],
+  ['a low card in landscape leaves the bar alone', { left: 500, top: 73 }, 844, 390, null],
+  ['no card in portrait moves the bar', { left: 16, top: 40 }, 390, 844, null],
+])('%s', (_case, card, w, h, room) => {
+  expect(cardRoom(card, w, h, 64)).toBe(room)
 })

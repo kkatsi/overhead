@@ -66,6 +66,15 @@ export function calloutPlace(w: number, h: number): Corner & { dot: { x: number;
   return { left, top, dot: { x: left + 36, y: top - 10 } }
 }
 
+/**
+ * In landscape, a tall card reaches up beside the status and the video button. How far from the right
+ * those have to stay then, or null when they can stay where they are.
+ */
+export function cardRoom(card: Corner, w: number, h: number, barBottom: number): number | null {
+  if (w <= h || card.top > barBottom + 8) return null
+  return w - card.left + 8
+}
+
 export function cardFits(card: Corner, w: number, h: number, withCallout: boolean): boolean {
   const aim = aimPoint(w, h)
   const callout = calloutPlace(w, h)

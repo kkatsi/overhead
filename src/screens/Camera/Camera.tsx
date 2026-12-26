@@ -12,7 +12,7 @@ export function Camera(props: CameraProps) {
   return (
     <div
       class={['camera', { day: camera.day(), drawn: camera.drawn(), lensless: camera.lens.unusable() }]}
-      style={{ '--card-room': camera.cardRoom() }}
+      style={{ '--card-room': camera.barInset() }}
       ref={camera.setRoot}
     >
       {camera.video}

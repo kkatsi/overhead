@@ -8,6 +8,7 @@ import { cardContent } from '../../ui/guidance'
 import { computeFrame, type CameraFrame } from './camera-frame'
 import { CALIBRATE, statusText } from './camera-text'
 import { createLockPulse } from './lock-pulse'
+import { cardRoom } from './overlay-layout'
 import { statusOf } from './status'
 import { useCameraPicture } from './useCameraPicture'
 import { useCardFit } from './useCardFit'
@@ -73,12 +74,12 @@ export function useCamera(props: CameraProps) {
     return current && { ...statusText(current), accent: current.code === 'locked' }
   })
 
-  /** In landscape, a tall card reaches up beside the status and the video button, which then move left. */
-  const cardRoom = () => {
+  /** Undefined takes the CSS variable away. */
+  const barInset = () => {
     const corner = cardFit.corner()
-    if (!corner || size().w <= size().h) return
-    if (corner.top > closeButton.offsetTop + closeButton.offsetHeight + 8) return
-    return `${size().w - corner.left + 8}px`
+    if (!corner) return
+    const room = cardRoom(corner, size().w, size().h, closeButton.offsetTop + closeButton.offsetHeight)
+    return room === null ? undefined : `${room}px`
   }
 
   function closeSheet() {
@@ -138,7 +139,7 @@ export function useCamera(props: CameraProps) {
     drawn,
     /** The drawn sky is always the night one. */
     day: () => !drawn() && sky()?.notVisibleReason === 'daylight',
-    cardRoom,
+    barInset,
     video: picture.video,
     lens: { canvas: lens.canvas, unusable: lens.unusable, at: () => (calibrating() ? null : lens.at()) },
     overlay,
