@@ -23,3 +23,7 @@ node dev.mjs $W            # AC-10: uncaught errors and console warnings on the 
 Baseline build: main JS file 106.12 kB, 43.31 kB compressed.
 
 ## Results
+
+2026-12-26, after 4.1 and 4.2: 57 of 57 states and 23 of 23 behaviours are the same as in the baseline. The dev server shows no uncaught error and no warning in any state. Earlier runs, after each task, caught three things that were then fixed: a degree sign a quarter of a pixel off, 7 kB of extra Solid code from one spread, and an order of attributes that means nothing (the script now ignores it).
+
+`noMotionBelow` and its siblings sometimes differ by a faint background shade. The baseline's own build does the same, so a repeat decides.

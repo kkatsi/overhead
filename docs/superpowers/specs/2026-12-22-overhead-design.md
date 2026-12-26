@@ -133,7 +133,7 @@ follow the arrow, and a ring locks onto the real spot in the sky where the ISS i
 
 ### Tech
 
-- Vite + TypeScript, Vitest. UI in Solid 2. Orbit propagation with `satellite.js`.
+- Vite + TypeScript, Vitest, oxlint. UI in Solid 2, split into views, hooks and services. Orbit propagation with `satellite.js`.
 - Orbit data: browser fetches ISS TLE from CelesTrak directly
   (`https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=TLE`, verified
   `access-control-allow-origin: *`), cached on device ~12 h to respect CelesTrak's limits.

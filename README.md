@@ -27,6 +27,14 @@ Your location never leaves your device. There are no accounts, no analytics and 
 - **Glass lens:** the picture inside the ring is magnified by a small WebGL shader. On slow phones, a plain ring takes its place.
 - **Offline:** after one visit, the app opens without a connection. An old orbit gets less accurate over the weeks.
 
+## Code structure
+
+Views render, hooks orchestrate, services decide. That is the component pattern of [Jettison](https://github.com/kkatsi/jettison-react), my React architecture, here in Solid.
+
+- `src/screens` and `src/app`: each `X.tsx` only renders what its own `useX.ts` returns. The rules beside it are plain, tested functions.
+- `src/domain`: orbit, AR and view rules, without Solid or the browser. `src/device`: sensors, camera, WebGL and network. `src/ui`: shared parts.
+- `npm run lint` enforces it, and `fixtures/` proves that every rule fires.
+
 ## Browser support
 
 | | |
