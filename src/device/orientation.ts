@@ -4,16 +4,16 @@ import { createPoseSmoother } from '../domain/ar/smooth'
 /** `accuracyDeg`: null is unknown (Android), Infinity is an invalid compass (iPhone). */
 export type Heading = { pose: Pose; accuracyDeg: number | null }
 
-export type CompassEvent = DeviceOrientationEvent & {
+type CompassEvent = DeviceOrientationEvent & {
   webkitCompassHeading?: number
   webkitCompassAccuracy?: number
 }
 
 /** Android sends the second one; iPhone sends only the first, with a compass heading. */
-export const ORIENTATION_EVENTS = ['deviceorientation', 'deviceorientationabsolute'] as const
+const ORIENTATION_EVENTS = ['deviceorientation', 'deviceorientationabsolute'] as const
 
 /** Degrees counter-clockwise from north, or null when the event has no absolute direction. */
-export function absoluteAlpha(e: CompassEvent): number | null {
+function absoluteAlpha(e: CompassEvent): number | null {
   if (e.alpha === null || e.beta === null || e.gamma === null) return null
   if (typeof e.webkitCompassHeading === 'number') {
     // Measured on an iPhone: the compass follows the top of the phone while that is near level,
@@ -31,7 +31,11 @@ function isCompassAxisKnown(e: CompassEvent): boolean {
   return topElevationSin < 0.26 || topElevationSin > 0.87 // below 15° or above 60°
 }
 
-export function startOrientation(onPose: (h: Heading) => void, win: Window = window): () => void {
+/** `onPose` also gets the raw event, for the debug page. */
+export function startOrientation(
+  onPose: (h: Heading, raw: CompassEvent) => void,
+  win: Window = window,
+): () => void {
   const smooth = createPoseSmoother()
   /** From the phone's own alpha, which turns smoothly but has no north, to the absolute one. */
   let offset: number | null = null
@@ -44,7 +48,7 @@ export function startOrientation(onPose: (h: Heading) => void, win: Window = win
     if (isCompassAxisKnown(e) && accuracyDeg(e) !== Infinity) offset = alpha - e.alpha!
     else if (offset !== null) alpha = e.alpha! + offset
     const pose = poseFromEuler(alpha, e.beta!, e.gamma!, win.screen.orientation.angle)
-    onPose({ pose: smooth(pose), accuracyDeg: accuracyDeg(e) })
+    onPose({ pose: smooth(pose), accuracyDeg: accuracyDeg(e) }, e)
   }
 
   for (const type of ORIENTATION_EVENTS) win.addEventListener(type, onEvent)

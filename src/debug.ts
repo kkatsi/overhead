@@ -2,12 +2,7 @@ import '@fontsource/unbounded/400.css'
 import '@fontsource/unbounded/500.css'
 import { problem, results, STEPS, type Reading, type Result } from './domain/ar/check'
 import { azimuthDeg, type Vec3 } from './domain/ar/pose'
-import {
-  absoluteAlpha,
-  ORIENTATION_EVENTS,
-  startOrientation,
-  type CompassEvent,
-} from './device/orientation'
+import { startOrientation } from './device/orientation'
 import { requestAll } from './device/permissions'
 import './ui/tokens.css'
 import './ui/global.css'
@@ -20,16 +15,6 @@ const elevation = ([, , up]: Vec3) => Math.asin(Math.max(-1, Math.min(1, up))) *
 
 function show(id: string, text: string) {
   element(`#${id}`).textContent = text
-}
-
-function showRaw(event: Event) {
-  const e = event as CompassEvent
-  if (absoluteAlpha(e) === null) return
-  show('alpha', degrees(e.alpha!))
-  show('beta', degrees(e.beta!))
-  show('gamma', degrees(e.gamma!))
-  if (e.webkitCompassHeading !== undefined) show('compass', degrees(e.webkitCompassHeading))
-  show('screen-angle', degrees(screen.orientation.angle))
 }
 
 /** Hides the menu, asks for access and shows the camera. */
@@ -46,8 +31,12 @@ element('#start').addEventListener('click', async () => {
   element('#mark').hidden = false
   element('dl').hidden = false
 
-  for (const type of ORIENTATION_EVENTS) addEventListener(type, showRaw)
-  startOrientation(({ pose, accuracyDeg }) => {
+  startOrientation(({ pose, accuracyDeg }, raw) => {
+    show('alpha', degrees(raw.alpha!))
+    show('beta', degrees(raw.beta!))
+    show('gamma', degrees(raw.gamma!))
+    if (raw.webkitCompassHeading !== undefined) show('compass', degrees(raw.webkitCompassHeading))
+    show('screen-angle', degrees(screen.orientation.angle))
     show('heading', degrees(azimuthDeg(pose.forward)))
     show('elevation', degrees(elevation(pose.forward)))
     show('up', degrees(elevation(pose.up)))
