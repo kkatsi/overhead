@@ -1,11 +1,12 @@
 track: separate-logic-from-views_20261226
 source: none
 summary: Separate the business logic from the Solid views: views render, hooks orchestrate, services decide, enforced by a linter
-stage: implemented
-next: /ship-track separate-logic-from-views_20261226
+stage: shipped
+next: /verify-track separate-logic-from-views_20261226
 branch: ai/separate-logic-from-views_20261226
 worktree: .worktrees/ai/separate-logic-from-views_20261226
 base: main (cut at 437ce87)
+pr: https://github.com/kkatsi/overhead/pull/17
 
 ## Human approvals
 - 2026-12-26, Kostas, by choosing options before the spec was written: scope "Component pattern (Recommended)"; enforcement "Yes, oxlint in CI (Recommended)"; naming "useCamera.ts (Recommended)". The text of the chosen scope named the folders "app, screens, domain (orbit, AR, view rules), device, ui, with imports in one direction. No modules folder, because the app has one business capability"
@@ -27,3 +28,4 @@ base: main (cut at 437ce87)
 - 2026-12-26 — phase 5 done. Longest functions: `useCamera` 138 lines, `useApp` 134, `VideoSheet` 96. Main JS file 106.12 to 110.64 kB (compressed 43.31 to 45.09 kB). Not checked: real phones (AC-13), Safari
 - 2026-12-26 — /ship-track: merged origin/main (pull request 16, 6 lines of CSS). Two fresh readers: spec 4 Blockers, standards 2, all fixed, details in `code-review.md`. The linter now follows the spec's tables: types from anywhere, `@solidjs/web` beside `solid-js`, a list of what a view may take from Solid, and one rule set per screen folder. Main JS file is now 110.70 kB (45.11 kB compressed)
 - Known and not fixed: a view could call a hook from a subfolder without a lint error (no such folder exists). A view may take only `Show`, `For`, `Switch`, `Match`, `Dynamic` and `Portal` from Solid, so `Errored`, `Loading` or `Repeat` would first need a line in `oxlint.config.mjs`
+- 2026-12-26 — shipped as a draft, https://github.com/kkatsi/overhead/pull/17
