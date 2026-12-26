@@ -1,9 +1,8 @@
 import type { JSX } from '@solidjs/web'
+import { CALIBRATE } from './camera-text'
 
 export function Calibrate(props: {
   tight: boolean
-  headline: string
-  advice: string
   ref: (box: HTMLDivElement) => void
   onSkip: () => void
   children?: JSX.Element
@@ -11,8 +10,8 @@ export function Calibrate(props: {
   return (
     <div class={['card glass', { tight: props.tight }]} ref={props.ref}>
       {props.children}
-      <p class="card-headline">{props.headline}</p>
-      <p class="card-note">{props.advice}</p>
+      <p class="card-headline">{CALIBRATE.headline}</p>
+      <p class="card-note">{CALIBRATE.advice}</p>
       <button class="button glass" type="button" onClick={() => props.onSkip()}>
         Skip for now
       </button>

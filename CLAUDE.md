@@ -20,7 +20,7 @@ https://github.com/kkatsi/overhead, deployed to https://kkatsi.github.io/overhea
 ## Project Rules
 
 - Global constraints in the plan apply to every item (dependencies, colours, type, radii, copy, privacy).
-- Views render, hooks orchestrate, services decide (jettison-react's component pattern). A view calls only a hook from its own folder; rules are plain tested functions that return codes; `*-text.ts`, `guidance.ts` and `format.ts` turn codes into words. `oxlint.config.mjs` enforces it, and `fixtures/` proves each rule.
-- Imports go one way: `app` to `screens` to `ui` and `device` to `domain`. `src/domain` (orbit, AR, view rules) stays pure and tested; browser APIs only in `src/device` and in hooks (`main.tsx` and `debug.ts`, the entry points, are exempt).
+- Views render, hooks orchestrate, plain functions decide (jettison-react's component pattern, sized for a small app). State, sensors and timers live in `useX.ts` beside the view. Rules and texts are plain tested functions. A view may hold its own focus. Split a file only when a part has a job of its own, not to make it shorter.
+- Imports go one way: `app` to `screens` to `ui` and `device` to `domain`. `src/domain` (orbit, AR, view rules) stays pure and tested. Views import neither `domain` nor `device`, except for types. `oxlint.config.mjs` checks this paragraph.
 - Before any UI work, load the `design-taste-frontend` skill and read `../tasks/lessons.md`.
 - Sensor behaviour is only proven on real phones: iPhone Safari and Android Chrome.

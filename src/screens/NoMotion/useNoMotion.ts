@@ -3,8 +3,7 @@ import { createForecast } from '../../domain/forecast'
 import type { Places } from '../../domain/orbit/places'
 import { computeSky, type SkyInput } from '../../domain/sky'
 import { cardContent, directions } from '../../ui/guidance'
-import { diagramShape } from './diagram-shape'
-import { diagramLabel } from './no-motion-text'
+import { diagramLabel, diagramShape } from './diagram-shape'
 
 export type NoMotionProps = SkyInput & { places: Places | null; onRetry: () => void }
 
@@ -35,9 +34,6 @@ export function useNoMotion(props: NoMotionProps) {
     return () => clearInterval(timer)
   })
 
-  return {
-    /** Null until the first look. */
-    now,
-    retry: () => props.onRetry(),
-  }
+  /** Null until the first look. */
+  return now
 }

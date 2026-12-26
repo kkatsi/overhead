@@ -3,7 +3,7 @@ import { issState, propagateAt } from './iss'
 import { isIssSunlit, isSkyDark } from './sun'
 import type { Observer } from './types'
 
-export type Pass = { start: Date; peak: Date; end: Date; maxElDeg: number }
+export type Pass = { start: Date; end: Date }
 
 const SECOND = 1000
 const DAY = 86_400 * SECOND
@@ -42,19 +42,6 @@ function isVisible(satrec: SatRec, obs: Observer, at: Date, minElevationDeg: num
   return elDeg >= minElevationDeg && isSkyDark(obs, at) && isIssSunlit(eciKm, at)
 }
 
-function describePass(satrec: SatRec, obs: Observer, start: number, end: number): Pass {
-  let peak = start
-  let maxElDeg = -Infinity
-  for (let time = start; time <= end; time += SECOND) {
-    const { elDeg } = issState(satrec, obs, new Date(time))
-    if (elDeg > maxElDeg) {
-      peak = time
-      maxElDeg = elDeg
-    }
-  }
-  return { start: new Date(start), peak: new Date(peak), end: new Date(end), maxElDeg }
-}
-
 export function nextVisiblePass(
   satrec: SatRec,
   obs: Observer,
@@ -69,7 +56,7 @@ export function nextVisiblePass(
     const start = visible(time) ? time : nextChange(visible, time, SCAN_STEP, until)
     if (start === Infinity) return null
     const end = nextChange(visible, start, SCAN_STEP)
-    if (end - start >= MIN_PASS) return describePass(satrec, obs, start, end)
+    if (end - start >= MIN_PASS) return { start: new Date(start), end: new Date(end) }
     time = end
   }
 }

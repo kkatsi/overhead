@@ -17,8 +17,15 @@ The app looks and behaves as before.
 3. **Names:** the logic beside a view is `useX.ts`. The existing plain factories keep `createX`.
 4. **Text**, after review pass 1: rules return codes, never words. Separate text files turn codes into words, and only hooks use them. `guidance.ts` and `format.ts` stay as they are, as part of that text layer.
 5. **Views**, after review pass 1: the linter is stricter than Jettison's. A view may import at runtime only Solid, other views and its own hook.
+6. **Simpler**, after /verify-track: Kostas found the result "incredibl overcomplicated" and asked to "simplify it make it understandable not comple easy to maintain and rational for the size of the project". This overrules decisions 4 and 5, and with them the strict parts of the tables, AC-3, AC-4 and AC-7:
+   - Rules return their words directly. `status.ts`, `app-text.ts` and `no-motion-text.ts` are gone.
+   - A sub-hook or child view exists only when it has a job of its own. `useOrbit`, `useStart`, `useCameraPicture`, `useCompassHint`, `useFocusOnShow`, `Pins` and `StatusBar` are merged into their only caller. A view may hold its own focus, and `useCamera` may be longer than 150 lines.
+   - The linter checks the import directions, and that views hold no state and call neither `domain` nor `device`. Browser globals, packages, and imports between screens are left to review.
+   - Tests of removed code go with it: the peak and height of a pass, which the app never showed.
 
 ## Target structure
+
+As first built. Decision 6 merged several of these files.
 
 ```text
 src/

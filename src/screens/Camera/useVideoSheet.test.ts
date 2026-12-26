@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { dragCloses } from './sheet-drag'
+import { dragCloses } from './useVideoSheet'
 
 test.each([
   ['a long, slow drag', 121, 2000, true],

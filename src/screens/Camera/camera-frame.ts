@@ -11,17 +11,25 @@ export type CameraFrame = ReturnType<typeof computeFrame>
 /** Where everything is on the screen, for one reading of the compass. */
 export function computeFrame(
   { satrec, obs, debugTarget }: Omit<SkyInput, 'clock'>,
-  { now, iss, skyDark, sunlit }: Sky,
+  { now, iss, mode, notVisibleReason }: Sky,
   { pose, accuracyDeg }: Heading,
   w: number,
   h: number,
 ) {
   const projection = project(enuFromAzEl(iss.azDeg, iss.elDeg), pose, w, h)
-  const view = deriveView(iss, skyDark, sunlit, projection, accuracyDeg, w, h)
   const trail = debugTarget
     ? []
     : trailPoints(satrec, obs, pose, now, w, h).filter(
         ({ x, y }) => Math.hypot(x - projection.x, y - projection.y) > LENS_RADIUS_PX,
       )
-  return { iss, projection, view, trail, turn: turnAndTilt(iss, pose), accuracyDeg }
+  return {
+    iss,
+    mode,
+    notVisibleReason,
+    projection,
+    trail,
+    turn: turnAndTilt(iss, pose),
+    accuracyDeg,
+    ...deriveView(projection, accuracyDeg, w, h),
+  }
 }

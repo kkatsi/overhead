@@ -4,7 +4,8 @@ import { enuFromAzEl, poseFromEuler } from '../../domain/ar/pose'
 import { project } from '../../domain/ar/project'
 import { HERAKLION, L1, L2, VISIBLE_WINDOWS } from '../../domain/orbit/fixtures'
 import { issState } from '../../domain/orbit/iss'
-import { cardFits, cardRoom, edgePoint, trailPoints } from './overlay-layout'
+import { aimPoint, LENS_RADIUS_PX } from '../../domain/view'
+import { calloutShape, cardFits, cardRoom, edgePoint, trailPoints } from './overlay-layout'
 
 const SIZE = 800
 const satrec = twoline2satrec(L1, L2)
@@ -104,4 +105,21 @@ test.each([
   ['no card in portrait moves the bar', { left: 16, top: 40 }, 390, 844, null],
 ])('%s', (_case, card, w, h, room) => {
   expect(cardRoom(card, w, h, 64)).toBe(room)
+})
+
+test('the callout hangs on the right in portrait, and beside the ring in landscape', () => {
+  expect(calloutShape(aimPoint(390, 844), 390, 844).style).toMatchObject({ right: '16px' })
+  const { style } = calloutShape(aimPoint(844, 390), 844, 390)
+  expect(parseFloat(style.left!)).toBeGreaterThan(aimPoint(844, 390).x + LENS_RADIUS_PX)
+})
+
+test.each([
+  [390, 844],
+  [844, 390],
+])('at %s × %s the leader runs from the edge of the ring to the dot', (w, h) => {
+  const icon = aimPoint(w, h)
+  const { leader, dot } = calloutShape(icon, w, h)
+  const [x, y, bendX, bendY, endX] = leader.match(/-?[\d.]+/g)!.map(Number)
+  expect(Math.hypot(x! - icon.x, y! - icon.y)).toBeCloseTo(LENS_RADIUS_PX, 6)
+  expect([bendX, bendY, endX]).toEqual([dot.x - 36, dot.y, dot.x])
 })

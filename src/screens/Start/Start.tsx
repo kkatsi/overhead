@@ -1,12 +1,21 @@
-import { useStart, type StartProps } from './useStart'
+import { onSettled } from 'solid-js'
+import { startClock, startHeadline, startIntro, type StartState } from './start-text'
 
-export function Start(props: StartProps) {
-  const start = useStart(props)
+export function Start(props: {
+  state: StartState
+  /** Takes the focus when it comes back from another screen. */
+  focused: boolean
+  onFind: () => void
+}) {
+  let button!: HTMLButtonElement
+  onSettled(() => {
+    if (props.focused) button.focus()
+  })
   return (
-    <div class={['start', { day: start.day() }]}>
+    <div class={['start', { day: props.state.day }]}>
       <div class="start-bar">
         <span>OVERHEAD</span>
-        <span id="clock">{start.clock()}</span>
+        <span id="clock">{startClock(props.state)}</span>
       </div>
       <div class="start-orbit">
         <svg aria-hidden="true" width="20" height="20" viewBox="-10 -10 20 20">
@@ -17,10 +26,10 @@ export function Start(props: StartProps) {
       </div>
       <div class="start-text">
         <h1>
-          <span id="headline">{start.headline()}</span> <span id="find-it">Find it.</span>
+          <span id="headline">{startHeadline(props.state, navigator.language)}</span> <span id="find-it">Find it.</span>
         </h1>
-        <p id="intro">{start.intro()}</p>
-        <button class="button" type="button" ref={start.setButton} onClick={start.find}>
+        <p id="intro">{startIntro(props.state)}</p>
+        <button class="button" type="button" ref={button} onClick={() => props.onFind()}>
           Find the ISS
         </button>
         <p>

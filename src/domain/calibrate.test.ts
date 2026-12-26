@@ -2,20 +2,10 @@ import { expect, test } from 'vitest'
 import { createCalibrateHint } from './calibrate'
 import { deriveView } from './view'
 
-const ISS = {
-  azDeg: 0,
-  elDeg: 30,
-  rangeKm: 1000,
-  latDeg: 35,
-  lonDeg: 25,
-  altKm: 420,
-  speedKmS: 7.66,
-  eciKm: { x: 6790, y: 0, z: 0 },
-}
 const TARGET = { x: 0, y: 0, onScreen: true, edgeAngleDeg: 0 }
 
 function showCalibrateAt(accuracyDeg: number | null): boolean {
-  return deriveView(ISS, true, true, TARGET, accuracyDeg, 390, 844).showCalibrate
+  return deriveView(TARGET, accuracyDeg, 390, 844).showCalibrate
 }
 
 test.each([

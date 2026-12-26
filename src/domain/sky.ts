@@ -20,7 +20,5 @@ export type Sky = ReturnType<typeof computeSky>
 export function computeSky({ satrec, obs, clock, debugTarget }: SkyInput) {
   const now = clock()
   const iss = { ...issState(satrec, obs, now), ...debugTarget }
-  const skyDark = isSkyDark(obs, now)
-  const sunlit = isIssSunlit(iss.eciKm, now)
-  return { now, iss, skyDark, sunlit, ...modeOf(iss, skyDark, sunlit) }
+  return { now, iss, ...modeOf(iss.elDeg, isSkyDark(obs, now), isIssSunlit(iss.eciKm, now)) }
 }

@@ -22,7 +22,7 @@ export const FIRST_SUNLIGHT = '2026-12-22T18:04:20Z'
 
 /** The first visible windows after 2026-12-22T00:00Z. The first lasts 34 s, too short to count as a pass. */
 export const VISIBLE_WINDOWS = [
-  { start: '2026-12-25T04:57:15Z', peak: '2026-12-25T04:57:49Z', end: '2026-12-25T04:57:49Z', maxElDeg: 10.97 },
-  { start: '2026-12-27T04:56:03Z', peak: '2026-12-27T04:58:35Z', end: '2026-12-27T04:58:35Z', maxElDeg: 22.63 },
-  { start: '2026-12-28T04:08:29Z', peak: '2026-12-28T04:10:14Z', end: '2026-12-28T04:12:18Z', maxElDeg: 15.36 },
+  { start: '2026-12-25T04:57:15Z', end: '2026-12-25T04:57:49Z' },
+  { start: '2026-12-27T04:56:03Z', end: '2026-12-27T04:58:35Z' },
+  { start: '2026-12-28T04:08:29Z', end: '2026-12-28T04:12:18Z' },
 ]

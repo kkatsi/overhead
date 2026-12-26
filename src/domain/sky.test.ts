@@ -10,12 +10,12 @@ function skyAt(at: string, debugTarget: Target | null = null) {
 }
 
 test.each([
-  ['visible', '2026-12-27T04:57:00Z', 'visible', null, true, true],
-  ['in daylight', '2026-12-22T07:21:30Z', 'notVisible', 'daylight', false, true],
-  ["in Earth's shadow", '2026-12-22T00:50:00Z', 'notVisible', 'shadow', true, false],
-  ['below the horizon', '2026-12-22T04:56:30Z', 'below', null, false, true],
-])('the ISS is %s', (_case, at, mode, notVisibleReason, skyDark, sunlit) => {
-  expect(skyAt(at)).toMatchObject({ mode, notVisibleReason, skyDark, sunlit, now: new Date(at) })
+  ['visible', '2026-12-27T04:57:00Z', 'visible', null],
+  ['in daylight', '2026-12-22T07:21:30Z', 'notVisible', 'daylight'],
+  ["in Earth's shadow", '2026-12-22T00:50:00Z', 'notVisible', 'shadow'],
+  ['below the horizon', '2026-12-22T04:56:30Z', 'below', null],
+])('the ISS is %s', (_case, at, mode, notVisibleReason) => {
+  expect(skyAt(at)).toMatchObject({ mode, notVisibleReason, now: new Date(at) })
 })
 
 test('a debug target replaces only the direction', () => {

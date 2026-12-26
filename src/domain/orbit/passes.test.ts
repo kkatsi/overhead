@@ -23,9 +23,7 @@ function expectWithin60s(actual: Date | undefined, expected: string) {
 
 function expectPass(pass: Pass | null, expected: (typeof VISIBLE_WINDOWS)[number]) {
   expectWithin60s(pass?.start, expected.start)
-  expectWithin60s(pass?.peak, expected.peak)
   expectWithin60s(pass?.end, expected.end)
-  expect(Math.abs(pass!.maxElDeg - expected.maxElDeg)).toBeLessThanOrEqual(1)
 }
 
 test('next visible pass matches Skyfield and skips a window under 60 s', () => {

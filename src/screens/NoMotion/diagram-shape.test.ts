@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { diagramShape } from './diagram-shape'
+import { diagramLabel, diagramShape } from './diagram-shape'
 
 test('an ISS above the horizon is drawn over a low horizon', () => {
   const { horizon, iss, degrees, you, dome } = diagramShape(30)
@@ -30,4 +30,9 @@ test.each([
   [-20, true],
 ])('at %s° the number fits: %s', (elDeg, fits) => {
   expect(diagramShape(elDeg).degrees !== null).toBe(fits)
+})
+
+test('the label reads the direction in whole degrees', () => {
+  expect(diagramLabel(120.4, 45.6)).toBe('ISS at 120 degrees, 46 degrees above the horizon')
+  expect(diagramLabel(359.7, -12.2)).toBe('ISS at 0 degrees, 12 degrees below the horizon')
 })

@@ -1,15 +1,28 @@
 import { expect, test } from 'vitest'
 import { calloutText, issLabel, statusText } from './camera-text'
 
+const FOUND = {
+  calibrating: false,
+  accuracyDeg: 8,
+  camera: true,
+  offScreen: false,
+  mode: 'visible',
+  locked: false,
+} as const
+
 test.each([
-  [{ code: 'compassUnsure', accuracyDeg: 34.6 }, null, '± 35° UNSURE'],
-  [{ code: 'compassUnsure', accuracyDeg: null }, null, 'COMPASS UNSURE'],
-  [{ code: 'noCamera' }, null, 'NO CAMERA · DRAWN SKY'],
-  [{ code: 'below' }, '↓', 'BELOW THE HORIZON'],
-  [{ code: 'notVisible' }, '○', 'NOT VISIBLE'],
-  [{ code: 'locked' }, '●', 'LOCKED'],
-] as const)('%o reads as %s %s', (status, mark, text) => {
-  expect(statusText(status)).toEqual({ mark, text })
+  ['nothing before it is locked', {}, null],
+  ['a lock', { locked: true }, { mark: '●', text: 'LOCKED', accent: true }],
+  ['an ISS below the horizon, even when locked', { mode: 'below', locked: true }, { mark: '↓', text: 'BELOW THE HORIZON' }],
+  ['an ISS that cannot be seen, even when locked', { mode: 'notVisible', locked: true }, { mark: '○', text: 'NOT VISIBLE' }],
+  ['nothing off screen', { mode: 'below', offScreen: true }, null],
+  ['nothing before the first sky', { mode: null }, null],
+  ['a missing camera first', { camera: false, offScreen: true, locked: true }, { text: 'NO CAMERA · DRAWN SKY' }],
+  ['an unsure compass before all else', { calibrating: true, camera: false, accuracyDeg: 34.6 }, { text: '± 35° UNSURE' }],
+  ['an invalid compass without a number', { calibrating: true, accuracyDeg: Infinity }, { text: 'COMPASS UNSURE' }],
+  ['a compass that gives no accuracy without a number', { calibrating: true, accuracyDeg: null }, { text: 'COMPASS UNSURE' }],
+] as const)('the chip reports %s', (_case, change, expected) => {
+  expect(statusText({ ...FOUND, ...change })).toEqual(expected)
 })
 
 const ISS = { altKm: 417.2, rangeKm: 8726.8, speedKmS: 7.66 }

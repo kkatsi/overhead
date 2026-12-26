@@ -12,6 +12,10 @@ const LOCKED_REACH_PX = 2 * LENS_RADIUS_PX
 /** The widest the callout gets, "through the Earth". */
 const CALLOUT = { width: 158, height: 57 }
 
+/** The leader's last stretch, which is level. */
+const LEVEL_PX = 36
+
+type Point = { x: number; y: number }
 type Corner = { left: number; top: number }
 
 /** Where the ISS will be over the next minute, nearest first, without the points off screen. */
@@ -53,7 +57,7 @@ export function edgePoint(
 }
 
 /** The callout's corner stays 142 px from the aim point, just clear of a locked ring. */
-export function calloutPlace(w: number, h: number): Corner & { dot: { x: number; y: number } } {
+function calloutPlace(w: number, h: number): Corner & { dot: { x: number; y: number } } {
   const reach = LOCKED_REACH_PX + 2
   const aim = aimPoint(w, h)
   if (w <= h) {
@@ -64,6 +68,26 @@ export function calloutPlace(w: number, h: number): Corner & { dot: { x: number;
   const top = aim.y + down
   const left = aim.x + Math.sqrt(reach ** 2 - down ** 2)
   return { left, top, dot: { x: left + 36, y: top - 10 } }
+}
+
+/** The callout beside a locked ring: where its box is, and the line that ends in a dot above it. */
+export function calloutShape(
+  icon: Point,
+  w: number,
+  h: number,
+): { style: { top: string; left?: string; right?: string }; dot: Point; leader: string } {
+  const { left, top, dot } = calloutPlace(w, h)
+  const side = w > h ? { left: `${left}px` } : { right: '16px' }
+  return { style: { ...side, top: `${top}px` }, dot, leader: leaderPath(icon, dot) }
+}
+
+/** From the edge of the ring to the dot. */
+function leaderPath(icon: Point, dot: Point): string {
+  const bend = { x: dot.x - LEVEL_PX, y: dot.y }
+  const share = LENS_RADIUS_PX / Math.hypot(bend.x - icon.x, bend.y - icon.y)
+  const x = icon.x + share * (bend.x - icon.x)
+  const y = icon.y + share * (bend.y - icon.y)
+  return `M${x} ${y}L${bend.x} ${bend.y}H${dot.x}`
 }
 
 /**

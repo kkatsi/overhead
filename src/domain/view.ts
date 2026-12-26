@@ -1,11 +1,10 @@
 import { focalPx, type Projection } from './ar/project'
-import type { IssState } from './orbit/types'
 
 export type Mode = 'visible' | 'notVisible' | 'below'
 
+export type Visibility = { mode: Mode; notVisibleReason: 'daylight' | 'shadow' | null }
+
 export type View = {
-  mode: Mode
-  notVisibleReason: 'daylight' | 'shadow' | null
   locked: boolean
   /** The dashed uncertainty ring, 88 to 150. */
   ringRadiusPx: number
@@ -34,20 +33,13 @@ function ringRadius(accuracyDeg: number | null, w: number, h: number): number {
   return Math.min(MAX_RING_PX, Math.max(MIN_RING_PX, radius))
 }
 
-export function modeOf(
-  iss: IssState,
-  skyDark: boolean,
-  sunlit: boolean,
-): Pick<View, 'mode' | 'notVisibleReason'> {
-  const below = iss.elDeg < 0
+export function modeOf(elDeg: number, skyDark: boolean, sunlit: boolean): Visibility {
+  const below = elDeg < 0
   const notVisibleReason = below ? null : !skyDark ? 'daylight' : !sunlit ? 'shadow' : null
   return { mode: below ? 'below' : notVisibleReason ? 'notVisible' : 'visible', notVisibleReason }
 }
 
 export function deriveView(
-  iss: IssState,
-  skyDark: boolean,
-  sunlit: boolean,
   projection: Projection,
   accuracyDeg: number | null,
   w: number,
@@ -55,7 +47,6 @@ export function deriveView(
 ): View {
   const aim = aimPoint(w, h)
   return {
-    ...modeOf(iss, skyDark, sunlit),
     locked:
       projection.onScreen &&
       Math.hypot(projection.x - aim.x, projection.y - aim.y) <= LENS_RADIUS_PX,

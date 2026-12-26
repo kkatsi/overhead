@@ -1,6 +1,8 @@
 import { createMemo, createSignal, flush, onSettled } from 'solid-js'
+import { createCameraVideo } from '../../device/camera-video'
 import { startOrientation, type Heading } from '../../device/orientation'
-import type { Grants } from '../../device/permissions'
+import { stopCamera, type Grants } from '../../device/permissions'
+import { createCalibrateHint } from '../../domain/calibrate'
 import { createForecast, type Forecast } from '../../domain/forecast'
 import type { Places } from '../../domain/orbit/places'
 import { computeSky, type Sky, type SkyInput } from '../../domain/sky'
@@ -9,12 +11,8 @@ import { computeFrame, type CameraFrame } from './camera-frame'
 import { CALIBRATE, statusText } from './camera-text'
 import { createLockPulse } from './lock-pulse'
 import { cardRoom } from './overlay-layout'
-import { statusOf } from './status'
-import { useCameraPicture } from './useCameraPicture'
 import { useCardFit } from './useCardFit'
-import { useCompassHint } from './useCompassHint'
 import { useLens } from './useLens'
-import { useOverlay } from './useOverlay'
 
 export type CameraProps = SkyInput & {
   grants: Grants
@@ -29,28 +27,23 @@ export function useCamera(props: CameraProps) {
   let root!: HTMLDivElement
   let closeButton!: HTMLButtonElement
   let videoButton!: HTMLButtonElement
+  const video = createCameraVideo()
+  const lens = useLens(props, video)
+  const cardFit = useCardFit()
+  const calibrateHint = createCalibrateHint()
+
   const [size, setSize] = createSignal({ w: innerWidth, h: innerHeight })
   const [sky, setSky] = createSignal<(Sky & Forecast) | null>(null)
   /** Null until the phone reports where it points. */
   const [frame, setFrame] = createSignal<CameraFrame | null>(null)
+  const [hintDue, setHintDue] = createSignal(false)
   const [sheetOpen, setSheetOpen] = createSignal(false)
 
-  const picture = useCameraPicture(props)
-  const lens = useLens(props, picture.video)
-  const hint = useCompassHint(() => closeButton.focus())
-  const cardFit = useCardFit()
-  /** Hides everything that depends on the compass. */
-  const calibrating = () => hint.due() && !sheetOpen()
-  const overlay = useOverlay({
-    frame,
-    size,
-    corner: cardFit.corner,
-    calibrating,
-    withCallout: () => !props.debugTarget && cardFit.fit().callout,
-  })
-
+  /** Without a camera, the sky is drawn. */
   const drawn = () => !props.grants.camera
-  const offScreen = () => overlay.edge() !== null
+  /** Hides everything that depends on the compass. */
+  const calibrating = () => hintDue() && !sheetOpen()
+  const offScreen = () => !calibrating() && frame()?.projection.onScreen === false
 
   const card = createMemo(() => {
     const current = sky()
@@ -62,17 +55,20 @@ export function useCamera(props: CameraProps) {
     )
   })
 
-  const status = createMemo(() => {
-    const current = statusOf({
+  const status = createMemo(() =>
+    statusText({
       calibrating: calibrating(),
       accuracyDeg: frame()?.accuracyDeg ?? null,
       camera: !drawn(),
       offScreen: offScreen(),
       mode: sky()?.mode ?? null,
-      locked: frame()?.view.locked ?? false,
-    })
-    return current && { ...statusText(current), accent: current.code === 'locked' }
-  })
+      locked: frame()?.locked ?? false,
+    }),
+  )
+
+  const spoken = createMemo(() =>
+    calibrating() ? `${CALIBRATE.headline} ${CALIBRATE.advice}` : card()?.spoken,
+  )
 
   /** Undefined takes the CSS variable away. */
   const barInset = () => {
@@ -82,17 +78,39 @@ export function useCamera(props: CameraProps) {
     return room === null ? undefined : `${room}px`
   }
 
+  /** Another tab, or the player in the sheet, may have paused the camera. */
+  function resumeCamera() {
+    if (drawn() || !video.paused || document.visibilityState !== 'visible') return
+    video.play().catch(() => {
+      // Closing the view stops the playback before it starts.
+    })
+  }
+
   function closeSheet() {
     setSheetOpen(false)
     flush()
-    picture.resume()
+    resumeCamera()
     // The dialog gives the focus back by itself, but Safari never focused the tapped button.
     const target = videoButton.isConnected ? videoButton : closeButton
     target.focus()
   }
 
+  /** The hint takes away the video button, and later its own button. */
+  function showHint(due: boolean) {
+    if (due === hintDue()) return
+    const focused = document.activeElement
+    setHintDue(due)
+    flush()
+    if (!focused?.isConnected) closeButton.focus()
+  }
+
   onSettled(() => {
+    const { camera } = props.grants
+    video.srcObject = camera
+    resumeCamera()
+    document.addEventListener('visibilitychange', resumeCamera)
     closeButton.focus()
+
     const forecast = createForecast(props.satrec, props.obs)
     const lockPulse = createLockPulse()
     let heading: Heading | null = null
@@ -115,51 +133,52 @@ export function useCamera(props: CameraProps) {
       }
       const next = computeFrame(props, current, heading, w, h)
       setFrame(next)
-      const { projection, view } = next
-      const inSky = projection.onScreen && view.mode !== 'below' && !calibrating()
+      const inSky = next.projection.onScreen && next.mode !== 'below' && !calibrating()
       // A player in the sheet may slow the page, which is not the fault of the lens.
-      lens.draw(inSky ? { x: projection.x, y: projection.y } : null, w, h, !sheetOpen(), time)
+      lens.draw(inSky ? next.projection : null, w, h, !sheetOpen(), time)
       flush()
-      hint.update(view.showCalibrate, time)
+      showHint(calibrateHint.update(next.showCalibrate, time))
       fitCard(w, h)
-      if (lockPulse.update(view.locked, sheetOpen() || calibrating(), time)) navigator.vibrate?.(30)
+      if (lockPulse.update(next.locked, sheetOpen() || calibrating(), time)) navigator.vibrate?.(30)
     })
 
     return () => {
       cancelAnimationFrame(request)
       stopOrientation()
+      document.removeEventListener('visibilitychange', resumeCamera)
+      stopCamera({ camera })
     }
   })
 
   return {
-    setRoot: (element: HTMLDivElement) => {
-      root = element
-    },
-    /** Without a camera, the sky is drawn. */
+    video,
+    lens,
+    size,
+    frame,
+    calibrating,
     drawn,
     /** The drawn sky is always the night one. */
     day: () => !drawn() && sky()?.notVisibleReason === 'daylight',
+    card,
+    cardFit,
     barInset,
-    video: picture.video,
-    lens: { canvas: lens.canvas, unusable: lens.unusable, at: () => (calibrating() ? null : lens.at()) },
-    overlay,
-    card: { content: card, fit: cardFit.fit, setBox: cardFit.setBox },
-    calibrate: { shown: calibrating, words: CALIBRATE, fit: cardFit.calibrateFit, skip: hint.skip },
-    spoken: createMemo(() => (calibrating() ? CALIBRATE.spoken : card()?.spoken)),
     status,
-    close: {
-      setButton: (element: HTMLButtonElement) => {
-        closeButton = element
-      },
-      tap: () => props.onClose(),
+    spoken,
+    sheetOpen,
+    openSheet: () => setSheetOpen(true),
+    closeSheet,
+    skipHint: () => {
+      calibrateHint.skip()
+      showHint(false)
     },
-    sheet: {
-      setButton: (element: HTMLButtonElement) => {
-        videoButton = element
-      },
-      shown: sheetOpen,
-      open: () => setSheetOpen(true),
-      close: closeSheet,
+    setRoot: (element: HTMLDivElement) => {
+      root = element
+    },
+    setCloseButton: (element: HTMLButtonElement) => {
+      closeButton = element
+    },
+    setVideoButton: (element: HTMLButtonElement) => {
+      videoButton = element
     },
   }
 }

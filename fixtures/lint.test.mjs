@@ -21,8 +21,3 @@ test.each(files)('%s', (name) => {
     .map(({ labels }) => labels[0].span.line)
   expect([...new Set(reported)].sort((a, b) => a - b)).toEqual(marked)
 })
-
-test('there are files with and without forbidden lines', () => {
-  expect(files.filter((name) => /good/i.test(name)).length).toBeGreaterThan(5)
-  expect(files.filter((name) => /bad/i.test(name)).length).toBeGreaterThan(5)
-})

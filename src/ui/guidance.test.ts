@@ -22,7 +22,7 @@ function after(ms: number): Date {
 }
 
 function passAt(start: Date): CardInput['pass'] {
-  return { start, peak: start, end: start, maxElDeg: 40 }
+  return { start, end: start }
 }
 
 function issAt(rangeKm: number, elDeg: number): IssState {

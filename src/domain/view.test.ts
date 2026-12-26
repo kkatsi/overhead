@@ -1,31 +1,17 @@
 import { expect, test } from 'vitest'
 import type { Projection } from './ar/project'
-import type { IssState } from './orbit/types'
-import { aimPoint, deriveView, LENS_RADIUS_PX } from './view'
+import { aimPoint, deriveView, LENS_RADIUS_PX, modeOf } from './view'
 
 const W = 390
 const H = 844
 const AIM = aimPoint(W, H)
-
-function issAt(elDeg: number): IssState {
-  return {
-    azDeg: 0,
-    elDeg,
-    rangeKm: 1000,
-    latDeg: 35,
-    lonDeg: 25,
-    altKm: 420,
-    speedKmS: 7.66,
-    eciKm: { x: 6790, y: 0, z: 0 },
-  }
-}
 
 function targetAt(x: number, y: number, onScreen = true): Projection {
   return { x, y, onScreen, edgeAngleDeg: 0 }
 }
 
 function viewWith(accuracyDeg: number | null, target = targetAt(AIM.x, AIM.y)) {
-  return deriveView(issAt(30), true, true, target, accuracyDeg, W, H)
+  return deriveView(target, accuracyDeg, W, H)
 }
 
 test.each([
@@ -39,9 +25,7 @@ test.each([
 ])(
   'el $elDeg, dark sky $skyDark, sunlit $sunlit is $mode ($reason)',
   ({ elDeg, skyDark, sunlit, mode, reason }) => {
-    const view = deriveView(issAt(elDeg), skyDark, sunlit, targetAt(0, 0), 10, W, H)
-    expect(view.mode).toBe(mode)
-    expect(view.notVisibleReason).toBe(reason)
+    expect(modeOf(elDeg, skyDark, sunlit)).toEqual({ mode, notVisibleReason: reason })
   },
 )
 

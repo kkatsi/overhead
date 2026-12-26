@@ -6,10 +6,10 @@ import { Diagram } from './Diagram'
 import { useNoMotion, type NoMotionProps } from './useNoMotion'
 
 export function NoMotion(props: NoMotionProps) {
-  const noMotion = useNoMotion(props)
+  const now = useNoMotion(props)
   return (
     <Screen chip="NO MOTION · DIRECTIONS ONLY">
-      <Show when={noMotion.now()}>
+      <Show when={now()}>
         {(current) => (
           <div class="directions">
             <Headline>{current().headline}</Headline>
@@ -31,7 +31,7 @@ export function NoMotion(props: NoMotionProps) {
       </Show>
       <div class="screen-text">
         <p>If nothing happens, close this tab, open the page again and choose Allow.</p>
-        <button class="button glass" type="button" onClick={noMotion.retry}>
+        <button class="button glass" type="button" onClick={() => props.onRetry()}>
           Allow motion for the arrow
         </button>
       </div>

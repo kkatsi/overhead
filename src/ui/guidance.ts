@@ -1,6 +1,6 @@
 import type { Pass } from '../domain/orbit/passes'
 import type { IssState } from '../domain/orbit/types'
-import type { Mode, View } from '../domain/view'
+import type { Mode, Visibility } from '../domain/view'
 import { formatCountdown, formatDistance, formatSpeed, formatWait, formatWhen } from './format'
 
 const SEARCHED_MS = 10 * 86_400_000
@@ -20,7 +20,7 @@ const COMPASS = [
 
 export type CardInput = {
   mode: Mode
-  notVisibleReason: View['notVisibleReason']
+  notVisibleReason: Visibility['notVisibleReason']
   iss: IssState
   now: Date
   place: string | null
