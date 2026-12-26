@@ -1,6 +1,6 @@
 import type { SatRec } from 'satellite.js'
 import { createSignal, onSettled, Show } from 'solid-js'
-import { nightSide } from '../orbit/passes'
+import { nightSide } from '../domain/orbit/passes'
 import { videoContent, type VideoContent } from './guidance'
 import { LeaveIcon } from './icons'
 

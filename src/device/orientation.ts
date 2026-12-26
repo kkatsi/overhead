@@ -1,5 +1,5 @@
-import { azimuthDeg, poseFromEuler, type Pose } from '../ar/pose'
-import { createPoseSmoother } from '../ar/smooth'
+import { azimuthDeg, poseFromEuler, type Pose } from '../domain/ar/pose'
+import { createPoseSmoother } from '../domain/ar/smooth'
 
 /** `accuracyDeg`: null is unknown (Android), Infinity is an invalid compass (iPhone). */
 export type Heading = { pose: Pose; accuracyDeg: number | null }

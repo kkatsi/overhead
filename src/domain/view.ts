@@ -1,5 +1,5 @@
-import { focalPx, type Projection } from '../ar/project'
-import type { IssState } from '../orbit/types'
+import { focalPx, type Projection } from './ar/project'
+import type { IssState } from './orbit/types'
 
 export type Mode = 'visible' | 'notVisible' | 'below'
 

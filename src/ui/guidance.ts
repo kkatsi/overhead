@@ -1,6 +1,6 @@
-import type { Pass } from '../orbit/passes'
-import type { IssState } from '../orbit/types'
-import type { Mode, View } from '../state/view'
+import type { Pass } from '../domain/orbit/passes'
+import type { IssState } from '../domain/orbit/types'
+import type { Mode, View } from '../domain/view'
 import { formatCountdown, formatDistance, formatSpeed, formatWait, formatWhen } from './format'
 
 const SEARCHED_MS = 10 * 86_400_000

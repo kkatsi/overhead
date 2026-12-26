@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import json from '../../public/places.json'
+import json from '../../../public/places.json'
 import { placeName, type Places } from './places'
 
 const places = json as Places

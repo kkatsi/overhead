@@ -1,5 +1,5 @@
 import { twoline2satrec } from 'satellite.js'
-import { propagateAt } from '../orbit/iss'
+import { propagateAt } from '../domain/orbit/iss'
 
 export type Tle = { line1: string; line2: string; fetchedAt: number }
 

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
-import type { Projection } from '../ar/project'
-import type { IssState } from '../orbit/types'
+import type { Projection } from './ar/project'
+import type { IssState } from './orbit/types'
 import { aimPoint, deriveView, LENS_RADIUS_PX } from './view'
 
 const W = 390

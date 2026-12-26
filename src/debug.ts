@@ -1,7 +1,7 @@
 import '@fontsource/unbounded/400.css'
 import '@fontsource/unbounded/500.css'
-import { problem, results, STEPS, type Reading, type Result } from './ar/check'
-import { azimuthDeg, type Vec3 } from './ar/pose'
+import { problem, results, STEPS, type Reading, type Result } from './domain/ar/check'
+import { azimuthDeg, type Vec3 } from './domain/ar/pose'
 import {
   absoluteAlpha,
   ORIENTATION_EVENTS,

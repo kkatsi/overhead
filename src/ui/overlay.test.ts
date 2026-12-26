@@ -1,9 +1,9 @@
 import { twoline2satrec } from 'satellite.js'
 import { expect, test } from 'vitest'
-import { enuFromAzEl, poseFromEuler } from '../ar/pose'
-import { project } from '../ar/project'
-import { HERAKLION, L1, L2, VISIBLE_WINDOWS } from '../orbit/fixtures'
-import { issState } from '../orbit/iss'
+import { enuFromAzEl, poseFromEuler } from '../domain/ar/pose'
+import { project } from '../domain/ar/project'
+import { HERAKLION, L1, L2, VISIBLE_WINDOWS } from '../domain/orbit/fixtures'
+import { issState } from '../domain/orbit/iss'
 import { cardFits, edgePoint, lensUv, parsePreview, parseTarget, trailPoints } from './overlay'
 
 test.each([

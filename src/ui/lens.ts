@@ -1,4 +1,4 @@
-import { LENS_RADIUS_PX } from '../state/view'
+import { LENS_RADIUS_PX } from '../domain/view'
 import fragmentSource from './lens.frag?raw'
 import { lensUv } from './overlay'
 

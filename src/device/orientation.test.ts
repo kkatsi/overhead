@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
-import { azimuthDeg, enuFromAzEl, type Vec3 } from '../ar/pose'
+import { azimuthDeg, enuFromAzEl, type Vec3 } from '../domain/ar/pose'
 import { hasCompass, startOrientation, type Heading } from './orientation'
 
 function listen(screenAngle = 0) {

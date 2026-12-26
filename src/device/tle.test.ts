@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { L1, L2 } from '../orbit/fixtures'
+import { L1, L2 } from '../domain/orbit/fixtures'
 import { getTle, type Tle } from './tle'
 
 const TLE_URL = 'https://celestrak.org/NORAD/elements/gp.php?CATNR=25544&FORMAT=TLE'

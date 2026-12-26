@@ -1,9 +1,9 @@
 import type { SatRec } from 'satellite.js'
-import { enuFromAzEl, type Pose } from '../ar/pose'
-import { project } from '../ar/project'
-import { issState } from '../orbit/iss'
-import type { Observer } from '../orbit/types'
-import { aimPoint, LENS_RADIUS_PX } from '../state/view'
+import { enuFromAzEl, type Pose } from '../domain/ar/pose'
+import { project } from '../domain/ar/project'
+import { issState } from '../domain/orbit/iss'
+import type { Observer } from '../domain/orbit/types'
+import { aimPoint, LENS_RADIUS_PX } from '../domain/view'
 
 const TRAIL_POINTS = 12
 const TRAIL_STEP_MS = 5_000

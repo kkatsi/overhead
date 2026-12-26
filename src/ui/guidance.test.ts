@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import type { IssState } from '../orbit/types'
+import type { IssState } from '../domain/orbit/types'
 import {
   cardContent,
   desktopContent,
