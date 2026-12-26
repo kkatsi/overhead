@@ -1,0 +1,32 @@
+.icon {
+  display: block;
+  filter: var(--iss-glow-night);
+}
+
+.wing {
+  fill: var(--iss-wing-night);
+  stroke: var(--iss-outline);
+}
+
+.seam {
+  stroke: var(--iss-seam);
+  stroke-width: 0.6px;
+}
+
+.body {
+  fill: var(--iss-outline);
+}
+
+.day {
+  filter: var(--iss-glow-day);
+}
+
+.day .wing {
+  fill: var(--iss-wing-day);
+}
+
+.day .body {
+  fill: var(--navy);
+  stroke: var(--iss-outline);
+  stroke-width: 0.8px;
+}

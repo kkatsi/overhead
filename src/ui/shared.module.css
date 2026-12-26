@@ -1,0 +1,95 @@
+@layer base {
+  .glass {
+    background: var(--glass-tint);
+    -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+  }
+
+  .button {
+    height: var(--button-height);
+    border: 1px solid var(--outline);
+    border-radius: var(--radius-round);
+    color: var(--on-button);
+    font-size: var(--font-button);
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .button:not(.glass) {
+    background: var(--button);
+    box-shadow: var(--button-glow);
+  }
+
+  .button.glass {
+    font-size: var(--font-note);
+    font-weight: 400;
+  }
+
+  .iconButton {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: var(--icon-button-size);
+    height: var(--icon-button-size);
+    border-radius: var(--radius-round);
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  .iconButton svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .chip {
+    padding: 8px 12px;
+    border-radius: var(--radius-chip);
+    font-size: var(--font-small);
+  }
+
+  .wordmark {
+    font-size: var(--font-small);
+    font-weight: 500;
+    letter-spacing: 0.22em;
+  }
+
+  .accent {
+    color: var(--accent);
+  }
+
+  .note {
+    color: var(--muted);
+    font-size: var(--font-note);
+    font-weight: 300;
+    line-height: 1.6;
+  }
+
+  .readouts {
+    display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(min-content, 1fr));
+    gap: 12px;
+    white-space: nowrap;
+  }
+
+  .leaveIcon {
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2px;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* The filled part of a ring. Starts at the top. */
+  .share {
+    stroke: var(--accent);
+    stroke-linecap: round;
+    transform: rotate(-90deg);
+    transform-origin: center;
+  }
+}

@@ -1,5 +1,5 @@
 import { twoline2satrec } from 'satellite.js'
-import { propagateAt } from '../orbit/iss'
+import { propagateAt } from '../domain/orbit/iss'
 
 export type Tle = { line1: string; line2: string; fetchedAt: number }
 
@@ -30,6 +30,20 @@ export async function getTle(
     // Full or blocked storage only costs a new fetch next time.
   }
   return tle
+}
+
+/** The orbit for the app, from the browser's own storage and network. */
+export function loadTle(now: number): Promise<Tle> {
+  return getTle(now, browserStorage(), fetch)
+}
+
+/** Reading `localStorage` itself throws when site data is blocked. */
+function browserStorage(): Pick<Storage, 'getItem' | 'setItem'> {
+  try {
+    return localStorage
+  } catch {
+    return { getItem: () => null, setItem: () => {} }
+  }
 }
 
 function readStored(now: number, storage: Pick<Storage, 'getItem'>): Tle | null {

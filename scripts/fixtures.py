@@ -1,4 +1,4 @@
-# Prints the reference values for src/orbit/fixtures.ts, computed with Skyfield. Run from the repo root:
+# Prints the reference values for src/domain/orbit/fixtures.ts, computed with Skyfield. Run from the repo root:
 #   python3 -m venv .venv && .venv/bin/pip install skyfield==1.55
 #   .venv/bin/python scripts/fixtures.py
 # The first run downloads de421.bsp (17 MB).
@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 from skyfield.api import EarthSatellite, load, wgs84
 
-L1, L2 = re.findall(r"'([12] 25544.*)'", Path("src/orbit/fixtures.ts").read_text())
+L1, L2 = re.findall(r"'([12] 25544.*)'", Path("src/domain/orbit/fixtures.ts").read_text())
 ts = load.timescale(builtin=True)
 eph = load("de421.bsp")
 iss = EarthSatellite(L1, L2, "ISS", ts)

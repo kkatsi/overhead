@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import type { IssState } from '../orbit/types'
+import type { IssState } from '../domain/orbit/types'
 import {
   cardContent,
   desktopContent,
@@ -22,7 +22,7 @@ function after(ms: number): Date {
 }
 
 function passAt(start: Date): CardInput['pass'] {
-  return { start, peak: start, end: start, maxElDeg: 40 }
+  return { start, end: start }
 }
 
 function issAt(rangeKm: number, elDeg: number): IssState {

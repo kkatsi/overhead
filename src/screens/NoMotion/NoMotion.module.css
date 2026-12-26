@@ -1,0 +1,14 @@
+.directions {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  margin-top: 56px;
+}
+
+.readouts dd {
+  font-size: var(--font-value-large);
+}
+
+.retry {
+  margin: 0 -8px;
+}

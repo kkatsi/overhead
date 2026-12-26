@@ -1,0 +1,136 @@
+.overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+}
+
+.aim {
+  stroke: var(--aim);
+}
+
+.ring {
+  stroke: var(--accent);
+  stroke-width: 1.5px;
+}
+
+.uncertainty {
+  stroke: var(--accent);
+  stroke-width: 2px;
+  stroke-dasharray: 2 10;
+  opacity: 0.85;
+}
+
+.unsure {
+  stroke: var(--accent);
+  stroke-width: 2px;
+  stroke-dasharray: 2 12;
+  opacity: 0.7;
+}
+
+.unsure .dot {
+  fill: var(--text);
+  stroke: none;
+}
+
+.trail {
+  stroke: var(--trail-night);
+  stroke-width: 1.2px;
+  stroke-dasharray: 3 6;
+}
+
+.leader {
+  stroke: var(--leader-night);
+}
+
+.leaderDot {
+  fill: var(--text);
+}
+
+.day .trail {
+  stroke: var(--trail-day);
+}
+
+.day .leader {
+  stroke: var(--leader-day);
+}
+
+.day .leaderDot {
+  fill: var(--navy);
+}
+
+.callout {
+  position: absolute;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.callout strong {
+  font-weight: 500;
+}
+
+.quiet {
+  color: var(--muted);
+}
+
+/* Zero-sized, at the centre of the arrow. */
+.edge {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.arrow {
+  position: absolute;
+  top: -32px;
+  left: -32px;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-color: var(--arrow-border);
+  border-radius: var(--radius-round);
+}
+
+.arrow svg {
+  fill: var(--accent);
+}
+
+.arrowLabel {
+  position: absolute;
+  top: 44px;
+  left: -26px;
+  font-size: var(--font-small);
+  letter-spacing: 0.06em;
+  text-shadow: var(--label-shadow);
+  white-space: nowrap;
+}
+
+.right .arrowLabel {
+  right: -26px;
+  left: auto;
+  text-align: end;
+}
+
+.icon {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+/* A window through the floor, just inside the ring. The light icon vanishes over a bright one. */
+.below::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  left: 50%;
+  width: 139px;
+  height: 139px;
+  border-radius: var(--radius-round);
+  background: var(--below-disc);
+  box-shadow: var(--below-disc-shadow);
+  transform: translate(-50%, -50%);
+}

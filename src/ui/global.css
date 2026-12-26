@@ -1,0 +1,36 @@
+/* Everything in src/ui is in the layer `base`, so the styles of a screen always win over it. */
+@layer base {
+  * {
+    box-sizing: border-box;
+    margin: 0;
+  }
+
+  body {
+    background: var(--navy);
+    color: var(--text);
+    font-family: Unbounded, sans-serif;
+    font-variant-numeric: tabular-nums;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  button {
+    font-family: inherit;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 3px;
+  }
+
+  dt {
+    color: var(--muted);
+    font-size: var(--font-small);
+    letter-spacing: 0.06em;
+  }
+
+  dd {
+    margin-top: 6px;
+    font-size: var(--font-value);
+  }
+}

@@ -1,4 +1,4 @@
-// Writes public/places.json, the outline map behind src/orbit/places.ts, from Natural Earth 1:110m (public domain):
+// Writes public/places.json, the outline map behind src/domain/orbit/places.ts, from Natural Earth 1:110m (public domain):
 //   node scripts/build-places.mjs
 import { mkdir, writeFile } from 'node:fs/promises'
 import mapshaper from 'mapshaper'
