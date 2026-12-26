@@ -1,5 +1,6 @@
 import type { SatRec } from 'satellite.js'
 import { createSignal, onSettled, Show } from 'solid-js'
+import { loadStreamId } from '../device/live-video'
 import { nightSide } from '../domain/orbit/passes'
 import { videoContent, type VideoContent } from './guidance'
 import { LeaveIcon } from './icons'
@@ -8,17 +9,6 @@ const CLOSE_AFTER_PX = 120
 /** A quick flick closes the sheet sooner. */
 const FLICK_PX = 24
 const FLICK_PX_PER_MS = 0.5
-
-/** Written by scripts/live-video.mjs, because the id changes every few weeks. Null without a stream. */
-async function loadStreamId(): Promise<string | null> {
-  try {
-    const url = `${import.meta.env.BASE_URL}live.json`
-    const { videoId } = await (await fetch(url, { cache: 'no-cache' })).json()
-    return /^[\w-]{11}$/.test(videoId) ? videoId : null
-  } catch {
-    return null
-  }
-}
 
 function playerUrl(streamId: string): string {
   // Muted, because browsers refuse to start a video with sound on their own.

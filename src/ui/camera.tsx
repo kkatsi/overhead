@@ -2,6 +2,8 @@ import { createMemo, createSignal, flush, onSettled, Show } from 'solid-js'
 import { enuFromAzEl } from '../domain/ar/pose'
 import { project } from '../domain/ar/project'
 import { turnAndTilt } from '../domain/ar/turn'
+import { createCameraVideo } from '../device/camera-video'
+import { createLens } from '../device/lens'
 import { startOrientation, type Heading } from '../device/orientation'
 import type { Grants } from '../device/permissions'
 import type { Places } from '../domain/orbit/places'
@@ -15,7 +17,6 @@ import { CameraNote, Card } from './card'
 import { formatDistance, formatSpeed } from './format'
 import { cardContent } from './guidance'
 import { IssIcon } from './iss-icon'
-import { createLens } from './lens'
 import { calibrateFits, calloutPlace, cardFits, edgePoint, trailPoints } from './overlay'
 import { VideoSheet } from './video'
 
@@ -77,24 +78,12 @@ function leaderPath(icon: Point, dot: Point): string {
   return `M${x} ${y}L${bend.x} ${bend.y}H${dot.x}`
 }
 
-/**
- * Not written as JSX: Solid copies its elements from a template, and an iPhone plays the camera in
- * such a copy without ever drawing it.
- */
-function createVideo(): HTMLVideoElement {
-  const video = document.createElement('video')
-  video.autoplay = true
-  video.muted = true
-  video.playsInline = true
-  return video
-}
-
 export function Camera(props: AppContext & { onClose: () => void }) {
   let root!: HTMLDivElement
   let close!: HTMLButtonElement
   let videoButton!: HTMLButtonElement
   let cardBox: HTMLDivElement | undefined
-  const video = createVideo()
+  const video = createCameraVideo()
   const lensCanvas = document.createElement('canvas')
   const [size, setSize] = createSignal({ w: innerWidth, h: innerHeight })
   const [sky, setSky] = createSignal<(Sky & Forecast) | null>(null)
