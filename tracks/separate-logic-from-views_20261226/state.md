@@ -1,8 +1,8 @@
 track: separate-logic-from-views_20261226
 source: none
 summary: Separate the business logic from the Solid views: views render, hooks orchestrate, services decide, enforced by a linter
-stage: shipped
-next: /verify-track separate-logic-from-views_20261226
+stage: done
+next: —
 branch: ai/separate-logic-from-views_20261226
 worktree: .worktrees/ai/separate-logic-from-views_20261226
 base: main (cut at 437ce87)
@@ -14,6 +14,7 @@ pr: https://github.com/kkatsi/overhead/pull/17
 - 2026-12-26, Kostas, after /review-specs pass 2, by choosing options: the diagram label and the Loading heading "Follow the rule (Recommended)"; next step "Fix, then approve (Recommended)"
 - 2026-12-26, Kostas, after /review-specs pass 2 and its fixes: "merged PR 16, SPEC APPROVED separate-logic-from-views_20261226"
 - 2026-12-26, Kostas, asked about the main JS file growing by 4.5 kB instead of at most 3 kB, by choosing an option: "Accept 4.5 kB (Recommended)"
+- 2026-12-26, Kostas, after the phone checks of /verify-track: "its good mark it ready"
 
 ## Log
 - 2026-12-26 — accepted from an ad-hoc request through /implement-prompt
@@ -29,3 +30,5 @@ pr: https://github.com/kkatsi/overhead/pull/17
 - 2026-12-26 — /ship-track: merged origin/main (pull request 16, 6 lines of CSS). Two fresh readers: spec 4 Blockers, standards 2, all fixed, details in `code-review.md`. The linter now follows the spec's tables: types from anywhere, `@solidjs/web` beside `solid-js`, a list of what a view may take from Solid, and one rule set per screen folder. Main JS file is now 110.70 kB (45.11 kB compressed)
 - Known and not fixed: a view could call a hook from a subfolder without a lint error (no such folder exists). A view may take only `Show`, `For`, `Switch`, `Match`, `Dynamic` and `Portal` from Solid, so `Errored`, `Loading` or `Repeat` would first need a line in `oxlint.config.mjs`
 - 2026-12-26 — shipped as a draft, https://github.com/kkatsi/overhead/pull/17
+- 2026-12-26 — /verify-track, on the built app through a temporary public address, because the Wi-Fi kept the phones and the Mac apart. AC-13 holds: on the iPhone, held upright, "this one is ok", and the sheet passes; on the Android phone, "its good". Issues fixed: none
+- Found, not fixed here: on the iPhone, held upright but tilted about 45° to the side, the ISS jumps about 100° from side to side. It was there before this track: `src/device/orientation.ts` differs from v1.0.0 only in two import paths. Likely cause: `absoluteAlpha` changes between the camera and the top of the phone as its reference at 45°, where the two are about 84° apart. The angle at which the iPhone itself changes is not measured yet. It gets its own pull request
