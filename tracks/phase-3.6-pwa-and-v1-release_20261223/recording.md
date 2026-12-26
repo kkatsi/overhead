@@ -34,6 +34,12 @@ It moves to the left. After 3 minutes, reload and start again.
 
 The README clip must start after the start page and the permission questions, because the start page shows the time in your own time zone. Cut off the iPhone's status bar too, because it shows the real time.
 
+## Result
+
+Kostas filmed it on the iPhone on 25 December 2026. `docs/lock-on.gif` is the second take, 51.9 s to 61.5 s of the screen recording: 9.6 s, 12 frames a second, 360 px wide, 2.8 MB. The status bar and Safari's bar are cut off, and it starts after the permission questions.
+
+The background shows trees, street lights and a small, dark building with lights. Kostas looked at this and approved it: "im happy its not recognizable".
+
 ## Technical note
 
 - Orbit: CelesTrak TLE for 25544, epoch 2026-12-23 06:03:41 UTC.

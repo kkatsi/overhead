@@ -2,7 +2,7 @@ track: phase-3.6-pwa-and-v1-release_20261223
 source: roadmap:3.6
 summary: PWA and v1 release: manifest, generated service worker, icons, README with recording
 stage: done
-next: after the merge: live checks (AC-13, AC-14), recording (AC-16), second pull request with roadmap row 3.6, tag v1.0.0
+next: merge the second pull request, tag that merge v1.0.0, then /finalize-track phase-3.6-pwa-and-v1-release_20261223
 pr: https://github.com/kkatsi/overhead/pull/14
 branch: ai/phase-3.6-pwa-and-v1-release_20261223
 worktree: .worktrees/ai/phase-3.6-pwa-and-v1-release_20261223
@@ -33,3 +33,5 @@ base: main (cut at 0b481cf)
 - 2026-12-23 — phases 1 to 4 done. Self-review of the full diff: nothing to fix. Recorded: `offlineFiles` lists the kinds of files to keep, so a new kind of asset works online only until a pattern is added; after a failed update, an empty `overhead-` cache stays until the next good one; `celestrak.org` did not answer from this computer on the evening of 2026-12-23, so its README link was not confirmed
 - 2026-12-23 — shipped: draft PR https://github.com/kkatsi/overhead/pull/14. Code review: spec PASS, standards PASS, no blockers. `celestrak.org` answers again, so every README link is confirmed. Merging is a one-way door: phones keep the service worker after a revert, and taking it back needs a `sw.js` that removes itself
 - 2026-12-23 — /verify-track: Kostas was given the README on GitHub, a screenshot of the "no orbit data" screen and the dev server. Issues found: none, so nothing was fixed. He did not say whether he opened the app from the dev server, and no screenshots were supplied. `done` covers the first pull request only: the live checks, the recording, the roadmap row and the tag are still open (Decisions 6 and 7), so /finalize-track comes after them
+- 2026-12-26 — recording done (AC-16): `docs/lock-on.gif`, 2.8 MB, in the README with the line about the simulated time and place. Kostas approved the background. Still open: the Android phone in airplane mode, then the second pull request with roadmap row 3.6, and the tag
+- 2026-12-26 — all live phone checks done, the last one on the Android phone in airplane mode. Roadmap row 3.6 marked done. Validation before the second pull request: 419 tests passed, typecheck and build exit 0
