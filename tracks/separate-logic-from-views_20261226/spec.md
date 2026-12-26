@@ -24,12 +24,12 @@ The app looks and behaves as before.
 src/
   main.tsx        mounts <App/>, loads fonts and CSS, registers the service worker
   debug.ts        the sensor check page, unchanged except for its imports
-  app/            App.tsx, useApp.ts, start-state.ts, launch-options.ts
+  app/            App.tsx, useApp.ts, start-state.ts, launch-options.ts, app-text.ts
   screens/
     Start/        Start.tsx, useStart.ts, start-text.ts
     Camera/       Camera.tsx and its child views, useCamera.ts and its sub-hooks, VideoSheet.tsx, useVideoSheet.ts, services, camera-text.ts
     Desktop/      Desktop.tsx, useDesktop.ts, qr-code.ts
-    NoMotion/     NoMotion.tsx, useNoMotion.ts, diagram.ts
+    NoMotion/     NoMotion.tsx, useNoMotion.ts, diagram.ts, no-motion-text.ts
     messages/     Loading.tsx, NoOrbit.tsx, NoLocation.tsx: props in, JSX out, no hook
   domain/         orbit/, ar/, view.ts, calibrate.ts, frame-watch.ts, sky.ts, forecast.ts, lens-uv.ts
   device/         orientation.ts, permissions.ts, tle.ts, lens.ts, lens.frag, live-video.ts, camera-video.ts
@@ -76,6 +76,9 @@ Type-only imports are allowed everywhere. The rules apply to `src`, and `main.ts
 ## Judgement calls
 
 - **Fixed words in a view**, such as "Find the ISS" on the button, stay in its JSX. Only words that depend on a fact or a code go to a text file. `guidance.ts` also picks which readouts a card shows. It keeps doing so (Decision 4).
+- **`Loading` gets its heading as a prop.** The app picks it from `app-text.ts`, so the view decides nothing.
+- **One exception to Decision 4:** `check.ts`, used only by the sensor check page, keeps its instructions beside its rules, because its tests compare them (AC-7).
+- **Browser globals** means `window`, `document`, `navigator`, `screen`, `location`, storage, `fetch`, `matchMedia`, timers and animation frames. `URLSearchParams` and `Date` are not on the list.
 - **View-model in Solid.** A hook returns one object whose live values are functions (`camera.card()`), because a copied value would not update.
 - **Several hooks in one screen.** `useCamera` is the only hook its view calls. It is put together from sub-hooks in the same folder, such as the lens and the card fit.
 - **The camera `<video>`** is still made with `document.createElement`: an iPhone never draws one that Solid copies from a template. The comment that says so moves with it.
