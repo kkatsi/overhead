@@ -15,6 +15,8 @@ The app looks and behaves as before.
 1. **Scope:** the component pattern in full. Folders `app`, `screens`, `domain`, `device` and `ui`, with imports in one direction. No `modules` folder, because the app has one business capability.
 2. **Enforcement:** oxlint as a dev dependency, `npm run lint` in CI, and one deliberately broken file per rule that proves the rule fires.
 3. **Names:** the logic beside a view is `useX.ts`. The existing plain factories keep `createX`.
+4. **Text**, after review pass 1: rules return codes, never words. Separate text files turn codes into words, and only hooks use them. `guidance.ts` and `format.ts` stay as they are, as part of that text layer.
+5. **Views**, after review pass 1: the linter is stricter than Jettison's. A view may import at runtime only Solid, other views and its own hook.
 
 ## Target structure
 
@@ -25,7 +27,7 @@ src/
   app/            App.tsx, useApp.ts, start-state.ts, launch-options.ts
   screens/
     Start/        Start.tsx, useStart.ts, start-text.ts
-    Camera/       Camera.tsx and its child views, useCamera.ts and its sub-hooks, VideoSheet.tsx, useVideoSheet.ts, pure files
+    Camera/       Camera.tsx and its child views, useCamera.ts and its sub-hooks, VideoSheet.tsx, useVideoSheet.ts, services, camera-text.ts
     Desktop/      Desktop.tsx, useDesktop.ts, qr-code.ts
     NoMotion/     NoMotion.tsx, useNoMotion.ts, diagram.ts
     messages/     Loading.tsx, NoOrbit.tsx, NoLocation.tsx: props in, JSX out, no hook
@@ -42,11 +44,14 @@ src/
 | `screens` | `domain`, `device`, `ui`, and its own folder. Never another screen, never `app` |
 | `app` | everything |
 
+The table is about these folders. Packages: `solid-js` and `@solidjs/web` anywhere but `domain` and `device`, `qrcode-generator` only in `qr-code.ts`. Tests are exempt.
+
 | File | Holds | Never |
 |---|---|---|
-| View, `*.tsx` | JSX, `Show`, `For`, `Switch`, `Match` | runtime imports from `domain`, `device`, `guidance.ts` or `format.ts`; signals, memos, effects; browser globals |
-| Hook, `use*.ts` | signals, timers, sensors, focus, handlers | rules that can be stated without Solid or the browser |
-| Service, any other `*.ts` in `app` or `screens`, and all of `domain` | decisions, as plain functions with a unit test | Solid, `device`, browser globals |
+| View, `*.tsx` | JSX, `Show`, `For`, `Switch`, `Match` | a runtime import that isn't Solid, another view or the hook in its own folder; signals, memos, effects; browser globals |
+| Hook, `use*.ts` | signals, timers, sensors, focus, handlers | rules that can be stated without Solid or the browser (checked in review) |
+| Service, any other `*.ts` in `app` or `screens`, and all of `domain` | decisions, as plain functions with a unit test (the test is checked in review) | Solid, `device`, browser globals, text files |
+| Text, `*-text.ts`, `guidance.ts` and `format.ts` | turns facts and codes into words, as plain functions | Solid, `device`, browser globals |
 
 Type-only imports are allowed everywhere. The rules apply to `src`, and `main.tsx` and `debug.ts` are exempt as entry points.
 
@@ -54,14 +59,14 @@ Type-only imports are allowed everywhere. The rules apply to `src`, and `main.ts
 
 1. **AC-1** `npm run lint`, `npm test`, `npm run typecheck` and `npm run build` exit 0. CI runs `npm run lint` before the tests.
 2. **AC-2** `src` has the target structure. `src/state`, `src/orbit` and `src/ar` are gone. Files may be split further than listed, inside their folder.
-3. **AC-3** The linter enforces both tables above. `fixtures/` has at least one broken file per rule, and a test proves that each rule fires there and that a correct view, hook and service lint clean.
+3. **AC-3** The linter enforces every import and global rule of the two tables above. The two cells marked as checked in review are not linted. `fixtures/` has at least one broken file per linted rule, and a test proves that each rule fires there and that a correct view, hook and service lint clean.
 4. **AC-4** No view under `src` has a signal, memo, effect, `onSettled`, timer or browser global. Each rich view (`App`, `Start`, `Camera`, `VideoSheet`, `Desktop`, `NoMotion`) calls exactly one hook, which returns one view-model.
 5. **AC-5** No component and no hook function is longer than about 150 lines. Any that is gets a reason in `state.md`.
-6. **AC-6** These rules, which no test covers today, are pure functions with unit tests: the state of Start (`currentState` in `main.tsx`), the sky facts (`computeSky`), the camera frame (`computeFrame`), the status chip, the callout and its leader line, the ISS label, and the vibration on lock (once per lock, armed again after 1 s, silent while hidden).
+6. **AC-6** These rules, which no test covers today, are pure functions with unit tests: the state of Start (`currentState` in `main.tsx`), the sky facts (`computeSky`), the camera frame (`computeFrame`), the status chip (as a code), the place of the callout and its leader line, and the vibration on lock (once per lock, armed again after 1 s, silent while hidden).
 7. **AC-7** All existing tests pass. Only their import paths, their location and the names of moved files change, not their cases.
-8. **AC-8** Compared with a build of `origin/main` in headless Chrome, with the same fixed time, orbit, place, sensors and camera picture, the DOM inside `main` and the screenshot are the same in every state of the list below.
+8. **AC-8** Compared with a build of commit 437ce87 (the baseline, where this branch starts) in headless Chrome, with the same fixed time, orbit, place, sensors and camera picture, the DOM inside `main` and the screenshot are the same in every state of the list below.
 9. **AC-9** These behaviours, driven in headless Chrome, are the same before and after: focus after each screen change, on closing the sheet and on skipping the calibration hint; "Find the ISS" asks for motion, camera and location inside the tap; closing the camera view stops the camera; the lens gives up after a lost WebGL context; the phone vibrates once on lock.
-10. **AC-10** No uncaught error in any state, and the dev server shows no Solid warning that `origin/main` doesn't show.
+10. **AC-10** No uncaught error in any state, and the dev server shows no Solid warning that the baseline doesn't show.
 11. **AC-11** No new runtime dependency. The only new dev dependency is `oxlint`. The size of the main JS file before and after is in `state.md` and in the pull request. It grows by at most 3 kB, not compressed.
 12. **AC-12** `CLAUDE.md`, the architecture lines of the plan and the product spec, and `README.md` describe the new structure. The README names the pattern and links to jettison-react, in at most six lines.
 13. **AC-13** Before the merge, Kostas opens the app from the dev server on the iPhone and on the Android phone: the camera picture shows, the arrow leads to the ISS, the lens lines up, and the sheet opens and closes.
@@ -70,7 +75,7 @@ Type-only imports are allowed everywhere. The rules apply to `src`, and `main.ts
 
 ## Judgement calls
 
-- **Text.** Jettison keeps UI text out of services (R6). Here the domain facts are already codes (`Mode`, `notVisibleReason`), and `guidance.ts` turns them into words. It is the text layer, not a service, so it moves nowhere and its tests stay. Views may not import it; hooks do.
+- **Fixed words in a view**, such as "Find the ISS" on the button, stay in its JSX. Only words that depend on a fact or a code go to a text file. `guidance.ts` also picks which readouts a card shows. It keeps doing so (Decision 4).
 - **View-model in Solid.** A hook returns one object whose live values are functions (`camera.card()`), because a copied value would not update.
 - **Several hooks in one screen.** `useCamera` is the only hook its view calls. It is put together from sub-hooks in the same folder, such as the lens and the card fit.
 - **The camera `<video>`** is still made with `document.createElement`: an iPhone never draws one that Solid copies from a template. The comment that says so moves with it.
