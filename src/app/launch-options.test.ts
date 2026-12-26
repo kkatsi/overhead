@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { parsePreview, parseTarget } from './launch-options'
+import { parsePreview, parseTarget, wantsLens } from './launch-options'
 
 test.each([
   ['whole degrees', '?target=120,45', { azDeg: 120, elDeg: 45 }],
@@ -63,4 +63,10 @@ test.each([
 
 test('preview reaches exactly 30 days', () => {
   expect(parsePreview('#at=2027-01-22T12:00:00Z', TODAY).at).not.toBeNull()
+})
+
+test('the lens is on unless the address says no', () => {
+  expect(wantsLens('')).toBe(true)
+  expect(wantsLens('?target=0,10')).toBe(true)
+  expect(wantsLens('?nolens')).toBe(false)
 })

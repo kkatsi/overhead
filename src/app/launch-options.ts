@@ -10,6 +10,10 @@ function parsePair(text: string | null): [number, number] | null {
   return Number.isFinite(a) && Number.isFinite(b) ? [a, b] : null
 }
 
+export function wantsLens(search: string): boolean {
+  return !new URLSearchParams(search).has('nolens')
+}
+
 export function parseTarget(search: string): Target | null {
   const [azDeg, elDeg] = parsePair(new URLSearchParams(search).get('target')) ?? [NaN, NaN]
   return Math.abs(elDeg) <= 90 ? { azDeg, elDeg } : null

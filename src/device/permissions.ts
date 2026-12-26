@@ -12,6 +12,10 @@ export async function requestAll(): Promise<Grants> {
   return { camera: await camera, location: await location, motion: await motion }
 }
 
+export function stopCamera({ camera }: Pick<Grants, 'camera'>) {
+  camera?.getTracks().forEach((track) => track.stop())
+}
+
 /** Safe on page load: never opens the permission prompt. */
 export function grantedLocation(): Promise<GeolocationPosition | null> {
   return attempt(async () => {

@@ -27,10 +27,15 @@ const packages = (allowed, message) => ({
   message,
 })
 
-const HOOK = { regex: '/use[A-Z][^/]*$', message: 'Only a view or another hook calls a hook.' }
-const VIEW = { regex: '/[A-Z][^/]*$', message: 'Only views import views.' }
+const HOOK = {
+  regex: '/use[A-Z][^/]*$',
+  allowTypeImports: true,
+  message: 'Only a view or another hook calls a hook.',
+}
+const VIEW = { regex: '/[A-Z][^/]*$', allowTypeImports: true, message: 'Only views import views.' }
 const WORDS = {
   regex: '(-text|/guidance|/format)$',
+  allowTypeImports: true,
   message: 'Services return codes. A hook turns them into words.',
 }
 const OTHER_SCREEN = { regex: '^\\.\\./[A-Za-z]', message: 'Screens never import each other.' }

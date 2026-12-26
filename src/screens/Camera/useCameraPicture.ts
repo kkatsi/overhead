@@ -1,6 +1,6 @@
 import { onSettled } from 'solid-js'
 import { createCameraVideo } from '../../device/camera-video'
-import type { Grants } from '../../device/permissions'
+import { stopCamera, type Grants } from '../../device/permissions'
 
 /** The picture behind everything. Stops the camera when the view goes. */
 export function useCameraPicture(props: { grants: Grants }) {
@@ -23,7 +23,7 @@ export function useCameraPicture(props: { grants: Grants }) {
     document.addEventListener('visibilitychange', resume)
     return () => {
       document.removeEventListener('visibilitychange', resume)
-      camera?.getTracks().forEach((track) => track.stop())
+      stopCamera({ camera })
     }
   })
 

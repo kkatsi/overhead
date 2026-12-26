@@ -32,6 +32,20 @@ export async function getTle(
   return tle
 }
 
+/** The orbit for the app, from the browser's own storage and network. */
+export function loadTle(now: number): Promise<Tle> {
+  return getTle(now, browserStorage(), fetch)
+}
+
+/** Reading `localStorage` itself throws when site data is blocked. */
+function browserStorage(): Pick<Storage, 'getItem' | 'setItem'> {
+  try {
+    return localStorage
+  } catch {
+    return { getItem: () => null, setItem: () => {} }
+  }
+}
+
 function readStored(now: number, storage: Pick<Storage, 'getItem'>): Tle | null {
   try {
     return checkTle(JSON.parse(storage.getItem(KEY) ?? 'null'), now)
