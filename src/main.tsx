@@ -4,6 +4,7 @@ import '@fontsource/unbounded/500.css'
 import { render } from '@solidjs/web'
 import { App } from './app/App'
 import './ui/tokens.css'
+import './ui/global.css'
 
 render(() => <App />, document.querySelector('main')!)
 

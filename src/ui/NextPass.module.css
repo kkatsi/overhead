@@ -1,0 +1,41 @@
+@layer base {
+  .nextPass {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-top: 16px;
+    border-top: 1px solid var(--card-rule);
+  }
+
+  .nextPass svg {
+    flex: none;
+    fill: none;
+    stroke: var(--countdown-track);
+    stroke-width: 3px;
+  }
+
+  .tight {
+    gap: 12px;
+    padding-top: 10px;
+  }
+
+  .tight svg {
+    width: 36px;
+    height: 36px;
+  }
+
+  .large {
+    gap: 16px;
+    padding-top: 0;
+    border-top: none;
+  }
+
+  .large svg {
+    width: 52px;
+    height: 52px;
+  }
+
+  .large dd {
+    font-size: var(--font-value-large);
+  }
+}

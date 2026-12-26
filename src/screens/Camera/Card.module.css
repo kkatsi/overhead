@@ -1,0 +1,65 @@
+.card {
+  position: absolute;
+  right: 16px;
+  bottom: 32px;
+  left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 22px;
+  border-radius: var(--radius-card);
+}
+
+.headline {
+  font-size: var(--font-card);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+/* Closer to the text above it than the parts of the card are to each other. */
+.cameraNote {
+  margin-top: -6px;
+  font-size: var(--font-small);
+}
+
+@media (orientation: landscape) {
+  .card {
+    /* The board's 60 px, or less to stay 8 px clear of a locked ring. */
+    right: max(16px, env(safe-area-inset-right), min(60px, 70% - 418px));
+    bottom: 28px;
+    left: auto;
+    width: 270px;
+    --font-value: var(--font-value-tight);
+  }
+}
+
+.tight {
+  bottom: max(12px, env(safe-area-inset-bottom));
+  gap: 10px;
+  padding: 16px;
+}
+
+.tight .headline {
+  font-size: var(--font-card-tight);
+}
+
+.tight .cameraNote {
+  margin-top: 0;
+}
+
+.skip {
+  flex: none;
+}
+
+.figure8 {
+  align-self: center;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2px;
+}
+
+.figure8 path {
+  stroke: var(--trail-night);
+  stroke-width: 1.5px;
+  stroke-dasharray: 3 6;
+}

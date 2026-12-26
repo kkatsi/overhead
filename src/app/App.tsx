@@ -6,6 +6,7 @@ import { NoOrbit } from '../screens/messages/NoOrbit'
 import { NoMotion } from '../screens/NoMotion/NoMotion'
 import { Start } from '../screens/Start/Start'
 import { useApp } from './useApp'
+import screenCss from '../ui/Screen.module.css'
 
 export function App() {
   const app = useApp()
@@ -14,7 +15,7 @@ export function App() {
     const screen = app.screen()
     switch (screen.name) {
       case 'blank':
-        return <div class="screen" />
+        return <div class={screenCss.screen} />
       case 'loading':
         return <Loading headline={screen.headline} />
       case 'noLocation':

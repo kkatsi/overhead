@@ -4,12 +4,19 @@ import { CameraNote, Card } from './Card'
 import { Overlay } from './Overlay'
 import { useCamera, type CameraProps } from './useCamera'
 import { VideoSheet } from './VideoSheet'
+import shared from '../../ui/shared.module.css'
+import css from './Camera.module.css'
 
 export function Camera(props: CameraProps) {
   const camera = useCamera(props)
   return (
     <div
-      class={['camera', { day: camera.day(), drawn: camera.drawn(), lensless: camera.lens.unusable() }]}
+      class={[
+        css.camera,
+        camera.day() && css.day,
+        camera.drawn() && css.drawn,
+        camera.lens.unusable() && css.lensless,
+      ]}
       style={{ '--card-room': camera.barInset() }}
       ref={camera.setRoot}
     >
@@ -17,7 +24,7 @@ export function Camera(props: CameraProps) {
       <Show when={!camera.calibrating() && camera.lens.at()}>
         {(at) => (
           <div
-            class="lens"
+            class={css.lens}
             aria-hidden="true"
             style={{ transform: `translate(${at().x}px, ${at().y}px) translate(-50%, -50%)` }}
           >
@@ -53,14 +60,14 @@ export function Camera(props: CameraProps) {
           </Show>
         </Calibrate>
       </Show>
-      <p class="spoken" role="status">{camera.spoken()}</p>
-      <div class="status-bar">
-        <Show when={camera.status()} fallback={<span class="wordmark">OVERHEAD</span>}>
+      <p class={css.spoken} role="status">{camera.spoken()}</p>
+      <div class={css.statusBar}>
+        <Show when={camera.status()} fallback={<span class={shared.wordmark}>OVERHEAD</span>}>
           {(status) => (
-            <span class="chip glass">
+            <span class={[shared.glass, shared.chip, css.status]}>
               <Show when={status().mark}>
                 {(mark) => (
-                  <span class={{ accent: status().accent }} aria-hidden="true">
+                  <span class={status().accent && shared.accent} aria-hidden="true">
                     {mark()}{' '}
                   </span>
                 )}
@@ -71,7 +78,7 @@ export function Camera(props: CameraProps) {
         </Show>
       </div>
       <button
-        class="close icon-button glass"
+        class={[shared.glass, shared.iconButton, css.close]}
         type="button"
         aria-label="Close"
         ref={camera.setCloseButton}
@@ -83,14 +90,14 @@ export function Camera(props: CameraProps) {
       </button>
       <Show when={!camera.calibrating()}>
         <button
-          class="video-button glass"
+          class={[shared.glass, css.videoButton]}
           type="button"
           aria-label="Live video from the ISS"
           aria-haspopup="dialog"
           ref={camera.setVideoButton}
           onClick={camera.openSheet}
         >
-          <span class="live-dot" />
+          <span class={css.liveDot} />
           LIVE
         </button>
       </Show>

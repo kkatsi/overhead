@@ -27,7 +27,7 @@ export function useVideoSheet(props: VideoSheetProps) {
     if (event.target.closest('button')) return
     grabbed = { y: event.clientY, time: event.timeStamp }
     event.currentTarget.setPointerCapture(event.pointerId)
-    dialog.classList.add('dragging')
+    dialog.style.transition = 'none'
   }
 
   function drag(event: PointerEvent) {
@@ -39,7 +39,7 @@ export function useVideoSheet(props: VideoSheetProps) {
     const closes =
       event.type === 'pointerup' && dragCloses(event.clientY - grabbed.y, event.timeStamp - grabbed.time)
     grabbed = null
-    dialog.classList.remove('dragging')
+    dialog.style.transition = ''
     dialog.style.translate = closes ? '0 100%' : ''
     if (!closes) return
     await Promise.allSettled(dialog.getAnimations().map((slide) => slide.finished))

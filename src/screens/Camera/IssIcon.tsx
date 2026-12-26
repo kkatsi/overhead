@@ -1,4 +1,5 @@
 import { For } from 'solid-js'
+import css from './IssIcon.module.css'
 
 const WING_COLUMNS = [10.5, 28.5, 82.5, 100.5]
 const WING_ROWS = [
@@ -9,7 +10,7 @@ const WING_ROWS = [
 export function IssIcon(props: { day: boolean; label: string }) {
   return (
     <svg
-      class={['iss-icon', { day: props.day }]}
+      class={[css.icon, props.day && css.day]}
       role="img"
       aria-label={props.label}
       width="104"
@@ -21,16 +22,16 @@ export function IssIcon(props: { day: boolean; label: string }) {
           <For each={WING_ROWS}>
             {({ y, seams }) => (
               <>
-                <rect class="wing" x={x} y={y} width="9" height="24" rx="0.5" />
+                <rect class={css.wing} x={x} y={y} width="9" height="24" rx="0.5" />
                 <For each={seams}>
-                  {(seam) => <line class="seam" x1={x} y1={seam} x2={x + 9} y2={seam} />}
+                  {(seam) => <line class={css.seam} x1={x} y1={seam} x2={x + 9} y2={seam} />}
                 </For>
               </>
             )}
           </For>
         )}
       </For>
-      <g class="body">
+      <g class={css.body}>
         <rect x="6" y="29" width="108" height="2" rx="1" />
         <rect x="41" y="18" width="5" height="10" />
         <rect x="74" y="18" width="5" height="10" />

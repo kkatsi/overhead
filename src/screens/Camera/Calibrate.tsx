@@ -1,5 +1,7 @@
 import type { JSX } from '@solidjs/web'
 import { CALIBRATE } from './camera-text'
+import shared from '../../ui/shared.module.css'
+import css from './Card.module.css'
 
 export function Calibrate(props: {
   tight: boolean
@@ -8,11 +10,11 @@ export function Calibrate(props: {
   children?: JSX.Element
 }) {
   return (
-    <div class={['card glass', { tight: props.tight }]} ref={props.ref}>
+    <div class={[shared.glass, css.card, props.tight && css.tight]} ref={props.ref}>
       {props.children}
-      <p class="card-headline">{CALIBRATE.headline}</p>
-      <p class="card-note">{CALIBRATE.advice}</p>
-      <button class="button glass" type="button" onClick={() => props.onSkip()}>
+      <p class={css.headline}>{CALIBRATE.headline}</p>
+      <p class={shared.note}>{CALIBRATE.advice}</p>
+      <button class={[shared.glass, shared.button, css.skip]} type="button" onClick={() => props.onSkip()}>
         Skip for now
       </button>
     </div>
@@ -22,7 +24,7 @@ export function Calibrate(props: {
 export function Figure8() {
   return (
     <svg
-      class="figure-8"
+      class={css.figure8}
       role="img"
       aria-label="Move the phone in a figure 8"
       width="120"

@@ -16,6 +16,7 @@ pr: https://github.com/kkatsi/overhead/pull/17
 - 2026-12-26, Kostas, asked about the main JS file growing by 4.5 kB instead of at most 3 kB, by choosing an option: "Accept 4.5 kB (Recommended)"
 - 2026-12-26, Kostas, after the phone checks of /verify-track: "its good mark it ready"
 - 2026-12-26, Kostas, after "its good mark it ready", on reading the code: "code looking incredibl overcomplicated to me", then "do a ponytail ultra review of all the code, simplify it make it understandable not comple easy to maintain and rational for the size of the project"
+- 2026-12-26, Kostas, after the simplification: "also css is garbage; We need to organise it , use css modules please."
 
 ## Log
 - 2026-12-26 — accepted from an ad-hoc request through /implement-prompt
@@ -34,3 +35,4 @@ pr: https://github.com/kkatsi/overhead/pull/17
 - 2026-12-26 — /verify-track, on the built app through a temporary public address, because the Wi-Fi kept the phones and the Mac apart. AC-13 holds: on the iPhone, held upright, "this one is ok", and the sheet passes; on the Android phone, "its good". Issues fixed: none
 - Found, not fixed here: on the iPhone, held upright but tilted about 45° to the side, the ISS jumps about 100° from side to side. It was there before this track: `src/device/orientation.ts` differs from v1.0.0 only in two import paths. Likely cause: `absoluteAlpha` changes between the camera and the top of the phone as its reference at 45°, where the two are about 84° apart. The angle at which the iPhone itself changes is not measured yet. It gets its own pull request
 - 2026-12-26 — simplified on Kostas's request (spec, decision 6). Source files without tests: 75 to 63. Lint config: 173 to 47 lines, its fixtures 266 to 77. Main JS file 110.70 to 108.00 kB (44.16 kB compressed), 1.9 kB over the baseline. The forecast no longer steps through every second of the next pass for a peak that nothing showed. Same 57 states, 23 behaviours and no new dev server warning. The phone check of AC-13 has to be repeated, because the camera code changed after it
+- 2026-12-26 — CSS modules. All values were copied from the old file by a script. 57 states have the same picture, 23 behaviours are the same, no new dev server warning, and every class used exists in its module and the other way round. The main JS file is 112.57 kB (45.89 kB compressed), 6.45 kB over the baseline: the generated class names are now in the JavaScript. That is over the 5 kB of AC-11, and Kostas has not decided about it yet

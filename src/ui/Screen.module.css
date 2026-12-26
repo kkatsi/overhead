@@ -1,0 +1,47 @@
+@layer base {
+  .screen {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    overflow: clip;
+    padding-top: max(24px, env(safe-area-inset-top) + 17px);
+    padding-right: max(24px, env(safe-area-inset-right), 50% - 240px);
+    padding-bottom: 32px;
+    padding-left: max(24px, env(safe-area-inset-left), 50% - 240px);
+    background: var(--sky-night);
+    --font-button: var(--font-body);
+  }
+
+  .screen h1 {
+    font-size: var(--font-screen);
+    font-weight: 500;
+    line-height: 1.2;
+  }
+
+  /* Focused only by script, to tell where the new screen starts. */
+  .screen h1:focus {
+    outline: none;
+  }
+
+  .screen p {
+    color: var(--muted);
+    font-size: var(--font-note);
+    font-weight: 300;
+    line-height: 1.6;
+  }
+
+  .chip {
+    align-self: center;
+    letter-spacing: 0.06em;
+    text-align: center;
+  }
+
+  .text {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin-top: auto;
+    padding-top: 24px;
+  }
+}

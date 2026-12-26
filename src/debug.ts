@@ -10,6 +10,7 @@ import {
 } from './device/orientation'
 import { requestAll } from './device/permissions'
 import './ui/tokens.css'
+import './ui/global.css'
 
 const DEG = 180 / Math.PI
 

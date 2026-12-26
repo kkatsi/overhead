@@ -1,5 +1,7 @@
 import { onSettled } from 'solid-js'
 import { startClock, startHeadline, startIntro, type StartState } from './start-text'
+import css from './Start.module.css'
+import shared from '../../ui/shared.module.css'
 
 export function Start(props: {
   state: StartState
@@ -12,24 +14,24 @@ export function Start(props: {
     if (props.focused) button.focus()
   })
   return (
-    <div class={['start', { day: props.state.day }]}>
-      <div class="start-bar">
-        <span>OVERHEAD</span>
-        <span id="clock">{startClock(props.state)}</span>
+    <div class={[css.start, props.state.day && css.day]}>
+      <div class={css.bar}>
+        <span class={shared.wordmark}>OVERHEAD</span>
+        <span class={css.clock}>{startClock(props.state)}</span>
       </div>
-      <div class="start-orbit">
+      <div class={css.orbit}>
         <svg aria-hidden="true" width="20" height="20" viewBox="-10 -10 20 20">
           <path d="M -1262 2448 Q 58 -2282 1378 2063" />
-          <circle class="ring" r="10" />
-          <circle class="dot" r="3" />
+          <circle class={css.ring} r="10" />
+          <circle class={css.dot} r="3" />
         </svg>
       </div>
-      <div class="start-text">
+      <div class={css.text}>
         <h1>
-          <span id="headline">{startHeadline(props.state, navigator.language)}</span> <span id="find-it">Find it.</span>
+          {startHeadline(props.state, navigator.language)} <span class={css.findIt}>Find it.</span>
         </h1>
-        <p id="intro">{startIntro(props.state)}</p>
-        <button class="button" type="button" ref={button} onClick={() => props.onFind()}>
+        <p class={css.intro}>{startIntro(props.state)}</p>
+        <button class={[shared.button, css.button]} type="button" ref={button} onClick={() => props.onFind()}>
           Find the ISS
         </button>
         <p>

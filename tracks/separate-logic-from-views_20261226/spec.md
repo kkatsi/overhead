@@ -22,6 +22,7 @@ The app looks and behaves as before.
    - A sub-hook or child view exists only when it has a job of its own. `useOrbit`, `useStart`, `useCameraPicture`, `useCompassHint`, `useFocusOnShow`, `Pins` and `StatusBar` are merged into their only caller. A view may hold its own focus, and `useCamera` may be longer than 150 lines.
    - The linter checks the import directions, and that views hold no state and call neither `domain` nor `device`. Browser globals, packages, and imports between screens are left to review.
    - Tests of removed code go with it: the peak and height of a pass, which the app never showed.
+7. **CSS modules**, on 2026-12-26: "css is garbage; We need to organise it , use css modules please". The one global stylesheet of 1,247 lines becomes `tokens.css`, `global.css`, `shared.module.css` and one module per component. The pictures of AC-8 stay the same. The DOM is compared without class names and ids, and one `<span>` that only carried an id is gone.
 
 ## Target structure
 

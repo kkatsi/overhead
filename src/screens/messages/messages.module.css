@@ -1,0 +1,67 @@
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: auto -8px 0;
+  padding: 22px;
+  border-radius: var(--radius-card);
+}
+
+.card h1 {
+  font-size: var(--font-card);
+}
+
+.rings {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--ring-idle);
+  stroke-width: 1.5px;
+}
+
+.uncertainty {
+  stroke: var(--accent);
+  stroke-width: 2px;
+  stroke-dasharray: 2 10;
+  opacity: 0.85;
+}
+
+.pin {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.8px;
+}
+
+.dashes {
+  stroke: var(--ring-idle);
+  stroke-width: 1px;
+  stroke-dasharray: 3 6;
+}
+
+.help {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 12px;
+}
+
+.help p {
+  grid-column: 1 / -1;
+  font-size: var(--font-small);
+  font-weight: 400;
+  text-align: center;
+}
+
+.help a {
+  display: grid;
+  place-items: center;
+  min-height: var(--tap-min);
+  color: var(--link);
+  font-size: var(--font-small);
+}
+
+.help a:hover {
+  color: var(--link-hover);
+}

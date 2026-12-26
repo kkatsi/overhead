@@ -32,7 +32,7 @@ Your location never leaves your device. There are no accounts, no analytics and 
 Views render, hooks orchestrate, services decide. That is the component pattern of [Jettison](https://github.com/kkatsi/jettison-react), my React architecture, here in Solid.
 
 - `src/screens` and `src/app`: `X.tsx` renders, and `useX.ts` beside it holds the state, sensors and timers. The rules are plain, tested functions.
-- `src/domain`: orbit, AR and view rules, without Solid or the browser. `src/device`: sensors, camera, WebGL and network. `src/ui`: shared parts.
+- `src/domain`: orbit, AR and view rules, without Solid or the browser. `src/device`: sensors, camera, WebGL and network. `src/ui`: shared parts. Styles are CSS modules beside their component.
 - `npm run lint` checks the import directions.
 
 ## Browser support

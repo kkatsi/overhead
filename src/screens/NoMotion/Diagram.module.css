@@ -1,0 +1,34 @@
+/* On a narrow screen the ends of the horizon are cut off, so that the text keeps its size. */
+.diagram {
+  width: 100%;
+  max-width: 342px;
+  height: 170px;
+  fill: none;
+}
+
+.horizon {
+  stroke: var(--outline);
+}
+
+.dome {
+  stroke: var(--countdown-track);
+  stroke-dasharray: 3 6;
+}
+
+.sight {
+  stroke: var(--accent);
+  stroke-width: 1.5px;
+}
+
+.angle {
+  stroke: var(--leader-night);
+}
+
+.iss {
+  fill: var(--text);
+}
+
+.diagram text {
+  fill: var(--muted);
+  font-size: var(--font-small);
+}
