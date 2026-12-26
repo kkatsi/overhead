@@ -1,16 +1,23 @@
-import { createSignal, flush, onSettled } from 'solid-js'
+import { twoline2satrec } from 'satellite.js'
+import { createMemo, createSignal, flush, onSettled } from 'solid-js'
 import { hasCompass } from '../device/orientation'
 import { askLocation, grantedLocation, requestAll, stopCamera } from '../device/permissions'
 import { loadPlaces } from '../device/places'
+import { loadTle } from '../device/tle'
 import type { Places } from '../domain/orbit/places'
 import type { Observer } from '../domain/orbit/types'
 import type { CameraProps } from '../screens/Camera/useCamera'
-import { loadingHeadline } from './app-text'
 import { parsePreview, parseTarget, wantsLens } from './launch-options'
-import { startState } from './start-state'
-import { useOrbit } from './useOrbit'
+import { startState, type Orbit } from './start-state'
 
-type Screen = 'start' | 'locating' | 'orbiting' | 'noLocation' | 'noMotion' | 'camera'
+type Screen =
+  /** Until it is clear whether this is a computer. */
+  | { name: 'blank' }
+  /** Takes the focus when it comes back from another screen. */
+  | { name: 'home'; focused: boolean }
+  | { name: 'loading'; headline: string }
+  | { name: 'noLocation' }
+  | { name: 'camera' | 'noMotion'; found: Omit<CameraProps, 'places' | 'onClose'> }
 
 export function useApp() {
   const { search, hash } = window.location
@@ -18,32 +25,30 @@ export function useApp() {
   const clockShift = preview.at ? preview.at.getTime() - Date.now() : 0
   const clock = () => new Date(Date.now() + clockShift)
 
-  let observer: Observer | null = null
-  /** Once another screen has shown, Start takes the focus when it comes back. */
-  let away = false
+  const isMouse = window.matchMedia('(pointer: fine)').matches
+  const [screen, setScreen] = createSignal<Screen>(
+    isMouse ? { name: 'blank' } : { name: 'home', focused: false },
+  )
+  const [now, setNow] = createSignal(clock())
+  const [orbit, setOrbit] = createSignal<Orbit>('loading')
+  const [observer, setObserver] = createSignal<Observer | null>(null)
+  const [places, setPlaces] = createSignal<Places | null>(null)
+  let orbitRequest = Promise.resolve<Orbit>('loading')
   /** Undefined on a phone, which never loads it. */
   let Desktop: typeof import('../screens/Desktop/Desktop').Desktop | undefined
 
-  const orbit = useOrbit(refresh)
-  const [places, setPlaces] = createSignal<Places | null>(null)
-  /** Null when no orbit can be had. */
-  const [state, setState] = createSignal(startState('loading', null, null, clock()))
-  const [screen, setScreen] = createSignal<Screen>('start')
-  /** Until it is clear whether this is a computer. */
-  const [checking, setChecking] = createSignal(window.matchMedia('(pointer: fine)').matches)
-  const [onDesktop, setOnDesktop] = createSignal(false)
-  const [found, setFound] = createSignal<Omit<CameraProps, 'places' | 'onClose'> | null>(null)
+  const goHome = () => setScreen({ name: 'home', focused: true })
 
-  const currentState = () => startState(orbit.current(), observer, places(), clock())
-
-  function refresh() {
-    setState(currentState())
-  }
-
-  function show(next: Screen) {
-    away = true
-    refresh()
-    setScreen(next)
+  async function loadOrbit(): Promise<Orbit> {
+    let loaded: Orbit = 'failed'
+    try {
+      const { line1, line2 } = await loadTle(Date.now())
+      loaded = twoline2satrec(line1, line2)
+    } catch {
+      // The home screen says so.
+    }
+    setOrbit(loaded)
+    return loaded
   }
 
   function toObserver({ coords }: GeolocationPosition): Observer {
@@ -55,94 +60,67 @@ export function useApp() {
   }
 
   async function find() {
-    if (screen() === 'locating' || screen() === 'orbiting') return
-    show('locating')
+    if (screen().name === 'loading') return
+    setScreen({ name: 'loading', headline: 'Getting your location.' })
     flush()
     const grants = await requestAll()
-
     if (!grants.location || !grants.motion) stopCamera(grants)
-    if (!grants.location) return show('noLocation')
-    observer = toObserver(grants.location)
-    if (orbit.current() === 'loading') show('orbiting')
-    await orbit.loaded()
-    const satrec = orbit.satrec()
-    if (!satrec || !currentState()) {
-      stopCamera(grants)
-      return show('start')
-    }
+    if (!grants.location) return setScreen({ name: 'noLocation' })
 
-    setFound({
-      satrec,
-      obs: observer,
-      grants,
-      clock,
-      debugTarget: parseTarget(search),
-      lens: wantsLens(search),
-    })
-    show(grants.motion ? 'camera' : 'noMotion')
+    const obs = toObserver(grants.location)
+    setObserver(obs)
+    if (orbit() === 'loading') setScreen({ name: 'loading', headline: 'Getting the ISS orbit.' })
+    const satrec = await orbitRequest
+    if (typeof satrec === 'string' || !startState(satrec, obs, null, clock())) {
+      stopCamera(grants)
+      return goHome()
+    }
+    const found = { satrec, obs, grants, clock, debugTarget: parseTarget(search), lens: wantsLens(search) }
+    setScreen({ name: grants.motion ? 'camera' : 'noMotion', found })
   }
 
   async function retryOrbit() {
-    if (screen() === 'orbiting') return
-    show('orbiting')
+    setScreen({ name: 'loading', headline: 'Getting the ISS orbit.' })
     flush()
-    await orbit.load()
-    show('start')
+    orbitRequest = loadOrbit()
+    await orbitRequest
+    goHome()
   }
 
-  async function showPlaces() {
-    setPlaces(await loadPlaces())
-    flush()
-    refresh()
-  }
-
-  async function chooseView() {
-    if (checking() && !(await hasCompass())) {
+  async function chooseHome() {
+    if (isMouse) {
       try {
-        Desktop = (await import('../screens/Desktop/Desktop')).Desktop
+        if (!(await hasCompass())) Desktop = (await import('../screens/Desktop/Desktop')).Desktop
       } catch {
         // Start works on a computer too.
       }
+      setScreen({ name: 'home', focused: false })
     }
-    setOnDesktop(Desktop !== undefined)
-    setChecking(false)
     const location = await (Desktop ? askLocation : grantedLocation)()
-    if (!location) return
-    observer = toObserver(location)
-    refresh()
+    if (location) setObserver(toObserver(location))
   }
 
   onSettled(() => {
-    orbit.load()
-    showPlaces()
-    chooseView()
-    const timer = setInterval(() => {
-      if (screen() === 'start') refresh()
-    }, 1000)
+    orbitRequest = loadOrbit()
+    loadPlaces().then(setPlaces)
+    chooseHome()
+    const timer = setInterval(() => setNow(clock()), 1000)
     return () => clearInterval(timer)
   })
 
   return {
-    /** What the camera needs, while it is the screen. */
-    camera: () => screen() === 'camera' && found(),
-    noMotion: () => screen() === 'noMotion' && found(),
-    noLocation: () => screen() === 'noLocation',
-    /** The headline while the app waits. */
-    loading: () => {
-      const waiting = screen()
-      if (waiting === 'orbiting') return loadingHeadline('orbit')
-      return waiting === 'locating' && loadingHeadline('location')
+    screen,
+    /** Null when no orbit can be had. */
+    home: createMemo(() => startState(orbit(), observer(), places(), now())),
+    known: () => {
+      const satrec = orbit()
+      return { satrec: typeof satrec === 'string' ? null : satrec, obs: observer() }
     },
-    checking: () => checking() && state(),
-    desktop: () => onDesktop() && state(),
-    start: state,
     places,
-    /** Not reactive: read when a screen shows. */
-    returning: () => away,
-    DesktopView: () => Desktop!,
-    known: () => ({ satrec: orbit.satrec(), obs: observer }),
+    /** Not reactive: read when the home screen shows. */
+    Desktop: () => Desktop,
     find,
     retryOrbit,
-    close: () => show('start'),
+    goHome,
   }
 }
