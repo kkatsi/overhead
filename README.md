@@ -8,6 +8,10 @@ A web app that points your phone at the International Space Station.
 
 Tap "Find the ISS", hold the phone up and follow the arrow. When the station is in view, a ring locks onto its place in the camera picture. It works at any time: by day, and also when the station is below the horizon and you have to point the phone at the floor. The app also tells you when you can next see the ISS with your own eyes.
 
+<img src="docs/lock-on.gif" alt="Screen recording: the arrow points left, the phone turns, and the ring locks onto the ISS in a night sky" width="300">
+
+Recorded on an iPhone with a simulated time and place: a bright pass over Lisbon.
+
 ## Privacy
 
 Your location never leaves your device. There are no accounts, no analytics and no backend. The app makes two kinds of requests to other sites:
