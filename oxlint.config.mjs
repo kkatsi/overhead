@@ -4,14 +4,16 @@
 //
 // When two overrides match a file, the later one replaces the rule of the earlier one. So each kind of
 // file lists everything that applies to it.
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 
 const { dependencies } = JSON.parse(readFileSync(new URL('package.json', import.meta.url), 'utf8'))
 
-/** Folders that may not be imported, not even for a type when `types` is false. */
-const folders = (names, message, { types = true } = {}) => ({
+const SCREENS = readdirSync(new URL('src/screens/', import.meta.url))
+
+/** Folders that may not be imported. A type may come from anywhere. */
+const folders = (names, message) => ({
   group: names.map((name) => `**/${name}/**`),
-  allowTypeImports: types,
+  allowTypeImports: true,
   message,
 })
 
@@ -38,36 +40,27 @@ const WORDS = {
   allowTypeImports: true,
   message: 'Services return codes. A hook turns them into words.',
 }
-const OTHER_SCREEN = { regex: '^\\.\\./[A-Za-z]', message: 'Screens never import each other.' }
-const APP = folders(['app'], 'Only the app imports the app.', { types: false })
+const APP = folders(['app'], 'Only the app imports the app.')
 const DEVICE = folders(['device'], 'Pass the data in. Only hooks touch a device.')
 
 /** Everything but a view (`Name.tsx`) and a hook (`useName.ts`). */
 const LOGIC_FILE = {
   regex: '^\\.{1,2}/(.*/)?([a-tv-z]|u[^s]|us[^e]|use[^A-Z])[^/]*$',
   allowTypeImports: true,
-  message: 'A view imports only views and its own hook.',
+  message: 'A view imports only views and the hook in its own folder.',
 }
 const FOREIGN_HOOK = {
   regex: '^\\.\\./(.*/)?use[A-Z]',
+  allowTypeImports: true,
   message: 'A view calls only the hook in its own folder.',
 }
-const REACTIVE = {
-  name: 'solid-js',
-  importNames: [
-    'createEffect',
-    'createMemo',
-    'createRenderEffect',
-    'createRoot',
-    'createSignal',
-    'createStore',
-    'flush',
-    'onCleanup',
-    'onSettled',
-    'untrack',
-  ],
+/** The only parts of Solid for a view. The rest of both packages is state, effects and internals. */
+const SHOWN = ['solid-js', '@solidjs/web'].map((name) => ({
+  name,
+  allowImportNames: ['Dynamic', 'For', 'Match', 'Portal', 'Show', 'Switch'],
+  allowTypeImports: true,
   message: 'State and effects belong in the hook.',
-}
+}))
 
 const imports = (patterns, paths = []) => ({ 'no-restricted-imports': ['error', { paths, patterns }] })
 
@@ -100,14 +93,33 @@ const noGlobals = {
 }
 
 const NO_PACKAGE = packages([], 'Rules and words use no package.')
-const SOLID = packages(['solid-js'], 'Views and hooks use no package but Solid.')
+const SOLID = packages(['solid-js', '@solidjs/web'], 'Views and hooks use no package but Solid.')
 
 const service = [DEVICE, WORDS, HOOK, VIEW]
 const text = [DEVICE, HOOK, VIEW]
 const view = [LOGIC_FILE, FOREIGN_HOOK]
-const inScreen = [APP, OTHER_SCREEN]
 /** What screens share knows no screen. */
-const shared = [folders(['app', 'screens'], 'Shared parts import no screen and no app.', { types: false })]
+const shared = [folders(['app', 'screens'], 'Shared parts import no screen and no app.')]
+
+/** The rules for one screen's folder, or for any file in `screens` when `own` is null. */
+function screenRules(own) {
+  const folder = own ? `**/src/screens/${own}/**` : '**/src/screens/**'
+  const others = SCREENS.filter((name) => name !== own)
+  const inScreen = [APP, folders(others, 'Screens never import each other.')]
+  return [
+    { files: [`${folder}/*.ts`], rules: { ...noGlobals, ...imports([...service, ...inScreen, NO_PACKAGE]) } },
+    { files: [`${folder}/*-text.ts`], rules: imports([...text, ...inScreen, NO_PACKAGE]) },
+    {
+      files: [`${folder}/use*.ts`],
+      rules: { 'no-restricted-globals': 'off', ...imports([VIEW, ...inScreen, SOLID]) },
+    },
+    {
+      files: [`${folder}/qr-code.ts`],
+      rules: imports([...service, ...inScreen, packages(['qrcode-generator'], 'Only the QR code generator.')]),
+    },
+    { files: [`${folder}/*.tsx`], rules: { ...noGlobals, ...imports([...view, ...inScreen, SOLID], SHOWN) } },
+  ]
+}
 
 export default {
   categories: { correctness: 'error' },
@@ -117,7 +129,7 @@ export default {
       rules: {
         ...noGlobals,
         ...imports([
-          folders(['app', 'screens', 'device', 'ui'], 'The domain is the lowest layer.', { types: false }),
+          folders(['app', 'screens', 'device', 'ui'], 'The domain is the lowest layer.'),
           packages(['satellite.js'], 'The domain knows no package but satellite.js.'),
         ]),
       },
@@ -125,7 +137,7 @@ export default {
     {
       files: ['**/src/device/**'],
       rules: imports([
-        folders(['app', 'screens', 'ui'], 'Device code imports only the domain.', { types: false }),
+        folders(['app', 'screens', 'ui'], 'Device code imports only the domain.'),
         packages(['satellite.js'], 'Device code knows no package but satellite.js.'),
       ]),
     },
@@ -140,25 +152,10 @@ export default {
         ...imports([packages(['solid-js', 'satellite.js'], 'Only Solid and satellite.js.')]),
       },
     },
-    { files: ['**/src/app/**/*.tsx'], rules: { ...noGlobals, ...imports([...view, SOLID], [REACTIVE]) } },
+    { files: ['**/src/app/**/*.tsx'], rules: { ...noGlobals, ...imports([...view, SOLID], SHOWN) } },
 
-    {
-      files: ['**/src/screens/**/*.ts'],
-      rules: { ...noGlobals, ...imports([...service, ...inScreen, NO_PACKAGE]) },
-    },
-    { files: ['**/src/screens/**/*-text.ts'], rules: imports([...text, ...inScreen, NO_PACKAGE]) },
-    {
-      files: ['**/src/screens/**/use*.ts'],
-      rules: { 'no-restricted-globals': 'off', ...imports([VIEW, ...inScreen, SOLID]) },
-    },
-    {
-      files: ['**/src/screens/Desktop/qr-code.ts'],
-      rules: imports([...service, ...inScreen, packages(['qrcode-generator'], 'Only the QR code generator.')]),
-    },
-    {
-      files: ['**/src/screens/**/*.tsx'],
-      rules: { ...noGlobals, ...imports([...view, ...inScreen, SOLID], [REACTIVE]) },
-    },
+    // First for any file, then again for each screen, which may import its own folder.
+    ...[null, ...SCREENS].flatMap(screenRules),
 
     { files: ['**/src/ui/**/*.ts'], rules: { ...noGlobals, ...imports([...text, ...shared, NO_PACKAGE]) } },
     {
@@ -167,7 +164,7 @@ export default {
     },
     {
       files: ['**/src/ui/**/*.tsx'],
-      rules: { ...noGlobals, ...imports([LOGIC_FILE, ...shared, SOLID], [REACTIVE]) },
+      rules: { ...noGlobals, ...imports([LOGIC_FILE, ...shared, SOLID], SHOWN) },
     },
 
     // Tests may reach for anything.

@@ -3,7 +3,7 @@ import { getTle } from '../device/tle' // forbidden
 import { useFocusOnShow } from './useFocusOnShow' // forbidden
 import { NextPass } from './NextPass' // forbidden
 import { startText } from '../screens/Start/start-text' // forbidden
-import type { App } from '../app/App' // forbidden
+import { startState } from '../app/start-state' // forbidden
 
-export const used: [unknown, App | null] = [[Show, getTle, useFocusOnShow, NextPass, startText], null]
+export const used = [Show, getTle, useFocusOnShow, NextPass, startText, startState]
 export const locale = navigator.language // forbidden

@@ -1,4 +1,4 @@
-import type { JSX } from '@solidjs/web'
+import { Portal, type JSX } from '@solidjs/web'
 import { Show } from 'solid-js'
 import type { Mode } from '../../domain/view'
 import { NextPass } from '../../ui/NextPass'
@@ -10,7 +10,9 @@ export function Good(props: { mode: Mode; children: JSX.Element }) {
   return (
     <Show when={good.length}>
       <Card mode={props.mode}>{props.children}</Card>
-      <NextPass />
+      <Portal>
+        <NextPass />
+      </Portal>
     </Show>
   )
 }

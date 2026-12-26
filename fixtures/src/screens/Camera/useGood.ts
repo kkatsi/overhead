@@ -1,3 +1,4 @@
+import { isServer } from '@solidjs/web'
 import { createSignal } from 'solid-js'
 import { startOrientation } from '../../device/orientation'
 import { modeOf } from '../../domain/view'
@@ -7,5 +8,5 @@ import { useLens } from './useLens'
 
 export function useGood() {
   const [size] = createSignal(window.innerWidth)
-  return [size, startOrientation, modeOf, cardContent, statusText, useLens]
+  return [isServer, size, startOrientation, modeOf, cardContent, statusText, useLens]
 }

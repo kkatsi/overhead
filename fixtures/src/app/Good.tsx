@@ -1,3 +1,4 @@
+import { Dynamic } from '@solidjs/web'
 import { Match, Switch } from 'solid-js'
 import { Start } from '../screens/Start/Start'
 import { useApp } from './useApp'
@@ -7,7 +8,7 @@ export function Good() {
   return (
     <Switch>
       <Match when={app}>
-        <Start />
+        <Dynamic component={Start} />
       </Match>
     </Switch>
   )
