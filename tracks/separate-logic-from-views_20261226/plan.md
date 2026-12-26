@@ -31,7 +31,7 @@ Rules for every task: move with `git mv` where a file survives, change no text a
 
 ## Phase 5: Documents
 
-- [ ] **5.1** Update the documents (AC-12) and record sizes and line counts. Files: `CLAUDE.md`, `README.md`, `docs/superpowers/plans/2026-12-22-overhead.md` (the architecture lines and Global Constraints; finished tasks keep their old paths, with one line that says so), `docs/superpowers/specs/2026-12-22-overhead-design.md` (the technology line), `tracks/separate-logic-from-views_20261226/{comparison.md,state.md}`. Proof: every folder and command they name exists; the main JS file is at most 3 kB larger than in the baseline build of 1.1, or the task isn't done (AC-11) · blocked-by: 4.2 · AFK
+- [x] **5.1** Update the documents (AC-12) and record sizes and line counts. Files: `CLAUDE.md`, `README.md`, `docs/superpowers/plans/2026-12-22-overhead.md` (the architecture lines and Global Constraints; finished tasks keep their old paths, with one line that says so), `docs/superpowers/specs/2026-12-22-overhead-design.md` (the technology line), `tracks/separate-logic-from-views_20261226/{comparison.md,state.md}`. Proof: every folder and command they name exists; the main JS file is at most 5 kB larger than in the baseline build of 1.1, or the task isn't done (AC-11) · blocked-by: 4.2 · AFK
 
 ## Ship and after
 

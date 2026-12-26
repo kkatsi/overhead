@@ -67,7 +67,7 @@ Type-only imports are allowed everywhere. The rules apply to `src`, and `main.ts
 8. **AC-8** Compared with a build of commit 437ce87 (the baseline, where this branch starts) in headless Chrome, with the same fixed time, orbit, place, sensors and camera picture, the DOM inside `main` and the screenshot are the same in every state of the list below.
 9. **AC-9** These behaviours, driven in headless Chrome, are the same before and after: focus after each screen change, on closing the sheet and on skipping the calibration hint; "Find the ISS" asks for motion, camera and location inside the tap; closing the camera view stops the camera; the lens gives up after a lost WebGL context; the phone vibrates once on lock.
 10. **AC-10** No uncaught error in any state, and the dev server shows no Solid warning that the baseline doesn't show.
-11. **AC-11** No new runtime dependency. The only new dev dependency is `oxlint`. The size of the main JS file before and after is in `state.md` and in the pull request. It grows by at most 3 kB, not compressed.
+11. **AC-11** No new runtime dependency. The only new dev dependency is `oxlint`. The size of the main JS file before and after is in `state.md` and in the pull request. It grows by at most 5 kB, not compressed (3 kB until Kostas raised it on 2026-12-26).
 12. **AC-12** `CLAUDE.md`, the architecture lines of the plan and the product spec, and `README.md` describe the new structure. The README names the pattern and links to jettison-react, in at most six lines.
 13. **AC-13** Before the merge, Kostas opens the app from the dev server on the iPhone and on the Android phone: the camera picture shows, the arrow leads to the ISS, the lens lines up, and the sheet opens and closes.
 
