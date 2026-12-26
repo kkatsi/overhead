@@ -3,7 +3,7 @@ import { createSignal, onSettled, Show } from 'solid-js'
 import { loadStreamId } from '../device/live-video'
 import { nightSide } from '../domain/orbit/passes'
 import { videoContent, type VideoContent } from './guidance'
-import { LeaveIcon } from './icons'
+import { LeaveIcon } from './LeaveIcon'
 
 const CLOSE_AFTER_PX = 120
 /** A quick flick closes the sheet sooner. */

@@ -39,7 +39,7 @@ const [screen, setScreen] = createSignal<
 /** Until it is clear whether this is a computer. */
 const [checking, setChecking] = createSignal(window.matchMedia('(pointer: fine)').matches)
 /** Undefined on a phone, which never runs it. */
-let Desktop: typeof import('./ui/desktop').Desktop | undefined
+let Desktop: typeof import('./screens/Desktop/Desktop').Desktop | undefined
 const [onDesktop, setOnDesktop] = createSignal(false)
 const [found, setFound] = createSignal<Omit<AppContext, 'places'> | null>(null)
 
@@ -154,7 +154,7 @@ async function loadPlaces() {
 async function chooseView() {
   if (checking() && !(await hasCompass())) {
     try {
-      Desktop = (await import('./ui/desktop')).Desktop
+      Desktop = (await import('./screens/Desktop/Desktop')).Desktop
     } catch {
       // Start works on a computer too.
     }
