@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
-import { azimuthDeg, enuFromAzEl, type Vec3 } from '../domain/ar/pose'
+import { azimuthDeg, enuFromAzEl, poseFromEuler, type Vec3 } from '../domain/ar/pose'
 import { hasCompass, startOrientation, type Heading } from './orientation'
 
 function listen(screenAngle = 0) {
@@ -84,6 +84,39 @@ test.each([
     webkitCompassAccuracy: 10,
   })
   expect(Math.abs(azimuthDeg(headings[0].pose.forward) - 265)).toBeLessThan(5)
+})
+
+/** An iPhone whose camera faces 265°. Its own alpha is 100° off north. */
+function facingWall(beta: number, gamma: number, follows: 'forward' | 'up', accuracy = 10) {
+  const alpha = azimuthDeg(poseFromEuler(0, beta, gamma, 0).forward) - 265
+  return {
+    absolute: false,
+    alpha: (alpha + 460) % 360,
+    beta,
+    gamma,
+    webkitCompassHeading: azimuthDeg(poseFromEuler(alpha, beta, gamma, 0)[follows]),
+    webkitCompassAccuracy: accuracy,
+  }
+}
+
+// The angles come from a recording. Which axis the compass followed there is not known.
+test.each(['forward', 'up'] as const)(
+  'iOS does not jump when tilted 45° to the side, compass follows %s',
+  (follows) => {
+    const { headings, send } = listen()
+    send('deviceorientation', facingWall(90, 0, 'forward'))
+    for (let i = 0; i < 30; i++) send('deviceorientation', facingWall(46.6, -81.2, follows))
+    for (let i = 0; i < 30; i++) send('deviceorientation', facingWall(39.3, -83.5, follows))
+    for (const { pose } of headings) expect(azimuthDeg(pose.forward)).toBeCloseTo(265, 3)
+  },
+)
+
+test('iOS does not keep the direction of an invalid compass', () => {
+  const { headings, send } = listen()
+  const upright = facingWall(90, 0, 'forward', -1)
+  send('deviceorientation', { ...upright, webkitCompassHeading: 0 })
+  for (let i = 0; i < 60; i++) send('deviceorientation', facingWall(46.6, -81.2, 'forward'))
+  expect(azimuthDeg(headings.at(-1)!.pose.forward)).toBeCloseTo(265, 1)
 })
 
 test('Android uses deviceorientationabsolute alpha', () => {

@@ -17,7 +17,7 @@ export function absoluteAlpha(e: CompassEvent): number | null {
   if (e.alpha === null || e.beta === null || e.gamma === null) return null
   if (typeof e.webkitCompassHeading === 'number') {
     // Measured on an iPhone: the compass follows the top of the phone while that is near level,
-    // and the camera once the phone is upright. A slow tilt showed no jump at 45°.
+    // and the camera once the phone is upright. 45° is a guess: see `isCompassAxisKnown`.
     const { forward, up: top } = poseFromEuler(0, e.beta, e.gamma, 0)
     const measured = Math.abs(top[2]) > Math.SQRT1_2 ? forward : top
     return azimuthDeg(measured) - e.webkitCompassHeading
@@ -25,13 +25,24 @@ export function absoluteAlpha(e: CompassEvent): number | null {
   return e.absolute ? e.alpha : null
 }
 
+/** At which tilt an iPhone's compass changes axis is not known, only that it is between these two. */
+function isCompassAxisKnown(e: CompassEvent): boolean {
+  const topElevationSin = Math.abs(Math.sin((e.beta! * Math.PI) / 180))
+  return topElevationSin < 0.26 || topElevationSin > 0.87 // below 15° or above 60°
+}
+
 export function startOrientation(onPose: (h: Heading) => void, win: Window = window): () => void {
   const smooth = createPoseSmoother()
+  /** From the phone's own alpha, which turns smoothly but has no north, to the absolute one. */
+  let offset: number | null = null
 
   function onEvent(event: Event) {
     const e = event as CompassEvent
-    const alpha = absoluteAlpha(e)
+    let alpha = absoluteAlpha(e)
     if (alpha === null) return
+    // shortcut: started at an unsure tilt, it can still jump until the first sure one.
+    if (isCompassAxisKnown(e) && accuracyDeg(e) !== Infinity) offset = alpha - e.alpha!
+    else if (offset !== null) alpha = e.alpha! + offset
     const pose = poseFromEuler(alpha, e.beta!, e.gamma!, win.screen.orientation.angle)
     onPose({ pose: smooth(pose), accuracyDeg: accuracyDeg(e) })
   }
