@@ -12,3 +12,4 @@ base: main (cut at 437ce87)
 
 ## Log
 - 2026-12-26 — accepted from an ad-hoc request through /implement-prompt
+- 2026-12-26 — /review-specs pass 1 at e36b649: FAIL, 3 blockers, 6 corrections, 0 applied
